@@ -1,0 +1,37 @@
+# everything ./reproduce.sh makes: virtual environments, working copy, logs
+reproduce-output/
+
+# written by examples/chain11.py
+chain11_timetable.json
+
+# recorded runs of the robots, large, and what the scripts save beside them
+robotarium/runs/
+robotarium/runs_quick/
+robotarium/**/*.npz
+robotarium/*_log.json
+
+# the paper built by hand; ./reproduce.sh paper puts it at the top as which-way-round.pdf
+paper/which_way_round.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+*.so
+.venv/
+venv/
+
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+.DS_Store

@@ -1,0 +1,681 @@
+teams,seed,tie,connected_early,connected_late,informed_at,speeds
+"row of 11, frequencies on the 1e-4 Hz grid",0,0,1,1,274.105,none
+"row of 11, frequencies on the 1e-4 Hz grid",1,1,1,1,139.898,none
+"row of 11, frequencies on the 1e-4 Hz grid",2,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",3,0,1,1,228.863,none
+"row of 11, frequencies on the 1e-4 Hz grid",4,0,1,1,179.63,none
+"row of 11, frequencies on the 1e-4 Hz grid",5,0,1,1,137.341,none
+"row of 11, frequencies on the 1e-4 Hz grid",6,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",7,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",8,1,0,0,inf,2/3
+"row of 11, frequencies on the 1e-4 Hz grid",9,0,1,1,103.93,none
+"row of 11, frequencies on the 1e-4 Hz grid",10,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",11,0,1,1,211.175,none
+"row of 11, frequencies on the 1e-4 Hz grid",12,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",13,0,1,1,328.822,none
+"row of 11, frequencies on the 1e-4 Hz grid",14,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",15,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",16,0,1,1,130.185,none
+"row of 11, frequencies on the 1e-4 Hz grid",17,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",18,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",19,1,1,1,144.435,none
+"row of 11, frequencies on the 1e-4 Hz grid",20,0,1,1,177.341,none
+"row of 11, frequencies on the 1e-4 Hz grid",21,0,1,1,175.145,none
+"row of 11, frequencies on the 1e-4 Hz grid",22,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",23,0,1,1,123.056,none
+"row of 11, frequencies on the 1e-4 Hz grid",24,0,1,1,187.164,none
+"row of 11, frequencies on the 1e-4 Hz grid",25,0,1,1,243.523,none
+"row of 11, frequencies on the 1e-4 Hz grid",26,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",27,0,1,1,469.207,none
+"row of 11, frequencies on the 1e-4 Hz grid",28,1,1,1,377.045,none
+"row of 11, frequencies on the 1e-4 Hz grid",29,1,1,1,231.608,none
+"row of 11, frequencies on the 1e-4 Hz grid",30,0,0,0,inf,2/3
+"row of 11, frequencies on the 1e-4 Hz grid",31,1,1,1,83.4275,none
+"row of 11, frequencies on the 1e-4 Hz grid",32,0,1,1,170.971,none
+"row of 11, frequencies on the 1e-4 Hz grid",33,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",34,0,1,1,340.06,none
+"row of 11, frequencies on the 1e-4 Hz grid",35,0,1,1,214.538,none
+"row of 11, frequencies on the 1e-4 Hz grid",36,0,1,1,243.905,none
+"row of 11, frequencies on the 1e-4 Hz grid",37,0,1,1,223.799,none
+"row of 11, frequencies on the 1e-4 Hz grid",38,1,1,1,134.857,none
+"row of 11, frequencies on the 1e-4 Hz grid",39,0,1,1,266.696,none
+"row of 11, frequencies on the 1e-4 Hz grid",40,0,1,1,322.677,none
+"row of 11, frequencies on the 1e-4 Hz grid",41,0,1,1,156.18,none
+"row of 11, frequencies on the 1e-4 Hz grid",42,0,1,1,231.279,none
+"row of 11, frequencies on the 1e-4 Hz grid",43,0,1,1,207.238,none
+"row of 11, frequencies on the 1e-4 Hz grid",44,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",45,0,1,1,297.5,none
+"row of 11, frequencies on the 1e-4 Hz grid",46,0,1,1,245.714,none
+"row of 11, frequencies on the 1e-4 Hz grid",47,0,1,1,351.246,none
+"row of 11, frequencies on the 1e-4 Hz grid",48,0,1,1,223.13,none
+"row of 11, frequencies on the 1e-4 Hz grid",49,0,1,1,309.574,none
+"row of 11, frequencies on the 1e-4 Hz grid",50,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",51,0,1,1,267.723,none
+"row of 11, frequencies on the 1e-4 Hz grid",52,0,1,1,145.693,none
+"row of 11, frequencies on the 1e-4 Hz grid",53,0,1,1,198.182,none
+"row of 11, frequencies on the 1e-4 Hz grid",54,0,1,1,390.943,none
+"row of 11, frequencies on the 1e-4 Hz grid",55,0,1,1,347.007,none
+"row of 11, frequencies on the 1e-4 Hz grid",56,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",57,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",58,0,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",59,1,1,1,109.676,none
+"row of 11, frequencies on the 1e-4 Hz grid",60,0,0,0,inf,1/2
+"row of 11, frequencies on the 1e-4 Hz grid",61,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",62,1,1,1,79.1129,none
+"row of 11, frequencies on the 1e-4 Hz grid",63,0,1,1,144.25,none
+"row of 11, frequencies on the 1e-4 Hz grid",64,0,1,1,200.712,none
+"row of 11, frequencies on the 1e-4 Hz grid",65,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",66,0,1,1,336.595,none
+"row of 11, frequencies on the 1e-4 Hz grid",67,0,1,1,198.718,none
+"row of 11, frequencies on the 1e-4 Hz grid",68,0,1,1,254.94,none
+"row of 11, frequencies on the 1e-4 Hz grid",69,0,1,1,213.679,none
+"row of 11, frequencies on the 1e-4 Hz grid",70,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",71,0,1,1,240.08,none
+"row of 11, frequencies on the 1e-4 Hz grid",72,0,1,1,214.047,none
+"row of 11, frequencies on the 1e-4 Hz grid",73,1,0,0,inf,2/3
+"row of 11, frequencies on the 1e-4 Hz grid",74,0,1,1,381.501,none
+"row of 11, frequencies on the 1e-4 Hz grid",75,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",76,0,1,1,254.846,none
+"row of 11, frequencies on the 1e-4 Hz grid",77,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",78,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",79,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",80,0,1,1,232.13,none
+"row of 11, frequencies on the 1e-4 Hz grid",81,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",82,0,1,1,266.762,none
+"row of 11, frequencies on the 1e-4 Hz grid",83,1,1,1,133.337,none
+"row of 11, frequencies on the 1e-4 Hz grid",84,0,1,1,209.47,none
+"row of 11, frequencies on the 1e-4 Hz grid",85,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",86,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",87,0,1,1,285.984,none
+"row of 11, frequencies on the 1e-4 Hz grid",88,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",89,0,1,1,316.193,none
+"row of 11, frequencies on the 1e-4 Hz grid",90,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",91,0,1,1,204.34,none
+"row of 11, frequencies on the 1e-4 Hz grid",92,0,1,1,528.969,none
+"row of 11, frequencies on the 1e-4 Hz grid",93,0,1,1,244.672,none
+"row of 11, frequencies on the 1e-4 Hz grid",94,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",95,0,1,1,281.535,none
+"row of 11, frequencies on the 1e-4 Hz grid",96,1,1,1,179.09,none
+"row of 11, frequencies on the 1e-4 Hz grid",97,0,1,1,144.375,none
+"row of 11, frequencies on the 1e-4 Hz grid",98,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",99,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",100,0,1,1,341.295,none
+"row of 11, frequencies on the 1e-4 Hz grid",101,1,1,1,139.145,none
+"row of 11, frequencies on the 1e-4 Hz grid",102,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",103,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",104,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",105,0,1,1,157.256,none
+"row of 11, frequencies on the 1e-4 Hz grid",106,0,1,1,430.852,none
+"row of 11, frequencies on the 1e-4 Hz grid",107,1,0,0,inf,1/2
+"row of 11, frequencies on the 1e-4 Hz grid",108,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",109,0,1,1,145.251,none
+"row of 11, frequencies on the 1e-4 Hz grid",110,0,1,1,92.1475,none
+"row of 11, frequencies on the 1e-4 Hz grid",111,0,1,1,323.082,none
+"row of 11, frequencies on the 1e-4 Hz grid",112,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",113,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",114,0,1,1,254.259,none
+"row of 11, frequencies on the 1e-4 Hz grid",115,1,1,1,257.725,none
+"row of 11, frequencies on the 1e-4 Hz grid",116,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",117,0,0,0,inf,1/3+2/3
+"row of 11, frequencies on the 1e-4 Hz grid",118,0,1,1,348.101,none
+"row of 11, frequencies on the 1e-4 Hz grid",119,0,1,1,217.643,none
+"row of 11, frequencies on the 1e-4 Hz grid",120,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",121,0,1,1,182.979,none
+"row of 11, frequencies on the 1e-4 Hz grid",122,0,1,1,383.147,none
+"row of 11, frequencies on the 1e-4 Hz grid",123,0,1,1,108.255,none
+"row of 11, frequencies on the 1e-4 Hz grid",124,1,1,1,192.153,none
+"row of 11, frequencies on the 1e-4 Hz grid",125,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",126,0,1,1,204.523,none
+"row of 11, frequencies on the 1e-4 Hz grid",127,0,1,1,427.192,none
+"row of 11, frequencies on the 1e-4 Hz grid",128,0,1,1,144.565,none
+"row of 11, frequencies on the 1e-4 Hz grid",129,0,1,1,172.863,none
+"row of 11, frequencies on the 1e-4 Hz grid",130,0,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",131,0,1,1,155.753,none
+"row of 11, frequencies on the 1e-4 Hz grid",132,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",133,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",134,0,1,1,138.347,none
+"row of 11, frequencies on the 1e-4 Hz grid",135,0,1,1,261.497,none
+"row of 11, frequencies on the 1e-4 Hz grid",136,0,1,1,239.484,none
+"row of 11, frequencies on the 1e-4 Hz grid",137,0,1,1,145.966,none
+"row of 11, frequencies on the 1e-4 Hz grid",138,1,0,0,inf,1/2
+"row of 11, frequencies on the 1e-4 Hz grid",139,0,1,1,455.2,none
+"row of 11, frequencies on the 1e-4 Hz grid",140,0,1,1,109.605,none
+"row of 11, frequencies on the 1e-4 Hz grid",141,1,1,1,130.11,none
+"row of 11, frequencies on the 1e-4 Hz grid",142,0,1,1,230.09,none
+"row of 11, frequencies on the 1e-4 Hz grid",143,1,1,1,142.814,none
+"row of 11, frequencies on the 1e-4 Hz grid",144,0,1,1,446.213,none
+"row of 11, frequencies on the 1e-4 Hz grid",145,0,1,1,327.223,none
+"row of 11, frequencies on the 1e-4 Hz grid",146,0,1,1,156.165,none
+"row of 11, frequencies on the 1e-4 Hz grid",147,0,1,1,144.266,none
+"row of 11, frequencies on the 1e-4 Hz grid",148,1,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",149,1,1,1,163.401,none
+"row of 11, frequencies on the 1e-4 Hz grid",150,0,1,1,234.199,none
+"row of 11, frequencies on the 1e-4 Hz grid",151,0,1,1,146.729,none
+"row of 11, frequencies on the 1e-4 Hz grid",152,0,1,1,133.577,none
+"row of 11, frequencies on the 1e-4 Hz grid",153,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",154,0,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",155,0,1,1,179.046,none
+"row of 11, frequencies on the 1e-4 Hz grid",156,0,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",157,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",158,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",159,0,1,1,262.811,none
+"row of 11, frequencies on the 1e-4 Hz grid",160,0,1,1,334.501,none
+"row of 11, frequencies on the 1e-4 Hz grid",161,0,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",162,0,1,1,318.051,none
+"row of 11, frequencies on the 1e-4 Hz grid",163,0,1,1,200.485,none
+"row of 11, frequencies on the 1e-4 Hz grid",164,0,1,1,218.505,none
+"row of 11, frequencies on the 1e-4 Hz grid",165,0,1,1,172.721,none
+"row of 11, frequencies on the 1e-4 Hz grid",166,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",167,0,1,1,248.449,none
+"row of 11, frequencies on the 1e-4 Hz grid",168,0,1,1,177.288,none
+"row of 11, frequencies on the 1e-4 Hz grid",169,0,1,1,123.971,none
+"row of 11, frequencies on the 1e-4 Hz grid",170,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",171,0,1,1,234.045,none
+"row of 11, frequencies on the 1e-4 Hz grid",172,0,1,1,152.27,none
+"row of 11, frequencies on the 1e-4 Hz grid",173,1,1,1,375.816,none
+"row of 11, frequencies on the 1e-4 Hz grid",174,0,1,1,177.448,none
+"row of 11, frequencies on the 1e-4 Hz grid",175,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",176,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",177,0,1,1,349.189,none
+"row of 11, frequencies on the 1e-4 Hz grid",178,0,1,1,172.719,none
+"row of 11, frequencies on the 1e-4 Hz grid",179,0,1,1,480.115,none
+"row of 11, frequencies on the 1e-4 Hz grid",180,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",181,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",182,0,1,1,333.328,none
+"row of 11, frequencies on the 1e-4 Hz grid",183,1,1,1,226.653,none
+"row of 11, frequencies on the 1e-4 Hz grid",184,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",185,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",186,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",187,1,1,1,145.755,none
+"row of 11, frequencies on the 1e-4 Hz grid",188,0,1,1,137.284,none
+"row of 11, frequencies on the 1e-4 Hz grid",189,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",190,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",191,1,1,1,164.907,none
+"row of 11, frequencies on the 1e-4 Hz grid",192,0,1,1,306.809,none
+"row of 11, frequencies on the 1e-4 Hz grid",193,1,1,1,169.132,none
+"row of 11, frequencies on the 1e-4 Hz grid",194,0,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",195,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",196,0,1,1,137.734,none
+"row of 11, frequencies on the 1e-4 Hz grid",197,0,1,1,153.564,none
+"row of 11, frequencies on the 1e-4 Hz grid",198,0,1,1,226.3,none
+"row of 11, frequencies on the 1e-4 Hz grid",199,1,1,1,170.897,none
+"row of 11, frequencies on the 1e-4 Hz grid",200,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",201,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",202,0,1,1,137.394,none
+"row of 11, frequencies on the 1e-4 Hz grid",203,0,1,1,176.688,none
+"row of 11, frequencies on the 1e-4 Hz grid",204,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",205,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",206,0,1,1,362.181,none
+"row of 11, frequencies on the 1e-4 Hz grid",207,0,1,1,111.485,none
+"row of 11, frequencies on the 1e-4 Hz grid",208,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",209,0,1,1,261.079,none
+"row of 11, frequencies on the 1e-4 Hz grid",210,1,1,1,227.373,none
+"row of 11, frequencies on the 1e-4 Hz grid",211,0,1,1,283.702,none
+"row of 11, frequencies on the 1e-4 Hz grid",212,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",213,0,1,1,281.927,none
+"row of 11, frequencies on the 1e-4 Hz grid",214,0,1,1,126.841,none
+"row of 11, frequencies on the 1e-4 Hz grid",215,1,1,1,161.955,none
+"row of 11, frequencies on the 1e-4 Hz grid",216,0,1,1,163.027,none
+"row of 11, frequencies on the 1e-4 Hz grid",217,0,1,1,112.451,none
+"row of 11, frequencies on the 1e-4 Hz grid",218,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",219,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",220,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",221,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",222,0,1,1,152.222,none
+"row of 11, frequencies on the 1e-4 Hz grid",223,0,1,1,177.57,none
+"row of 11, frequencies on the 1e-4 Hz grid",224,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",225,0,1,1,205.736,none
+"row of 11, frequencies on the 1e-4 Hz grid",226,0,1,1,428.368,none
+"row of 11, frequencies on the 1e-4 Hz grid",227,0,1,1,197.495,none
+"row of 11, frequencies on the 1e-4 Hz grid",228,0,0,0,inf,1/3
+"row of 11, frequencies on the 1e-4 Hz grid",229,0,0,0,inf,1/2
+"row of 11, frequencies on the 1e-4 Hz grid",230,1,1,1,128.599,none
+"row of 11, frequencies on the 1e-4 Hz grid",231,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",232,0,1,1,209.996,none
+"row of 11, frequencies on the 1e-4 Hz grid",233,1,1,1,107.407,none
+"row of 11, frequencies on the 1e-4 Hz grid",234,0,1,1,398.008,none
+"row of 11, frequencies on the 1e-4 Hz grid",235,0,1,1,262.148,none
+"row of 11, frequencies on the 1e-4 Hz grid",236,0,1,1,117.019,none
+"row of 11, frequencies on the 1e-4 Hz grid",237,0,1,1,103.276,none
+"row of 11, frequencies on the 1e-4 Hz grid",238,0,1,1,253.394,none
+"row of 11, frequencies on the 1e-4 Hz grid",239,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",240,0,1,1,356.296,none
+"row of 11, frequencies on the 1e-4 Hz grid",241,0,1,1,144.182,none
+"row of 11, frequencies on the 1e-4 Hz grid",242,0,1,1,99.6245,none
+"row of 11, frequencies on the 1e-4 Hz grid",243,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",244,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",245,1,1,1,99.8149,none
+"row of 11, frequencies on the 1e-4 Hz grid",246,0,1,1,137.765,none
+"row of 11, frequencies on the 1e-4 Hz grid",247,1,1,1,157.569,none
+"row of 11, frequencies on the 1e-4 Hz grid",248,0,1,1,184.206,none
+"row of 11, frequencies on the 1e-4 Hz grid",249,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",250,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",251,0,1,1,147.844,none
+"row of 11, frequencies on the 1e-4 Hz grid",252,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",253,1,1,1,164.455,none
+"row of 11, frequencies on the 1e-4 Hz grid",254,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",255,0,1,1,202.172,none
+"row of 11, frequencies on the 1e-4 Hz grid",256,0,1,1,229.065,none
+"row of 11, frequencies on the 1e-4 Hz grid",257,0,1,1,347.683,none
+"row of 11, frequencies on the 1e-4 Hz grid",258,0,1,1,384.363,none
+"row of 11, frequencies on the 1e-4 Hz grid",259,0,1,1,212.015,none
+"row of 11, frequencies on the 1e-4 Hz grid",260,0,1,1,326.757,none
+"row of 11, frequencies on the 1e-4 Hz grid",261,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",262,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",263,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",264,0,1,1,195.005,none
+"row of 11, frequencies on the 1e-4 Hz grid",265,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",266,0,0,0,inf,1/2
+"row of 11, frequencies on the 1e-4 Hz grid",267,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",268,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",269,1,1,1,302.376,none
+"row of 11, frequencies on the 1e-4 Hz grid",270,0,1,1,228.883,none
+"row of 11, frequencies on the 1e-4 Hz grid",271,1,0,0,inf,1/2
+"row of 11, frequencies on the 1e-4 Hz grid",272,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",273,1,1,1,169.972,none
+"row of 11, frequencies on the 1e-4 Hz grid",274,0,1,1,435.304,none
+"row of 11, frequencies on the 1e-4 Hz grid",275,0,1,1,323.818,none
+"row of 11, frequencies on the 1e-4 Hz grid",276,1,1,1,174.055,none
+"row of 11, frequencies on the 1e-4 Hz grid",277,0,1,1,302.198,none
+"row of 11, frequencies on the 1e-4 Hz grid",278,0,1,1,146.229,none
+"row of 11, frequencies on the 1e-4 Hz grid",279,0,1,1,153.333,none
+"row of 11, frequencies on the 1e-4 Hz grid",280,0,1,1,248.677,none
+"row of 11, frequencies on the 1e-4 Hz grid",281,0,1,1,412.01,none
+"row of 11, frequencies on the 1e-4 Hz grid",282,1,0,0,inf,2/3
+"row of 11, frequencies on the 1e-4 Hz grid",283,0,1,1,124.142,none
+"row of 11, frequencies on the 1e-4 Hz grid",284,0,1,1,243.699,none
+"row of 11, frequencies on the 1e-4 Hz grid",285,0,1,1,147.54,none
+"row of 11, frequencies on the 1e-4 Hz grid",286,0,1,1,118.518,none
+"row of 11, frequencies on the 1e-4 Hz grid",287,0,1,1,325.242,none
+"row of 11, frequencies on the 1e-4 Hz grid",288,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",289,0,1,1,192.377,none
+"row of 11, frequencies on the 1e-4 Hz grid",290,0,1,1,353.97,none
+"row of 11, frequencies on the 1e-4 Hz grid",291,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",292,0,1,1,188.902,none
+"row of 11, frequencies on the 1e-4 Hz grid",293,0,0,0,inf,1/2
+"row of 11, frequencies on the 1e-4 Hz grid",294,0,1,1,167.075,none
+"row of 11, frequencies on the 1e-4 Hz grid",295,1,1,1,116.447,none
+"row of 11, frequencies on the 1e-4 Hz grid",296,0,1,1,188.622,none
+"row of 11, frequencies on the 1e-4 Hz grid",297,0,1,1,148.326,none
+"row of 11, frequencies on the 1e-4 Hz grid",298,1,0,0,inf,equal
+"row of 11, frequencies on the 1e-4 Hz grid",299,0,1,1,211.351,none
+"row of 11, continuous frequencies",0,0,1,1,551.697,none
+"row of 11, continuous frequencies",1,0,1,1,243.927,none
+"row of 11, continuous frequencies",2,0,1,1,302,none
+"row of 11, continuous frequencies",3,0,1,1,501.982,none
+"row of 11, continuous frequencies",4,0,1,1,349.455,none
+"row of 11, continuous frequencies",5,0,1,1,159.723,none
+"row of 11, continuous frequencies",6,0,1,1,622.743,none
+"row of 11, continuous frequencies",7,0,1,1,349.483,none
+"row of 11, continuous frequencies",8,0,1,1,182.959,none
+"row of 11, continuous frequencies",9,0,1,1,112.255,none
+"row of 11, continuous frequencies",10,0,0,1,11167,none
+"row of 11, continuous frequencies",11,0,1,1,445.1,none
+"row of 11, continuous frequencies",12,0,1,1,223.395,none
+"row of 11, continuous frequencies",13,0,1,1,353.789,none
+"row of 11, continuous frequencies",14,0,1,1,224.346,none
+"row of 11, continuous frequencies",15,0,1,1,143.171,none
+"row of 11, continuous frequencies",16,0,1,1,460.797,none
+"row of 11, continuous frequencies",17,0,1,1,225.046,none
+"row of 11, continuous frequencies",18,0,1,1,134.409,none
+"row of 11, continuous frequencies",19,0,0,1,2596.82,none
+"row of 11, continuous frequencies",20,0,1,1,109.874,none
+"row of 11, continuous frequencies",21,0,1,1,453.073,none
+"row of 11, continuous frequencies",22,0,1,1,137.599,none
+"row of 11, continuous frequencies",23,0,1,1,182.251,none
+"row of 11, continuous frequencies",24,0,1,1,180.099,none
+"row of 11, continuous frequencies",25,0,1,1,277.825,none
+"row of 11, continuous frequencies",26,0,1,1,283.553,none
+"row of 11, continuous frequencies",27,0,1,1,136.444,none
+"row of 11, continuous frequencies",28,0,1,1,282.493,none
+"row of 11, continuous frequencies",29,0,1,1,370.03,none
+"row of 11, continuous frequencies",30,0,1,1,2002.48,none
+"row of 11, continuous frequencies",31,0,1,1,222.814,none
+"row of 11, continuous frequencies",32,0,1,1,261.722,none
+"row of 11, continuous frequencies",33,0,1,1,262.873,none
+"row of 11, continuous frequencies",34,0,1,1,340.805,none
+"row of 11, continuous frequencies",35,0,1,1,237.421,none
+"row of 11, continuous frequencies",36,0,1,1,580.078,none
+"row of 11, continuous frequencies",37,0,1,1,160.347,none
+"row of 11, continuous frequencies",38,0,1,1,230.906,none
+"row of 11, continuous frequencies",39,0,1,1,195.653,none
+"row of 11, continuous frequencies",40,0,1,1,419.478,none
+"row of 11, continuous frequencies",41,0,1,1,179.301,none
+"row of 11, continuous frequencies",42,0,1,1,119.248,none
+"row of 11, continuous frequencies",43,0,1,1,192.222,none
+"row of 11, continuous frequencies",44,0,1,1,395.211,none
+"row of 11, continuous frequencies",45,0,1,1,409.888,none
+"row of 11, continuous frequencies",46,0,1,1,358.584,none
+"row of 11, continuous frequencies",47,0,1,1,192.619,none
+"row of 11, continuous frequencies",48,0,1,1,368.788,none
+"row of 11, continuous frequencies",49,0,1,1,183.728,none
+"row of 11, continuous frequencies",50,0,1,1,181.062,none
+"row of 11, continuous frequencies",51,0,1,1,795.839,none
+"row of 11, continuous frequencies",52,0,1,1,528.988,none
+"row of 11, continuous frequencies",53,0,1,1,333.946,none
+"row of 11, continuous frequencies",54,0,1,1,981.633,none
+"row of 11, continuous frequencies",55,0,1,1,279.465,none
+"row of 11, continuous frequencies",56,0,1,1,122.038,none
+"row of 11, continuous frequencies",57,0,1,1,137.444,none
+"row of 11, continuous frequencies",58,0,1,1,188.297,none
+"row of 11, continuous frequencies",59,0,1,1,273.211,none
+"row of 11, continuous frequencies",60,0,1,1,1229.21,none
+"row of 11, continuous frequencies",61,0,0,1,10658.6,none
+"row of 11, continuous frequencies",62,0,1,1,162.465,none
+"row of 11, continuous frequencies",63,0,1,1,159.297,none
+"row of 11, continuous frequencies",64,0,1,1,341.631,none
+"row of 11, continuous frequencies",65,0,1,1,544.998,none
+"row of 11, continuous frequencies",66,0,1,1,887.824,none
+"row of 11, continuous frequencies",67,0,1,1,294.186,none
+"row of 11, continuous frequencies",68,0,1,1,179.324,none
+"row of 11, continuous frequencies",69,0,1,1,422.653,none
+"row of 11, continuous frequencies",70,0,1,1,164.241,none
+"row of 11, continuous frequencies",71,0,1,1,421.096,none
+"row of 11, continuous frequencies",72,0,1,1,272.345,none
+"row of 11, continuous frequencies",73,0,1,1,218.222,none
+"row of 11, continuous frequencies",74,0,1,1,277.713,none
+"row of 11, continuous frequencies",75,0,1,1,191.762,none
+"row of 11, continuous frequencies",76,0,1,1,197.15,none
+"row of 11, continuous frequencies",77,0,1,1,500.219,none
+"row of 11, continuous frequencies",78,0,1,1,258.183,none
+"row of 11, continuous frequencies",79,0,1,1,2456.31,none
+"row of 11, continuous frequencies",80,0,1,1,252.208,none
+"row of 11, continuous frequencies",81,0,0,1,2533.85,none
+"row of 11, continuous frequencies",82,0,1,1,441.357,none
+"row of 11, continuous frequencies",83,0,1,1,121.251,none
+"row of 11, continuous frequencies",84,0,1,1,683.046,none
+"row of 11, continuous frequencies",85,0,1,1,334.457,none
+"row of 11, continuous frequencies",86,0,1,1,150.455,none
+"row of 11, continuous frequencies",87,0,1,1,86.2125,none
+"row of 11, continuous frequencies",88,0,1,1,226.392,none
+"row of 11, continuous frequencies",89,0,1,1,122.902,none
+"row of 11, continuous frequencies",90,0,1,1,202.436,none
+"row of 11, continuous frequencies",91,0,1,1,1819.44,none
+"row of 11, continuous frequencies",92,0,1,1,190.448,none
+"row of 11, continuous frequencies",93,0,1,1,1122.84,none
+"row of 11, continuous frequencies",94,0,1,1,247.212,none
+"row of 11, continuous frequencies",95,0,1,1,299.076,none
+"row of 11, continuous frequencies",96,0,1,1,183.668,none
+"row of 11, continuous frequencies",97,0,1,1,613.484,none
+"row of 11, continuous frequencies",98,0,1,1,413.666,none
+"row of 11, continuous frequencies",99,0,1,1,194.119,none
+"row of 11, continuous frequencies",100,0,1,1,230.521,none
+"row of 11, continuous frequencies",101,0,1,1,548.254,none
+"row of 11, continuous frequencies",102,0,1,1,164.976,none
+"row of 11, continuous frequencies",103,0,1,1,861.028,none
+"row of 11, continuous frequencies",104,0,1,1,332.882,none
+"row of 11, continuous frequencies",105,0,1,1,242.956,none
+"row of 11, continuous frequencies",106,0,1,1,670.901,none
+"row of 11, continuous frequencies",107,0,1,1,215.758,none
+"row of 11, continuous frequencies",108,0,1,1,198.167,none
+"row of 11, continuous frequencies",109,0,1,1,176.018,none
+"row of 11, continuous frequencies",110,0,1,1,300.599,none
+"row of 11, continuous frequencies",111,0,1,1,162.874,none
+"row of 11, continuous frequencies",112,0,1,1,821.51,none
+"row of 11, continuous frequencies",113,0,1,1,215.112,none
+"row of 11, continuous frequencies",114,0,1,1,253.265,none
+"row of 11, continuous frequencies",115,0,1,1,197.026,none
+"row of 11, continuous frequencies",116,0,1,1,1061.66,none
+"row of 11, continuous frequencies",117,0,1,1,746.455,none
+"row of 11, continuous frequencies",118,0,1,1,1559.9,none
+"row of 11, continuous frequencies",119,0,1,1,163.225,none
+"row of 11, continuous frequencies",120,0,1,1,233.231,none
+"row of 11, continuous frequencies",121,0,1,1,739.5,none
+"row of 11, continuous frequencies",122,0,1,1,209.059,none
+"row of 11, continuous frequencies",123,0,1,1,263.332,none
+"row of 11, continuous frequencies",124,0,1,1,375.286,none
+"row of 11, continuous frequencies",125,0,1,1,439.989,none
+"row of 11, continuous frequencies",126,0,1,1,387.954,none
+"row of 11, continuous frequencies",127,0,1,1,556.167,none
+"row of 11, continuous frequencies",128,0,1,1,201.834,none
+"row of 11, continuous frequencies",129,0,1,1,1208.98,none
+"row of 11, continuous frequencies",130,0,1,1,118.284,none
+"row of 11, continuous frequencies",131,0,1,1,173.254,none
+"row of 11, continuous frequencies",132,0,1,1,196.803,none
+"row of 11, continuous frequencies",133,0,1,1,277.173,none
+"row of 11, continuous frequencies",134,0,1,1,189.07,none
+"row of 11, continuous frequencies",135,0,1,1,453.001,none
+"row of 11, continuous frequencies",136,0,1,1,180.301,none
+"row of 11, continuous frequencies",137,0,1,1,374.881,none
+"row of 11, continuous frequencies",138,0,1,1,189.81,none
+"row of 11, continuous frequencies",139,0,1,1,206.25,none
+"row of 11, continuous frequencies",140,0,1,1,245.337,none
+"row of 11, continuous frequencies",141,0,1,1,232.813,none
+"row of 11, continuous frequencies",142,0,1,1,133.072,none
+"row of 11, continuous frequencies",143,0,1,1,224.507,none
+"row of 11, continuous frequencies",144,0,1,1,249.057,none
+"row of 11, continuous frequencies",145,0,1,1,159.531,none
+"row of 11, continuous frequencies",146,0,1,1,403.165,none
+"row of 11, continuous frequencies",147,0,1,1,195.237,none
+"row of 11, continuous frequencies",148,0,1,1,170.863,none
+"row of 11, continuous frequencies",149,0,1,1,209.335,none
+"row of 11, continuous frequencies",150,0,1,1,169.823,none
+"row of 11, continuous frequencies",151,0,1,1,262.334,none
+"row of 11, continuous frequencies",152,0,1,1,100.309,none
+"row of 11, continuous frequencies",153,0,1,1,411.072,none
+"row of 11, continuous frequencies",154,0,1,1,704.104,none
+"row of 11, continuous frequencies",155,0,1,1,282.217,none
+"row of 11, continuous frequencies",156,0,1,1,511.062,none
+"row of 11, continuous frequencies",157,0,1,1,220.457,none
+"row of 11, continuous frequencies",158,0,1,1,403.753,none
+"row of 11, continuous frequencies",159,0,1,1,673.273,none
+"row of 11, continuous frequencies",160,0,1,1,305.888,none
+"row of 11, continuous frequencies",161,0,1,1,131.787,none
+"row of 11, continuous frequencies",162,0,1,1,189.876,none
+"row of 11, continuous frequencies",163,0,1,1,410.706,none
+"row of 11, continuous frequencies",164,0,1,1,219.727,none
+"row of 11, continuous frequencies",165,0,1,1,235.225,none
+"row of 11, continuous frequencies",166,0,1,1,763.448,none
+"row of 11, continuous frequencies",167,0,1,1,310.551,none
+"row of 11, continuous frequencies",168,0,1,1,711.733,none
+"row of 11, continuous frequencies",169,0,1,1,181.894,none
+"row of 11, continuous frequencies",170,0,1,1,374.433,none
+"row of 11, continuous frequencies",171,0,1,1,217.859,none
+"row of 11, continuous frequencies",172,0,1,1,197.585,none
+"row of 11, continuous frequencies",173,0,1,1,565.884,none
+"row of 11, continuous frequencies",174,0,1,1,240.416,none
+"row of 11, continuous frequencies",175,0,1,1,292.327,none
+"row of 11, continuous frequencies",176,0,1,1,338.845,none
+"row of 11, continuous frequencies",177,0,1,1,166.131,none
+"row of 11, continuous frequencies",178,0,1,1,128.288,none
+"row of 11, continuous frequencies",179,0,1,1,1333.25,none
+"row of 11, continuous frequencies",180,0,1,1,234.059,none
+"row of 11, continuous frequencies",181,0,1,1,219.808,none
+"row of 11, continuous frequencies",182,0,1,1,114.746,none
+"row of 11, continuous frequencies",183,0,1,1,225.832,none
+"row of 11, continuous frequencies",184,0,1,1,130.476,none
+"row of 11, continuous frequencies",185,0,1,1,209.759,none
+"row of 11, continuous frequencies",186,0,1,1,202.027,none
+"row of 11, continuous frequencies",187,0,1,1,182.702,none
+"row of 11, continuous frequencies",188,0,1,1,176.037,none
+"row of 11, continuous frequencies",189,0,1,1,386.624,none
+"row of 11, continuous frequencies",190,0,1,1,1743.33,none
+"row of 11, continuous frequencies",191,0,1,1,255.306,none
+"row of 11, continuous frequencies",192,0,1,1,213.394,none
+"row of 11, continuous frequencies",193,0,1,1,175.41,none
+"row of 11, continuous frequencies",194,0,1,1,317.559,none
+"row of 11, continuous frequencies",195,0,1,1,214.956,none
+"row of 11, continuous frequencies",196,0,1,1,402.258,none
+"row of 11, continuous frequencies",197,0,1,1,239.853,none
+"row of 11, continuous frequencies",198,0,1,1,174.306,none
+"row of 11, continuous frequencies",199,0,1,1,316.514,none
+"row of 11, continuous frequencies",200,0,1,1,538.469,none
+"row of 11, continuous frequencies",201,0,1,1,351.817,none
+"row of 11, continuous frequencies",202,0,1,1,413.81,none
+"row of 11, continuous frequencies",203,0,1,1,298.664,none
+"row of 11, continuous frequencies",204,0,1,1,351.579,none
+"row of 11, continuous frequencies",205,0,1,1,190.504,none
+"row of 11, continuous frequencies",206,0,1,1,207.912,none
+"row of 11, continuous frequencies",207,0,1,1,311.546,none
+"row of 11, continuous frequencies",208,0,1,1,1016.45,none
+"row of 11, continuous frequencies",209,0,1,1,413.687,none
+"row of 11, continuous frequencies",210,0,1,1,419.936,none
+"row of 11, continuous frequencies",211,0,1,1,157.318,none
+"row of 11, continuous frequencies",212,0,1,1,173.691,none
+"row of 11, continuous frequencies",213,0,1,1,219.743,none
+"row of 11, continuous frequencies",214,0,1,1,184.21,none
+"row of 11, continuous frequencies",215,0,1,1,118.824,none
+"row of 11, continuous frequencies",216,0,1,1,319.895,none
+"row of 11, continuous frequencies",217,0,1,1,245.889,none
+"row of 11, continuous frequencies",218,0,1,1,198.486,none
+"row of 11, continuous frequencies",219,0,1,1,195.656,none
+"row of 11, continuous frequencies",220,0,1,1,112.277,none
+"row of 11, continuous frequencies",221,0,1,1,120.961,none
+"row of 11, continuous frequencies",222,0,1,1,170.473,none
+"row of 11, continuous frequencies",223,0,1,1,295.698,none
+"row of 11, continuous frequencies",224,0,1,1,158.537,none
+"row of 11, continuous frequencies",225,0,1,1,153.583,none
+"row of 11, continuous frequencies",226,0,1,1,182.022,none
+"row of 11, continuous frequencies",227,0,1,1,177.177,none
+"row of 11, continuous frequencies",228,0,1,1,522.909,none
+"row of 11, continuous frequencies",229,0,1,1,253.217,none
+"row of 11, continuous frequencies",230,0,1,1,223.727,none
+"row of 11, continuous frequencies",231,0,1,1,290.585,none
+"row of 11, continuous frequencies",232,0,1,1,299.642,none
+"row of 11, continuous frequencies",233,0,1,1,201.823,none
+"row of 11, continuous frequencies",234,0,1,1,245.854,none
+"row of 11, continuous frequencies",235,0,1,1,283.754,none
+"row of 11, continuous frequencies",236,0,1,1,286.602,none
+"row of 11, continuous frequencies",237,0,1,1,240.879,none
+"row of 11, continuous frequencies",238,0,1,1,195.572,none
+"row of 11, continuous frequencies",239,0,1,1,143.135,none
+"row of 11, continuous frequencies",240,0,1,1,481.311,none
+"row of 11, continuous frequencies",241,0,1,1,169.529,none
+"row of 11, continuous frequencies",242,0,1,1,181.518,none
+"row of 11, continuous frequencies",243,0,1,1,500.16,none
+"row of 11, continuous frequencies",244,0,1,1,461.912,none
+"row of 11, continuous frequencies",245,0,1,1,318.501,none
+"row of 11, continuous frequencies",246,0,1,1,617.211,none
+"row of 11, continuous frequencies",247,0,1,1,2026.34,none
+"row of 11, continuous frequencies",248,0,1,1,156.178,none
+"row of 11, continuous frequencies",249,0,1,1,386.979,none
+"row of 11, continuous frequencies",250,0,1,1,589.876,none
+"row of 11, continuous frequencies",251,0,1,1,231.121,none
+"row of 11, continuous frequencies",252,0,1,1,308.806,none
+"row of 11, continuous frequencies",253,0,1,1,270.45,none
+"row of 11, continuous frequencies",254,0,1,1,231.436,none
+"row of 11, continuous frequencies",255,0,1,1,149.138,none
+"row of 11, continuous frequencies",256,0,1,1,346.178,none
+"row of 11, continuous frequencies",257,0,1,1,391.494,none
+"row of 11, continuous frequencies",258,0,1,1,250.733,none
+"row of 11, continuous frequencies",259,0,1,1,203.391,none
+"row of 11, continuous frequencies",260,0,1,1,190.572,none
+"row of 11, continuous frequencies",261,0,1,1,910.924,none
+"row of 11, continuous frequencies",262,0,1,1,301.518,none
+"row of 11, continuous frequencies",263,0,1,1,197.721,none
+"row of 11, continuous frequencies",264,0,1,1,609.936,none
+"row of 11, continuous frequencies",265,0,1,1,308.729,none
+"row of 11, continuous frequencies",266,0,1,1,315.16,none
+"row of 11, continuous frequencies",267,0,0,1,3037.88,none
+"row of 11, continuous frequencies",268,0,1,1,203.377,none
+"row of 11, continuous frequencies",269,0,1,1,309.423,none
+"row of 11, continuous frequencies",270,0,1,1,268.599,none
+"row of 11, continuous frequencies",271,0,1,1,213.336,none
+"row of 11, continuous frequencies",272,0,1,1,355.718,none
+"row of 11, continuous frequencies",273,0,1,1,719.251,none
+"row of 11, continuous frequencies",274,0,1,1,213.025,none
+"row of 11, continuous frequencies",275,0,1,1,691.881,none
+"row of 11, continuous frequencies",276,0,1,1,307.855,none
+"row of 11, continuous frequencies",277,0,1,1,1653.16,none
+"row of 11, continuous frequencies",278,0,1,1,147.332,none
+"row of 11, continuous frequencies",279,0,1,1,226.659,none
+"row of 11, continuous frequencies",280,0,1,1,250.257,none
+"row of 11, continuous frequencies",281,0,1,1,173.725,none
+"row of 11, continuous frequencies",282,0,1,1,304.023,none
+"row of 11, continuous frequencies",283,0,1,1,165.888,none
+"row of 11, continuous frequencies",284,0,1,1,441.481,none
+"row of 11, continuous frequencies",285,0,1,1,221.184,none
+"row of 11, continuous frequencies",286,0,1,1,135.167,none
+"row of 11, continuous frequencies",287,0,1,1,187.112,none
+"row of 11, continuous frequencies",288,0,1,1,250.116,none
+"row of 11, continuous frequencies",289,0,1,1,463.822,none
+"row of 11, continuous frequencies",290,0,1,1,458.189,none
+"row of 11, continuous frequencies",291,0,0,1,4454.14,none
+"row of 11, continuous frequencies",292,0,1,1,137.075,none
+"row of 11, continuous frequencies",293,0,1,1,294.17,none
+"row of 11, continuous frequencies",294,0,1,1,202.73,none
+"row of 11, continuous frequencies",295,0,1,1,108.974,none
+"row of 11, continuous frequencies",296,0,1,1,272.61,none
+"row of 11, continuous frequencies",297,0,1,1,1692.48,none
+"row of 11, continuous frequencies",298,0,1,1,192.127,none
+"row of 11, continuous frequencies",299,0,1,1,434.912,none
+"7 x 7 grid, all turn alike, continuous",0,0,1,1,374,none
+"7 x 7 grid, all turn alike, continuous",1,0,1,1,309.4,none
+"7 x 7 grid, all turn alike, continuous",2,0,1,1,198.8,none
+"7 x 7 grid, all turn alike, continuous",3,0,1,1,245.2,none
+"7 x 7 grid, all turn alike, continuous",4,0,1,1,255.2,none
+"7 x 7 grid, all turn alike, continuous",5,0,1,1,182.8,none
+"7 x 7 grid, all turn alike, continuous",6,0,1,1,494.4,none
+"7 x 7 grid, all turn alike, continuous",7,0,1,1,182.4,none
+"7 x 7 grid, all turn alike, continuous",8,0,1,1,130.8,none
+"7 x 7 grid, all turn alike, continuous",9,0,1,1,198.8,none
+"7 x 7 grid, all turn alike, continuous",10,0,1,1,698.2,none
+"7 x 7 grid, all turn alike, continuous",11,0,1,1,300.8,none
+"7 x 7 grid, all turn alike, continuous",12,0,0,1,13203.8,none
+"7 x 7 grid, all turn alike, continuous",13,0,1,1,152.6,none
+"7 x 7 grid, all turn alike, continuous",14,0,1,1,369.6,none
+"7 x 7 grid, all turn alike, continuous",15,0,1,1,463.4,none
+"7 x 7 grid, all turn alike, continuous",16,0,1,1,363.6,none
+"7 x 7 grid, all turn alike, continuous",17,0,1,1,144,none
+"7 x 7 grid, all turn alike, continuous",18,0,1,1,242.4,none
+"7 x 7 grid, all turn alike, continuous",19,0,1,1,217.6,none
+"7 x 7 grid, all turn alike, continuous",20,0,1,1,165.2,none
+"7 x 7 grid, all turn alike, continuous",21,0,1,1,295.6,none
+"7 x 7 grid, all turn alike, continuous",22,0,1,1,187.8,none
+"7 x 7 grid, all turn alike, continuous",23,0,1,1,344.2,none
+"7 x 7 grid, all turn alike, continuous",24,0,1,1,185.6,none
+"7 x 7 grid, all turn alike, continuous",25,0,1,1,165.6,none
+"7 x 7 grid, all turn alike, continuous",26,0,1,1,522.2,none
+"7 x 7 grid, all turn alike, continuous",27,0,1,1,323.4,none
+"7 x 7 grid, all turn alike, continuous",28,0,1,1,505,none
+"7 x 7 grid, all turn alike, continuous",29,0,1,1,478.8,none
+"7 x 7 grid, all turn alike, continuous",30,0,1,1,292.8,none
+"7 x 7 grid, all turn alike, continuous",31,0,1,1,188.8,none
+"7 x 7 grid, all turn alike, continuous",32,0,1,1,298.8,none
+"7 x 7 grid, all turn alike, continuous",33,0,1,1,266.4,none
+"7 x 7 grid, all turn alike, continuous",34,0,1,1,135.4,none
+"7 x 7 grid, all turn alike, continuous",35,0,1,1,177.2,none
+"7 x 7 grid, all turn alike, continuous",36,0,1,1,131.8,none
+"7 x 7 grid, all turn alike, continuous",37,0,1,1,259.4,none
+"7 x 7 grid, all turn alike, continuous",38,0,1,1,163.2,none
+"7 x 7 grid, all turn alike, continuous",39,0,1,1,180.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",0,0,1,1,447.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",1,0,1,1,723.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",2,0,1,1,354,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",3,0,1,1,526.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",4,0,1,1,919.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",5,0,1,1,845.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",6,0,1,1,1695.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",7,0,1,1,399.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",8,0,0,1,6792.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",9,0,1,1,495,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",10,0,1,1,1325.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",11,0,1,1,493,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",12,0,0,1,7483.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",13,0,1,1,1382,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",14,0,1,1,1189,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",15,0,1,1,1659,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",16,0,1,1,688,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",17,0,1,1,1104.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",18,0,1,1,407.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",19,0,1,1,841.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",20,0,0,1,4544.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",21,0,1,1,541.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",22,0,1,1,461.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",23,0,1,1,729.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",24,0,1,1,604.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",25,0,1,1,780.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",26,0,1,1,1932.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",27,0,1,1,939.8,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",28,0,1,1,901,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",29,0,1,1,960,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",30,0,1,1,588.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",31,0,1,1,955.6,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",32,0,1,1,1396,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",33,0,1,1,373.6,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",34,0,1,1,408,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",35,0,1,1,1156.4,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",36,0,1,1,1139.2,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",37,0,0,1,2482.6,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",38,0,1,1,750,none
+"7 x 7 grid, neighbours turn opposite ways, continuous",39,0,1,1,1446,none

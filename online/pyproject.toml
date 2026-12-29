@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expresswaves-online"
+version = "0.1.0"
+description = "Simulator, baselines and a leaderless protocol for robots on closed loops that exchange news only when they meet"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Dylan Lowry" }]
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+test = ["pytest", "scipy"]
+figure = ["matplotlib"]
+
+[project.scripts]
+ew-online = "expresswaves_online.cli:main"
+
+[tool.setuptools]
+packages = ["expresswaves_online"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+expresswaves_online = ["cpp/*", "data/*.csv", "*.so"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

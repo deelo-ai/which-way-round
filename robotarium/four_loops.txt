@@ -1,0 +1,79 @@
+Four loops in the official Robotarium simulator.  Simulation, not hardware.  Written by "python four_loops.py table".
+Median (smallest to largest) over the teams that are not cut, last 240 s of each run; laps of the common lap rate.
+
+1. Best places given, one common lap rate
+  controller, disturb  turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+  path, 0              same    0/12   1.033 (1.033 to 1.034)     1.178 (1.177 to 1.179)     23 s       9 %      0.220 m   0 0 0; 0
+  path, 0              turned  0/12   0.550 (0.548 to 0.554)     0.847 (0.846 to 0.848)     19 s       16 %     0.216 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.53 (0.53 to 0.54), peak x 0.72 (0.72 to 0.72), deviation x 1.000 (1.000 to 1.000)
+  path, 1              same    0/12   1.034 (1.032 to 1.037)     1.179 (1.175 to 1.184)     24 s       9 %      0.206 m   0 0 0; 0
+  path, 1              turned  0/12   0.551 (0.541 to 0.561)     0.850 (0.844 to 0.859)     20 s       16 %     0.204 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.53 (0.52 to 0.54), peak x 0.72 (0.72 to 0.73), deviation x 1.000 (1.000 to 1.001)
+  point, 1             same    0/12   1.031 (1.030 to 1.035)     1.175 (1.171 to 1.179)     26 s       10 %     0.204 m   0 0 0; 0
+  point, 1             turned  0/12   0.546 (0.538 to 0.554)     0.848 (0.837 to 0.858)     24 s       17 %     0.201 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.53 (0.52 to 0.54), peak x 0.72 (0.71 to 0.73), deviation x 1.000 (1.000 to 1.001)
+
+2. From random starts, with noise
+  controller, method   turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+  path, kept           same    0/12   1.034 (1.032 to 1.037)     1.179 (1.175 to 1.184)     67 s       9 %      0.206 m   0 0 0; 0
+  path, kept           turned  1/12   0.551 (0.541 to 0.561)     0.849 (0.844 to 0.859)     92 s       16 %     0.204 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.53 (0.52 to 0.54), peak x 0.72 (0.72 to 0.73), deviation x 1.000 (1.000 to 1.001)
+  path, published      same    0/12   1.752 (1.047 to 1.846)     2.255 (1.217 to 2.353)     64 s       6 %      0.208 m   0 0 0; 0
+  path, published      turned  2/12   1.431 (0.552 to 1.549)     1.933 (0.849 to 2.052)     98 s       10 %     0.207 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.81 (0.31 to 1.40), peak x 0.85 (0.38 to 1.60), deviation x 1.000 (1.000 to 1.001)
+  point, kept          same    0/12   1.031 (1.030 to 1.035)     1.175 (1.171 to 1.179)     83 s       10 %     0.201 m   0 0 0; 0
+  point, kept          turned  0/12   0.546 (0.538 to 0.554)     0.848 (0.837 to 0.858)     139 s      17 %     0.201 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.53 (0.52 to 0.54), peak x 0.72 (0.71 to 0.73), deviation x 1.000 (1.000 to 1.001)
+
+3. Every place wrong by up to this many laps, with noise
+  place_error          turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+  0.03                 same    0/12   1.035 (1.033 to 1.037)     1.187 (1.179 to 1.198)     24 s       9 %      0.209 m   0 0 0; 0
+  0.03                 turned  0/12   0.565 (0.556 to 0.584)     0.870 (0.857 to 0.887)     20 s       16 %     0.205 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.55 (0.54 to 0.56), peak x 0.73 (0.72 to 0.75), deviation x 1.000 (1.000 to 1.001)
+  0.05                 same    0/12   1.037 (1.034 to 1.040)     1.191 (1.182 to 1.215)     24 s       9 %      0.209 m   0 0 0; 0
+  0.05                 turned  0/12   0.590 (0.561 to 1.398)     0.896 (0.860 to 1.894)     21 s       14 %     0.205 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.57 (0.54 to 1.35), peak x 0.75 (0.73 to 1.59), deviation x 1.000 (1.000 to 1.001)
+
+4. Loops redrawn (centres up to 4 cm, half axes up to 10 %, gaps 0.185 to 0.27 m), with the old places, with noise
+                       turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+                       same    0/12   1.035 (1.022 to 1.047)     1.180 (1.164 to 1.190)     25 s       9 %      0.182 m   0 0 0; 0
+                       turned  0/12   0.558 (0.527 to 0.600)     0.869 (0.837 to 0.933)     18 s       16 %     0.179 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.54 (0.52 to 0.58), peak x 0.74 (0.72 to 0.78), deviation x 1.000 (0.998 to 1.001)
+
+5. Eight circles in a 4 x 2 block, with noise
+                       turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+                       same    0/12   1.828 (1.821 to 1.836)     2.173 (2.166 to 2.188)     37 s       5 %      0.216 m   0 0 0; 0
+                       turned  0/12   1.342 (1.335 to 1.347)     1.840 (1.836 to 1.845)     33 s       17 %     0.203 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.73 (0.73 to 0.74), peak x 0.85 (0.84 to 0.85), deviation x 1.000 (1.000 to 1.000)
+
+6. The simulator's own barrier certificates, always on, with noise
+  barrier              turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+  default              same    3/3    -                          -                          inf s      0 %      0.334 m   0 0 0; 24115
+  default              turned  3/3    -                          -                          inf s      0 %      0.321 m   0 0 0; 15294
+  walls                same    0/6    1.114 (1.070 to 1.135)     1.610 (1.213 to 1.986)     28 s       3 %      0.276 m   0 0 0; 26481
+  walls                turned  0/6    0.603 (0.581 to 0.610)     0.903 (0.881 to 0.915)     21 s       11 %     0.267 m   0 0 0; 20553
+                       turned over same, team by team: mean x 0.54 (0.53 to 0.56), peak x 0.59 (0.46 to 0.73), deviation x 0.979 (0.975 to 0.987)
+
+7. Four circles in a square with this gap in m, no certificate, with noise.  A test of clearance, not of the gain: all have the
+   places chosen for a gap of 0.22 m; places chosen for the small gaps would make the same turn fresher (README, "What limits it")
+  gap                  turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+  0.22                 same    0/6    1.034 (1.032 to 1.036)     1.162 (1.159 to 1.163)     25 s       9 %      0.203 m   0 0 0; 0
+  0.22                 turned  0/6    0.525 (0.520 to 0.532)     0.840 (0.836 to 0.844)     21 s       17 %     0.204 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.51 (0.50 to 0.51), peak x 0.72 (0.72 to 0.73), deviation x 1.000 (1.000 to 1.000)
+  0.16                 same    0/6    1.006 (1.005 to 1.008)     1.132 (1.131 to 1.134)     23 s       12 %     0.144 m   0 0 0; 0
+  0.16                 turned  0/6    0.469 (0.465 to 0.475)     0.783 (0.780 to 0.785)     20 s       22 %     0.144 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.47 (0.46 to 0.47), peak x 0.69 (0.69 to 0.69), deviation x 1.000 (1.000 to 1.000)
+  0.15                 same    0/6    1.002 (1.001 to 1.004)     1.129 (1.127 to 1.130)     22 s       12 %     0.134 m   9 0 0; 0
+  0.15                 turned  0/6    0.461 (0.457 to 0.467)     0.774 (0.771 to 0.777)     20 s       23 %     0.134 m   28 0 0; 0
+                       turned over same, team by team: mean x 0.46 (0.46 to 0.47), peak x 0.69 (0.68 to 0.69), deviation x 1.000 (1.000 to 1.000)
+
+8. With the arena's own start-up drive, no noise
+                       turn    cut    mean age, laps             peak age, laps             all heard  contact  nearest   errors; barrier
+                       same    0/4    1.033 (1.033 to 1.033)     1.177 (1.177 to 1.178)     25 s       9 %      0.220 m   0 0 0; 0
+                       turned  0/4    0.552 (0.552 to 0.553)     0.847 (0.846 to 0.848)     18 s       16 %     0.220 m   0 0 0; 0
+                       turned over same, team by team: mean x 0.53 (0.53 to 0.54), peak x 0.72 (0.72 to 0.72), deviation x 1.000 (1.000 to 1.000)
+
+Second opinion by code/recheck.py on the positions of 302 of 302 runs
+  largest difference: mean age 0.0011 laps, peak age 0.0000 laps, deviation 1.94 % (controller "path" only)
+  steps too close, outside, wheels too fast: 37 0 0; reported by the simulator: 37 0 0
+  fastest wheel 0.1999 m/s, nearest centres 0.134 m

@@ -1,0 +1,841 @@
+event,method,seed,before,back_after,highest,end,end_mean
+stands still for .5 lap,mirror rule,52000,3.52566,5.81007,5.62521,3.53006,3.39547
+stands still for .5 lap,mirror rule,52001,3.53037,5.3155,5.34207,3.52595,3.39819
+stands still for .5 lap,mirror rule,52002,3.52969,4.54008,4.55343,3.52969,3.39563
+stands still for .5 lap,mirror rule,52003,3.52783,5.01418,4.31577,3.52783,3.39511
+stands still for .5 lap,mirror rule,52004,3.52766,5.73749,5.13685,3.52766,3.39439
+stands still for .5 lap,mirror rule,52005,3.53001,5.30828,5.31713,3.52558,3.39635
+stands still for .5 lap,mirror rule,52006,3.52656,7.98635,5.5725,3.52656,3.39512
+stands still for .5 lap,mirror rule,52007,3.52858,6.43163,5.32151,3.52858,3.39482
+stands still for .5 lap,mirror rule,52008,3.4785,5.43927,4.79445,3.49605,3.40498
+stands still for .5 lap,mirror rule,52009,3.52762,5.83645,4.62624,3.52762,3.397
+stands still for .5 lap,mirror rule,52010,3.53017,5.418,5.29525,3.52593,3.39717
+stands still for .5 lap,mirror rule,52011,3.52739,4.44739,4.56076,3.52739,3.39683
+stands still for .5 lap,mirror rule,52012,3.52673,5.28115,4.29653,3.52673,3.39646
+stands still for .5 lap,mirror rule,52013,3.52708,4.85298,4.64933,3.53141,3.39644
+stands still for .5 lap,mirror rule,52014,3.52647,4.26374,4.30372,3.52647,3.39638
+stands still for .5 lap,mirror rule,52015,3.52916,5.23167,5.59523,3.52916,3.39781
+stands still for .5 lap,mirror rule,52016,3.52714,5.10052,5.33393,3.52714,3.39611
+stands still for .5 lap,mirror rule,52017,3.52999,6.3699,5.35249,3.52999,3.39571
+stands still for .5 lap,mirror rule,52018,3.52771,5.93195,5.06462,3.52771,3.39701
+stands still for .5 lap,mirror rule,52019,3.52963,4.56881,4.51954,3.52963,3.39632
+stands still for .5 lap,mirror rule,52020,3.52751,3.86946,4.3014,3.52751,3.39647
+stands still for .5 lap,mirror rule,52021,3.52579,4.67111,4.59925,3.53028,3.39716
+stands still for .5 lap,mirror rule,52022,3.52817,5.91765,5.0838,3.52817,3.39739
+stands still for .5 lap,mirror rule,52023,3.52674,4.99993,4.87047,3.5312,3.39752
+stands still for .5 lap,mirror rule,52024,3.52645,5.84054,4.82729,3.52645,3.39626
+stands still for .5 lap,mirror rule,52025,3.52928,5.45028,4.30215,3.52928,3.39788
+stands still for .5 lap,mirror rule,52026,3.52872,5.06005,4.30104,3.52872,3.39621
+stands still for .5 lap,mirror rule,52027,3.52689,5.19186,4.31014,3.52689,3.39635
+stands still for .5 lap,mirror rule,52028,3.53122,4.8275,4.62188,3.53122,3.3977
+stands still for .5 lap,mirror rule,52029,3.53,4.6648,4.5437,3.53,3.39745
+stands still for .5 lap,mirror rule,52030,3.52807,4.52987,4.52551,3.52807,3.39669
+stands still for .5 lap,mirror rule,52031,3.52911,4.75332,4.29592,3.5336,3.39711
+stands still for .5 lap,mirror rule,52032,3.52684,3.98264,4.24814,3.53127,3.39678
+stands still for .5 lap,mirror rule,52033,3.5257,5.32851,4.52479,3.5257,3.39582
+stands still for .5 lap,mirror rule,52034,3.52898,4.42228,4.83798,3.52898,3.39589
+stands still for .5 lap,mirror rule,52035,3.52696,5.3037,4.83079,3.52696,3.39664
+stands still for .5 lap,mirror rule,52036,3.52769,4.27059,4.28839,3.52769,3.39721
+stands still for .5 lap,mirror rule,52037,3.52848,4.37157,4.30465,3.52848,3.39653
+stands still for .5 lap,mirror rule,52038,3.53063,3.86437,4.26398,3.52624,3.39151
+stands still for .5 lap,mirror rule,52039,3.52861,4.7286,4.84458,3.52861,3.39542
+stands still for .5 lap,mirror rule,52040,3.52842,4.72707,4.60045,3.53264,3.39837
+stands still for .5 lap,mirror rule,52041,3.52699,6.1455,4.83625,3.52699,3.39753
+stands still for .5 lap,mirror rule,52042,3.52595,4.91788,4.23289,3.52156,3.40543
+stands still for .5 lap,mirror rule,52043,3.49814,6.40011,4.79132,3.51568,3.41272
+stands still for .5 lap,mirror rule,52044,3.5301,4.46284,4.32895,3.52564,3.39707
+stands still for .5 lap,mirror rule,52045,3.5257,5.09416,4.29429,3.5257,3.39621
+stands still for .5 lap,mirror rule,52046,3.52917,6.2896,5.35927,3.5248,3.39201
+stands still for .5 lap,mirror rule,52047,3.52764,4.30857,4.53746,3.52764,3.39715
+stands still for .5 lap,mirror rule,52048,3.52738,6.10336,4.59996,3.53187,3.39708
+stands still for .5 lap,mirror rule,52049,3.52673,5.39118,4.86104,3.53122,3.39754
+stands still for .5 lap,mirror rule,52050,3.52627,6.12107,4.5908,3.52627,3.39749
+stands still for .5 lap,mirror rule,52051,3.53072,5.0821,4.31087,3.53072,3.39637
+stands still for .5 lap,mirror rule,52052,3.52911,4.17279,4.30596,3.52911,3.39653
+stands still for .5 lap,mirror rule,52053,3.52959,5.28543,5.28991,3.52511,3.39632
+stands still for .5 lap,mirror rule,52054,3.52788,4.21373,4.07028,3.52788,3.39598
+stands still for .5 lap,mirror rule,52055,3.53052,7.0521,5.32478,3.52605,3.39536
+stands still for .5 lap,mirror rule,52056,3.5274,5.00721,4.82391,3.5274,3.39739
+stands still for .5 lap,mirror rule,52057,3.52949,4.80081,4.64968,3.52949,3.39786
+stands still for .5 lap,mirror rule,52058,3.53135,6.31696,4.85177,3.47433,3.38179
+stands still for .5 lap,mirror rule,52059,3.51784,4.63795,4.58106,3.52659,3.38952
+stands still for .5 lap,"max repaired, good trim",52000,6.37787,8.27495,8.407,6.36907,6.23477
+stands still for .5 lap,"max repaired, good trim",52001,6.65323,7.79606,8.12385,6.6488,6.50303
+stands still for .5 lap,"max repaired, good trim",52002,6.2938,0,6.32941,6.3027,6.16123
+stands still for .5 lap,"max repaired, good trim",52003,6.46918,0,6.57215,6.48709,6.33832
+stands still for .5 lap,"max repaired, good trim",52004,6.43675,2.15156,7.68735,6.43675,6.295
+stands still for .5 lap,"max repaired, good trim",52005,6.26377,7.60854,7.45371,6.28147,6.12567
+stands still for .5 lap,"max repaired, good trim",52006,6.51471,7.62742,7.69921,6.51023,6.36591
+stands still for .5 lap,"max repaired, good trim",52007,6.38317,7.57699,7.57258,6.39639,6.25009
+stands still for .5 lap,"max repaired, good trim",52008,6.43062,0,7.15439,6.43062,6.2923
+stands still for .5 lap,"max repaired, good trim",52009,6.3171,0,7.0209,6.32997,6.18494
+stands still for .5 lap,"max repaired, good trim",52010,6.31536,8.04234,8.30054,6.32382,6.17879
+stands still for .5 lap,"max repaired, good trim",52011,6.4618,0,7.39924,6.45744,6.30876
+stands still for .5 lap,"max repaired, good trim",52012,6.50745,0,6.54773,6.51192,6.36744
+stands still for .5 lap,"max repaired, good trim",52013,6.26555,0,6.32188,6.26555,6.12609
+stands still for .5 lap,"max repaired, good trim",52014,6.32899,0,6.38229,6.32011,6.18487
+stands still for .5 lap,"max repaired, good trim",52015,6.51742,7.62583,7.98939,6.51742,6.37732
+stands still for .5 lap,"max repaired, good trim",52016,6.35836,0,7.06725,6.37133,6.22706
+stands still for .5 lap,"max repaired, good trim",52017,6.42298,0,7.14402,6.41414,6.27248
+stands still for .5 lap,"max repaired, good trim",52018,6.26,0,6.49368,6.25551,6.11811
+stands still for .5 lap,"max repaired, good trim",52019,6.42769,0,6.45456,6.43664,6.28275
+stands still for .5 lap,"max repaired, good trim",52020,6.24963,0,6.29913,6.26763,6.12131
+stands still for .5 lap,"max repaired, good trim",52021,6.27007,0,6.30151,6.28354,6.13508
+stands still for .5 lap,"max repaired, good trim",52022,6.37492,0,6.41078,6.37044,6.23029
+stands still for .5 lap,"max repaired, good trim",52023,6.47312,0,6.53116,6.47312,6.33245
+stands still for .5 lap,"max repaired, good trim",52024,6.36707,2.03534,7.5573,6.3715,6.23103
+stands still for .5 lap,"max repaired, good trim",52025,6.41971,0,6.85752,6.41971,6.27805
+stands still for .5 lap,"max repaired, good trim",52026,6.39164,0,6.44046,6.41827,6.25958
+stands still for .5 lap,"max repaired, good trim",52027,6.64648,0,6.70019,6.64648,6.5006
+stands still for .5 lap,"max repaired, good trim",52028,6.45007,7.95643,7.64354,6.45901,6.30905
+stands still for .5 lap,"max repaired, good trim",52029,6.30197,0,6.36028,6.31094,6.16784
+stands still for .5 lap,"max repaired, good trim",52030,6.25905,0,6.47684,6.25034,6.11472
+stands still for .5 lap,"max repaired, good trim",52031,6.41249,0,6.45285,6.41249,6.27024
+stands still for .5 lap,"max repaired, good trim",52032,6.34124,0,6.34567,6.32797,6.18925
+stands still for .5 lap,"max repaired, good trim",52033,6.59847,2.48664,8.14374,6.60291,6.45942
+stands still for .5 lap,"max repaired, good trim",52034,6.49633,0,6.54056,6.48307,6.33944
+stands still for .5 lap,"max repaired, good trim",52035,6.32024,0,6.52797,6.32024,6.18219
+stands still for .5 lap,"max repaired, good trim",52036,6.45482,0,6.46817,6.45927,6.31378
+stands still for .5 lap,"max repaired, good trim",52037,6.49936,0,6.52166,6.4949,6.35779
+stands still for .5 lap,"max repaired, good trim",52038,6.40255,0,6.44208,6.40695,6.26381
+stands still for .5 lap,"max repaired, good trim",52039,6.39253,0,6.56205,6.39253,6.25566
+stands still for .5 lap,"max repaired, good trim",52040,6.39842,0,6.42797,6.3942,6.25789
+stands still for .5 lap,"max repaired, good trim",52041,6.39043,0,6.56411,6.39043,6.24846
+stands still for .5 lap,"max repaired, good trim",52042,6.35373,0,6.37568,6.34495,6.20774
+stands still for .5 lap,"max repaired, good trim",52043,6.63245,0,6.82533,6.63683,6.49281
+stands still for .5 lap,"max repaired, good trim",52044,6.39078,0,6.43541,6.38186,6.24863
+stands still for .5 lap,"max repaired, good trim",52045,6.64922,0,6.70732,6.65816,6.50564
+stands still for .5 lap,"max repaired, good trim",52046,6.30707,0,6.76569,6.31144,6.17385
+stands still for .5 lap,"max repaired, good trim",52047,6.32821,0,6.37309,6.33718,6.19909
+stands still for .5 lap,"max repaired, good trim",52048,6.50277,0,6.65985,6.50726,6.35685
+stands still for .5 lap,"max repaired, good trim",52049,6.50086,0,7.22417,6.50984,6.37327
+stands still for .5 lap,"max repaired, good trim",52050,6.59124,0,7.29205,6.59124,6.44035
+stands still for .5 lap,"max repaired, good trim",52051,6.26792,0,6.32142,6.28129,6.14105
+stands still for .5 lap,"max repaired, good trim",52052,6.32133,0,6.33909,6.33021,6.18919
+stands still for .5 lap,"max repaired, good trim",52053,6.57992,0,7.12638,6.46794,6.32395
+stands still for .5 lap,"max repaired, good trim",52054,6.36991,0,6.41922,6.35646,6.2168
+stands still for .5 lap,"max repaired, good trim",52055,6.61023,0,7.3333,6.62362,6.47277
+stands still for .5 lap,"max repaired, good trim",52056,6.57643,0,6.60773,6.57643,6.42466
+stands still for .5 lap,"max repaired, good trim",52057,6.51222,0,6.65446,6.52111,6.376
+stands still for .5 lap,"max repaired, good trim",52058,6.35205,0,6.55384,6.35644,6.21027
+stands still for .5 lap,"max repaired, good trim",52059,6.59813,0,7.56073,6.59813,6.45215
+stands still for 2 laps,mirror rule,52000,3.52566,8.18692,5.36551,3.53006,3.39547
+stands still for 2 laps,mirror rule,52001,3.53037,8.4162,6.67095,3.52595,3.39819
+stands still for 2 laps,mirror rule,52002,3.52969,7.74484,4.85165,3.52969,3.39563
+stands still for 2 laps,mirror rule,52003,3.52783,8.14804,5.28279,3.52783,3.39511
+stands still for 2 laps,mirror rule,52004,3.52766,7.88905,6.68328,3.52766,3.39439
+stands still for 2 laps,mirror rule,52005,3.53001,8.49325,6.37878,3.52558,3.39635
+stands still for 2 laps,mirror rule,52006,3.52656,8.79396,5.86862,3.52656,3.39512
+stands still for 2 laps,mirror rule,52007,3.52858,8.28182,5.66071,3.52858,3.39482
+stands still for 2 laps,mirror rule,52008,3.4785,12.019,9.0055,3.49605,3.40498
+stands still for 2 laps,mirror rule,52009,3.52762,7.89637,6.66471,3.52762,3.397
+stands still for 2 laps,mirror rule,52010,3.53017,8.63494,6.39578,3.52593,3.39717
+stands still for 2 laps,mirror rule,52011,3.52739,8.63317,4.80929,3.52739,3.39683
+stands still for 2 laps,mirror rule,52012,3.52673,6.26577,4.33233,3.52673,3.39646
+stands still for 2 laps,mirror rule,52013,3.52708,7.97276,5.11297,3.53141,3.39644
+stands still for 2 laps,mirror rule,52014,3.52647,6.39561,4.32592,3.52647,3.39638
+stands still for 2 laps,mirror rule,52015,3.52916,10.4633,7.40415,3.52916,3.39781
+stands still for 2 laps,mirror rule,52016,3.52714,8.2127,6.63068,3.52714,3.39611
+stands still for 2 laps,mirror rule,52017,3.52999,7.43155,5.67983,3.52999,3.39571
+stands still for 2 laps,mirror rule,52018,3.52771,8.35865,6.19709,3.52771,3.39701
+stands still for 2 laps,mirror rule,52019,3.52963,10.9293,8.28209,3.52963,3.39632
+stands still for 2 laps,mirror rule,52020,3.52751,7.28899,5.88518,3.52751,3.39647
+stands still for 2 laps,mirror rule,52021,3.52579,7.81513,5.55593,3.53028,3.39716
+stands still for 2 laps,mirror rule,52022,3.52817,7.26257,5.8235,3.52817,3.39739
+stands still for 2 laps,mirror rule,52023,3.52674,7.14276,5.28564,3.5312,3.39752
+stands still for 2 laps,mirror rule,52024,3.52645,7.69889,7.74756,3.52645,3.39626
+stands still for 2 laps,mirror rule,52025,3.52928,7.5053,5.37433,3.52928,3.39788
+stands still for 2 laps,mirror rule,52026,3.52872,6.03655,4.35874,3.52872,3.39621
+stands still for 2 laps,mirror rule,52027,3.52689,6.26604,4.36385,3.52689,3.39635
+stands still for 2 laps,mirror rule,52028,3.53122,7.77763,5.30131,3.53122,3.3977
+stands still for 2 laps,mirror rule,52029,3.53,7.80458,5.35107,3.53,3.39745
+stands still for 2 laps,mirror rule,52030,3.52807,7.4917,4.60827,3.52807,3.39669
+stands still for 2 laps,mirror rule,52031,3.52911,6.81608,4.30489,3.5336,3.39711
+stands still for 2 laps,mirror rule,52032,3.52684,7.43425,5.65977,3.53127,3.39678
+stands still for 2 laps,mirror rule,52033,3.5257,7.63753,5.6127,3.5257,3.39582
+stands still for 2 laps,mirror rule,52034,3.52898,7.60633,5.82857,3.52898,3.39589
+stands still for 2 laps,mirror rule,52035,3.52696,8.48592,5.82081,3.52696,3.39664
+stands still for 2 laps,mirror rule,52036,3.52769,7.11765,4.62203,3.52769,3.39721
+stands still for 2 laps,mirror rule,52037,3.52848,9.36764,7.20862,3.52848,3.39653
+stands still for 2 laps,mirror rule,52038,3.53063,7.2896,5.84486,3.52624,3.39151
+stands still for 2 laps,mirror rule,52039,3.52861,7.85126,5.86168,3.52861,3.39542
+stands still for 2 laps,mirror rule,52040,3.52842,4.72707,5.14068,3.53264,3.39837
+stands still for 2 laps,mirror rule,52041,3.52699,6.94709,6.08316,3.52699,3.39753
+stands still for 2 laps,mirror rule,52042,3.52595,5.97171,4.31632,3.52156,3.40543
+stands still for 2 laps,mirror rule,52043,3.49814,7.45219,5.58037,3.51568,3.41272
+stands still for 2 laps,mirror rule,52044,3.5301,6.33723,4.79309,3.52564,3.39707
+stands still for 2 laps,mirror rule,52045,3.5257,6.16662,4.33451,3.5257,3.39621
+stands still for 2 laps,mirror rule,52046,3.52917,7.33787,5.6388,3.5248,3.39201
+stands still for 2 laps,mirror rule,52047,3.52764,5.65499,5.58767,3.52764,3.39715
+stands still for 2 laps,mirror rule,52048,3.52738,7.18043,4.62689,3.53187,3.39708
+stands still for 2 laps,mirror rule,52049,3.52673,7.8172,6.37057,3.53122,3.39754
+stands still for 2 laps,mirror rule,52050,3.52627,7.45173,4.83032,3.52627,3.39749
+stands still for 2 laps,mirror rule,52051,3.53072,6.06285,4.3599,3.53072,3.39637
+stands still for 2 laps,mirror rule,52052,3.52911,6.30357,4.50129,3.52911,3.39653
+stands still for 2 laps,mirror rule,52053,3.52959,8.24169,6.36492,3.52511,3.39632
+stands still for 2 laps,mirror rule,52054,3.52788,7.35162,5.09234,3.52788,3.39598
+stands still for 2 laps,mirror rule,52055,3.53052,8.12331,5.35603,3.52605,3.39536
+stands still for 2 laps,mirror rule,52056,3.5274,5.27545,5.11898,3.5274,3.39739
+stands still for 2 laps,mirror rule,52057,3.52949,7.91245,5.36091,3.52949,3.39786
+stands still for 2 laps,mirror rule,52058,3.53135,7.36978,5.54927,3.47433,3.38179
+stands still for 2 laps,mirror rule,52059,3.51784,7.52572,5.62679,3.52659,3.38952
+stands still for 2 laps,"max repaired, good trim",52000,6.37787,8.27495,8.407,6.36907,6.23477
+stands still for 2 laps,"max repaired, good trim",52001,6.65323,7.79606,8.12385,6.6488,6.50156
+stands still for 2 laps,"max repaired, good trim",52002,6.2938,0,6.32496,6.3027,6.16166
+stands still for 2 laps,"max repaired, good trim",52003,6.46918,0,6.64379,6.48262,6.33647
+stands still for 2 laps,"max repaired, good trim",52004,6.43675,0,7.32427,6.43675,6.29523
+stands still for 2 laps,"max repaired, good trim",52005,6.26377,0,6.48053,6.27262,6.12514
+stands still for 2 laps,"max repaired, good trim",52006,6.51471,7.62742,7.50628,6.50574,6.3658
+stands still for 2 laps,"max repaired, good trim",52007,6.38317,7.57699,7.87214,6.38757,6.25007
+stands still for 2 laps,"max repaired, good trim",52008,6.43062,0,6.64994,6.43939,6.29187
+stands still for 2 laps,"max repaired, good trim",52009,6.3171,0,6.69904,6.32568,6.18636
+stands still for 2 laps,"max repaired, good trim",52010,6.31536,8.04234,8.30054,6.32382,6.17839
+stands still for 2 laps,"max repaired, good trim",52011,6.4618,0,7.39924,6.45308,6.30868
+stands still for 2 laps,"max repaired, good trim",52012,6.50745,0,6.5343,6.50745,6.36758
+stands still for 2 laps,"max repaired, good trim",52013,6.26555,0,6.34788,6.26988,6.12753
+stands still for 2 laps,"max repaired, good trim",52014,6.32899,0,6.38673,6.31567,6.18468
+stands still for 2 laps,"max repaired, good trim",52015,6.51742,7.62583,7.98939,6.51742,6.37732
+stands still for 2 laps,"max repaired, good trim",52016,6.35836,0,6.55287,6.37133,6.22711
+stands still for 2 laps,"max repaired, good trim",52017,6.42298,0,6.82553,6.40971,6.27121
+stands still for 2 laps,"max repaired, good trim",52018,6.26,0,6.35887,6.25551,6.11583
+stands still for 2 laps,"max repaired, good trim",52019,6.42769,0,6.61133,6.42769,6.28575
+stands still for 2 laps,"max repaired, good trim",52020,6.24963,0,6.43411,6.26763,6.12186
+stands still for 2 laps,"max repaired, good trim",52021,6.27007,0,6.36888,6.27456,6.13453
+stands still for 2 laps,"max repaired, good trim",52022,6.37492,0,6.37492,6.3794,6.23134
+stands still for 2 laps,"max repaired, good trim",52023,6.47312,0,6.62044,6.47759,6.33294
+stands still for 2 laps,"max repaired, good trim",52024,6.36707,0,7.30952,6.37592,6.23101
+stands still for 2 laps,"max repaired, good trim",52025,6.41971,0,6.83518,6.41971,6.27962
+stands still for 2 laps,"max repaired, good trim",52026,6.39164,0,6.39608,6.40495,6.25911
+stands still for 2 laps,"max repaired, good trim",52027,6.64648,0,6.82551,6.64648,6.50371
+stands still for 2 laps,"max repaired, good trim",52028,6.45007,2.23495,7.42898,6.45901,6.30951
+stands still for 2 laps,"max repaired, good trim",52029,6.30197,0,6.36028,6.31991,6.16811
+stands still for 2 laps,"max repaired, good trim",52030,6.25905,0,6.37666,6.2547,6.11441
+stands still for 2 laps,"max repaired, good trim",52031,6.41249,0,6.53805,6.40801,6.26826
+stands still for 2 laps,"max repaired, good trim",52032,6.34124,0,6.34567,6.32797,6.19074
+stands still for 2 laps,"max repaired, good trim",52033,6.59847,0,7.5798,6.60291,6.45497
+stands still for 2 laps,"max repaired, good trim",52034,6.49633,0,6.51844,6.48307,6.33853
+stands still for 2 laps,"max repaired, good trim",52035,6.32024,0,6.52797,6.32024,6.18055
+stands still for 2 laps,"max repaired, good trim",52036,6.45482,0,6.46817,6.46817,6.31552
+stands still for 2 laps,"max repaired, good trim",52037,6.49936,0,6.51274,6.4949,6.35563
+stands still for 2 laps,"max repaired, good trim",52038,6.40255,0,6.42012,6.40255,6.26521
+stands still for 2 laps,"max repaired, good trim",52039,6.39253,7.40516,7.37394,6.39253,6.25756
+stands still for 2 laps,"max repaired, good trim",52040,6.39842,0,6.40264,6.3942,6.25748
+stands still for 2 laps,"max repaired, good trim",52041,6.39043,0,6.83131,6.39489,6.24833
+stands still for 2 laps,"max repaired, good trim",52042,6.35373,0,6.52937,6.34934,6.21042
+stands still for 2 laps,"max repaired, good trim",52043,6.63245,7.7152,7.63191,6.64121,6.49276
+stands still for 2 laps,"max repaired, good trim",52044,6.39078,0,6.40417,6.39525,6.25192
+stands still for 2 laps,"max repaired, good trim",52045,6.64922,0,6.70732,6.66263,6.50995
+stands still for 2 laps,"max repaired, good trim",52046,6.30707,0,6.79627,6.31581,6.17363
+stands still for 2 laps,"max repaired, good trim",52047,6.32821,0,6.35963,6.34167,6.19863
+stands still for 2 laps,"max repaired, good trim",52048,6.50277,0,6.92911,6.50277,6.35552
+stands still for 2 laps,"max repaired, good trim",52049,6.50086,0,6.72998,6.51883,6.3717
+stands still for 2 laps,"max repaired, good trim",52050,6.59124,0,7.29205,6.57793,6.43429
+stands still for 2 laps,"max repaired, good trim",52051,6.26792,0,6.30358,6.28129,6.13979
+stands still for 2 laps,"max repaired, good trim",52052,6.32133,0,6.45894,6.32577,6.18953
+stands still for 2 laps,"max repaired, good trim",52053,6.57992,0,6.70533,6.47242,6.32788
+stands still for 2 laps,"max repaired, good trim",52054,6.36991,0,6.36542,6.35197,6.21592
+stands still for 2 laps,"max repaired, good trim",52055,6.61023,0,7.6011,6.61916,6.47332
+stands still for 2 laps,"max repaired, good trim",52056,6.57643,0,7.05033,6.57643,6.42537
+stands still for 2 laps,"max repaired, good trim",52057,6.51222,0,6.92117,6.52555,6.37855
+stands still for 2 laps,"max repaired, good trim",52058,6.35205,0,6.48804,6.35205,6.21008
+stands still for 2 laps,"max repaired, good trim",52059,6.59813,0,7.56073,6.60688,6.45282
+half speed for 5 laps,mirror rule,52000,3.52566,11.092,6.68158,3.53006,3.39547
+half speed for 5 laps,mirror rule,52001,3.53037,10.5424,5.63,3.52595,3.39819
+half speed for 5 laps,mirror rule,52002,3.52969,10.8606,5.62169,3.52969,3.39563
+half speed for 5 laps,mirror rule,52003,3.52783,10.2074,5.32756,3.52783,3.39511
+half speed for 5 laps,mirror rule,52004,3.52766,9.95097,5.8137,3.52766,3.39439
+half speed for 5 laps,mirror rule,52005,3.53001,9.82032,6.36994,3.52558,3.39635
+half speed for 5 laps,mirror rule,52006,3.52656,10.8579,5.90901,3.52656,3.39512
+half speed for 5 laps,mirror rule,52007,3.52858,10.6606,5.34354,3.52858,3.39482
+half speed for 5 laps,mirror rule,52008,3.4785,10.9663,5.84721,3.49605,3.40498
+half speed for 5 laps,mirror rule,52009,3.52762,10.0421,5.61758,3.52762,3.397
+half speed for 5 laps,mirror rule,52010,3.53017,9.90478,6.39578,3.52593,3.39717
+half speed for 5 laps,mirror rule,52011,3.52739,10.7261,5.6072,3.52739,3.39683
+half speed for 5 laps,mirror rule,52012,3.52673,10.4728,5.11555,3.52673,3.39646
+half speed for 5 laps,mirror rule,52013,3.52708,10.0526,4.79666,3.53141,3.39644
+half speed for 5 laps,mirror rule,52014,3.52647,8.52749,4.87221,3.52647,3.39638
+half speed for 5 laps,mirror rule,52015,3.52916,10.4633,7.13813,3.52916,3.39781
+half speed for 5 laps,mirror rule,52016,3.52714,10.6333,6.93325,3.52714,3.39611
+half speed for 5 laps,mirror rule,52017,3.52999,9.46638,6.41414,3.52999,3.39571
+half speed for 5 laps,mirror rule,52018,3.52771,9.34731,5.06462,3.52771,3.39701
+half speed for 5 laps,mirror rule,52019,3.52963,8.77928,6.49935,3.52963,3.39632
+half speed for 5 laps,mirror rule,52020,3.52751,9.44869,5.12479,3.52751,3.39647
+half speed for 5 laps,mirror rule,52021,3.52579,9.8812,4.80585,3.53028,3.39716
+half speed for 5 laps,mirror rule,52022,3.52817,9.32478,5.06138,3.52817,3.39739
+half speed for 5 laps,mirror rule,52023,3.52674,9.46415,5.09368,3.5312,3.39752
+half speed for 5 laps,mirror rule,52024,3.52645,10.0882,5.89363,3.52645,3.39626
+half speed for 5 laps,mirror rule,52025,3.52928,9.64967,5.88362,3.52928,3.39788
+half speed for 5 laps,mirror rule,52026,3.52872,8.16709,5.10887,3.52872,3.39621
+half speed for 5 laps,mirror rule,52027,3.52689,10.4732,5.32166,3.52689,3.39635
+half speed for 5 laps,mirror rule,52028,3.53122,9.83379,5.64549,3.53122,3.3977
+half speed for 5 laps,mirror rule,52029,3.53,9.95756,4.83525,3.53,3.39745
+half speed for 5 laps,mirror rule,52030,3.52807,8.79839,6.45506,3.52807,3.39669
+half speed for 5 laps,mirror rule,52031,3.52911,9.95506,4.55601,3.5336,3.39711
+half speed for 5 laps,mirror rule,52032,3.52684,9.55832,5.67747,3.53127,3.39678
+half speed for 5 laps,mirror rule,52033,3.5257,9.76893,5.55053,3.5257,3.39582
+half speed for 5 laps,mirror rule,52034,3.52898,10.525,5.32443,3.52898,3.39589
+half speed for 5 laps,mirror rule,52035,3.52696,10.6074,5.83407,3.52696,3.39664
+half speed for 5 laps,mirror rule,52036,3.52769,9.25295,4.5642,3.52769,3.39721
+half speed for 5 laps,mirror rule,52037,3.52848,9.36764,6.67333,3.52848,3.39653
+half speed for 5 laps,mirror rule,52038,3.53063,9.39744,5.14663,3.52624,3.39151
+half speed for 5 laps,mirror rule,52039,3.52861,9.99251,5.71893,3.52861,3.39542
+half speed for 5 laps,mirror rule,52040,3.52842,11.058,5.06049,3.53264,3.39837
+half speed for 5 laps,mirror rule,52041,3.52699,9.35186,5.33501,3.52699,3.39753
+half speed for 5 laps,mirror rule,52042,3.52595,9.13321,5.28672,3.52156,3.40543
+half speed for 5 laps,mirror rule,52043,3.49814,9.55633,6.36943,3.51568,3.41272
+half speed for 5 laps,mirror rule,52044,3.5301,8.6579,4.6592,3.52564,3.39707
+half speed for 5 laps,mirror rule,52045,3.5257,10.3671,5.9566,3.5257,3.39621
+half speed for 5 laps,mirror rule,52046,3.52917,9.43441,5.61697,3.5248,3.39201
+half speed for 5 laps,mirror rule,52047,3.52764,8.79666,5.08501,3.52764,3.39715
+half speed for 5 laps,mirror rule,52048,3.52738,10.3219,4.8782,3.53187,3.39708
+half speed for 5 laps,mirror rule,52049,3.52673,10.9621,5.84942,3.53122,3.39754
+half speed for 5 laps,mirror rule,52050,3.52627,9.49209,6.36502,3.52627,3.39749
+half speed for 5 laps,mirror rule,52051,3.53072,8.20268,5.85333,3.53072,3.39637
+half speed for 5 laps,mirror rule,52052,3.52911,8.43436,4.52792,3.52911,3.39653
+half speed for 5 laps,mirror rule,52053,3.52959,10.5709,5.32127,3.52511,3.39632
+half speed for 5 laps,mirror rule,52054,3.52788,10.4895,5.3613,3.52788,3.39598
+half speed for 5 laps,mirror rule,52055,3.53052,10.1765,6.66826,3.52605,3.39536
+half speed for 5 laps,mirror rule,52056,3.5274,8.94144,5.62864,3.5274,3.39739
+half speed for 5 laps,mirror rule,52057,3.52949,10.0461,5.60095,3.52949,3.39786
+half speed for 5 laps,mirror rule,52058,3.53135,10.5283,6.33889,3.47433,3.38179
+half speed for 5 laps,mirror rule,52059,3.51784,10.676,5.37302,3.52659,3.38952
+half speed for 5 laps,"max repaired, good trim",52000,6.37787,12.3244,9.55581,6.37347,6.23365
+half speed for 5 laps,"max repaired, good trim",52001,6.65323,13.1116,8.146,6.66652,6.50145
+half speed for 5 laps,"max repaired, good trim",52002,6.2938,0,6.76561,6.31605,6.16104
+half speed for 5 laps,"max repaired, good trim",52003,6.46918,0,6.95269,6.47814,6.3365
+half speed for 5 laps,"max repaired, good trim",52004,6.43675,-1,100.321,128.202,78.7024
+half speed for 5 laps,"max repaired, good trim",52005,6.26377,-1,101.092,151.078,126.129
+half speed for 5 laps,"max repaired, good trim",52006,6.51471,-1,100.462,129.895,82.1983
+half speed for 5 laps,"max repaired, good trim",52007,6.38317,11.7179,8.07918,6.38757,6.24913
+half speed for 5 laps,"max repaired, good trim",52008,6.43062,12.4577,7.74657,6.43062,6.29138
+half speed for 5 laps,"max repaired, good trim",52009,6.3171,-1,99.7904,129.573,81.6047
+half speed for 5 laps,"max repaired, good trim",52010,6.31536,12.1058,12.364,6.31536,6.18192
+half speed for 5 laps,"max repaired, good trim",52011,6.4618,7.06351,7.7437,6.44872,6.30816
+half speed for 5 laps,"max repaired, good trim",52012,6.50745,0,7.31752,6.5164,6.36629
+half speed for 5 laps,"max repaired, good trim",52013,6.26555,0,6.51687,6.26555,6.12671
+half speed for 5 laps,"max repaired, good trim",52014,6.32899,20.0751,13.3686,6.31567,6.18497
+half speed for 5 laps,"max repaired, good trim",52015,6.51742,12.9462,8.04259,6.51742,6.37768
+half speed for 5 laps,"max repaired, good trim",52016,6.35836,0,7.08021,6.36701,6.22654
+half speed for 5 laps,"max repaired, good trim",52017,6.42298,6.72379,7.55983,6.41856,6.274
+half speed for 5 laps,"max repaired, good trim",52018,6.26,0,6.75882,6.25101,6.11724
+half speed for 5 laps,"max repaired, good trim",52019,6.42769,0,6.65613,6.42769,6.28557
+half speed for 5 laps,"max repaired, good trim",52020,6.24963,0,6.38911,6.27213,6.1203
+half speed for 5 laps,"max repaired, good trim",52021,6.27007,0,6.39583,6.27905,6.13542
+half speed for 5 laps,"max repaired, good trim",52022,6.37492,0,6.49148,6.37492,6.23026
+half speed for 5 laps,"max repaired, good trim",52023,6.47312,0,6.99097,6.47312,6.33123
+half speed for 5 laps,"max repaired, good trim",52024,6.36707,-1,100.391,123.842,67.5435
+half speed for 5 laps,"max repaired, good trim",52025,6.41971,12.2408,7.38915,6.41524,6.27767
+half speed for 5 laps,"max repaired, good trim",52026,6.39164,0,6.60025,6.40052,6.25975
+half speed for 5 laps,"max repaired, good trim",52027,6.64648,0,7.05825,6.63753,6.49973
+half speed for 5 laps,"max repaired, good trim",52028,6.45007,12.0687,7.8715,6.45454,6.30951
+half speed for 5 laps,"max repaired, good trim",52029,6.30197,0,6.57558,6.30197,6.1666
+half speed for 5 laps,"max repaired, good trim",52030,6.25905,0,6.89933,6.27212,6.11469
+half speed for 5 laps,"max repaired, good trim",52031,6.41249,0,6.66361,6.41249,6.27002
+half speed for 5 laps,"max repaired, good trim",52032,6.34124,0,6.54922,6.33239,6.1931
+half speed for 5 laps,"max repaired, good trim",52033,6.59847,10.9234,8.68103,6.59847,6.46192
+half speed for 5 laps,"max repaired, good trim",52034,6.49633,0,7.2835,6.49191,6.3408
+half speed for 5 laps,"max repaired, good trim",52035,6.32024,0,7.06718,6.31582,6.17958
+half speed for 5 laps,"max repaired, good trim",52036,6.45482,0,6.74398,6.46372,6.31522
+half speed for 5 laps,"max repaired, good trim",52037,6.49936,0,6.75808,6.50382,6.35752
+half speed for 5 laps,"max repaired, good trim",52038,6.40255,0,6.51234,6.40695,6.2644
+half speed for 5 laps,"max repaired, good trim",52039,6.39253,0,7.18658,6.39253,6.25486
+half speed for 5 laps,"max repaired, good trim",52040,6.39842,0,6.51238,6.39842,6.25856
+half speed for 5 laps,"max repaired, good trim",52041,6.39043,0,6.58638,6.39043,6.24869
+half speed for 5 laps,"max repaired, good trim",52042,6.35373,0,6.48546,6.34495,6.21006
+half speed for 5 laps,"max repaired, good trim",52043,6.63245,7.18917,7.63191,6.63245,6.49074
+half speed for 5 laps,"max repaired, good trim",52044,6.39078,0,6.52467,6.39078,6.24921
+half speed for 5 laps,"max repaired, good trim",52045,6.64922,0,6.80116,6.64922,6.50926
+half speed for 5 laps,"max repaired, good trim",52046,6.30707,0,7.25052,6.31144,6.17349
+half speed for 5 laps,"max repaired, good trim",52047,6.32821,0,6.82639,6.34167,6.19788
+half speed for 5 laps,"max repaired, good trim",52048,6.50277,0,7.41379,6.49829,6.35614
+half speed for 5 laps,"max repaired, good trim",52049,6.50086,-1,100.613,129.995,82.1934
+half speed for 5 laps,"max repaired, good trim",52050,6.59124,12.6857,8.17473,6.58237,6.43936
+half speed for 5 laps,"max repaired, good trim",52051,6.26792,0,6.52648,6.27684,6.13838
+half speed for 5 laps,"max repaired, good trim",52052,6.32133,0,6.51221,6.32577,6.18879
+half speed for 5 laps,"max repaired, good trim",52053,6.57992,12.273,8.21482,6.46794,6.3258
+half speed for 5 laps,"max repaired, good trim",52054,6.36991,0,6.65232,6.35197,6.21817
+half speed for 5 laps,"max repaired, good trim",52055,6.61023,12.4081,7.6859,6.61469,6.47435
+half speed for 5 laps,"max repaired, good trim",52056,6.57643,0,6.79102,6.58984,6.4266
+half speed for 5 laps,"max repaired, good trim",52057,6.51222,-1,99.7503,141.624,113.101
+half speed for 5 laps,"max repaired, good trim",52058,6.35205,0,7.10658,6.35205,6.2094
+half speed for 5 laps,"max repaired, good trim",52059,6.59813,12.4262,7.73574,6.60251,6.45353
+half speed for good,mirror rule,52000,3.52566,-1,6.68158,4.60844,4.02194
+half speed for good,mirror rule,52001,3.53037,-1,5.12502,5.12059,4.43533
+half speed for good,mirror rule,52002,3.52969,-1,5.62169,4.6024,3.882
+half speed for good,mirror rule,52003,3.52783,-1,4.83958,4.6023,4.04604
+half speed for good,mirror rule,52004,3.52766,-1,5.8137,5.1234,4.28849
+half speed for good,mirror rule,52005,3.53001,-1,6.44514,6.42744,4.86671
+half speed for good,mirror rule,52006,3.52656,-1,5.90901,5.12383,4.43333
+half speed for good,mirror rule,52007,3.52858,-1,5.33032,5.12328,4.43062
+half speed for good,mirror rule,52008,3.4785,-1,5.84721,5.10151,4.2813
+half speed for good,mirror rule,52009,3.52762,-1,5.61758,4.60479,3.97006
+half speed for good,mirror rule,52010,3.53017,-1,6.39578,4.60953,4.02484
+half speed for good,mirror rule,52011,3.52739,-1,5.6072,4.60872,3.96934
+half speed for good,mirror rule,52012,3.52673,-1,4.8694,4.8694,4.09839
+half speed for good,mirror rule,52013,3.52708,-1,4.79666,4.59734,4.04139
+half speed for good,mirror rule,52014,3.52647,-1,4.59685,4.5702,4.05815
+half speed for good,mirror rule,52015,3.52916,-1,7.13813,5.1297,4.43558
+half speed for good,mirror rule,52016,3.52714,-1,6.6739,5.13078,4.43685
+half speed for good,mirror rule,52017,3.52999,-1,6.41414,4.60491,3.97288
+half speed for good,mirror rule,52018,3.52771,-1,5.06462,4.87139,4.09954
+half speed for good,mirror rule,52019,3.52963,-1,6.49935,4.86444,3.96242
+half speed for good,mirror rule,52020,3.52751,-1,4.80533,4.60736,4.15202
+half speed for good,mirror rule,52021,3.52579,-1,4.56781,4.33874,3.827
+half speed for good,mirror rule,52022,3.52817,-1,4.66239,4.59963,4.14667
+half speed for good,mirror rule,52023,3.52674,-1,5.09368,4.8794,4.09588
+half speed for good,mirror rule,52024,3.52645,-1,5.89363,5.12817,4.28217
+half speed for good,mirror rule,52025,3.52928,-1,4.91418,4.87398,4.31178
+half speed for good,mirror rule,52026,3.52872,-1,4.44751,4.34543,4.08684
+half speed for good,mirror rule,52027,3.52689,-1,4.90094,4.86961,4.10016
+half speed for good,mirror rule,52028,3.53122,-1,5.64549,5.12698,4.28641
+half speed for good,mirror rule,52029,3.53,-1,4.50782,4.33289,3.82672
+half speed for good,mirror rule,52030,3.52807,-1,6.45506,4.86525,4.09873
+half speed for good,mirror rule,52031,3.52911,-1,4.55601,4.34076,4.08548
+half speed for good,mirror rule,52032,3.52684,-1,5.1199,5.12432,4.37374
+half speed for good,mirror rule,52033,3.5257,-1,5.14201,5.11981,4.28487
+half speed for good,mirror rule,52034,3.52898,-1,5.30232,4.59475,4.04096
+half speed for good,mirror rule,52035,3.52696,-1,5.2816,5.12691,4.41577
+half speed for good,mirror rule,52036,3.52769,-1,4.58199,4.59089,4.15294
+half speed for good,mirror rule,52037,3.52848,-1,6.94098,5.12098,4.08465
+half speed for good,mirror rule,52038,3.53063,-1,4.79094,4.60211,4.14589
+half speed for good,mirror rule,52039,3.52861,-1,5.33975,5.13008,4.41593
+half speed for good,mirror rule,52040,3.52842,-1,5.1238,5.11536,3.99896
+half speed for good,mirror rule,52041,3.52699,-1,5.33501,4.87187,4.10058
+half speed for good,mirror rule,52042,3.52595,-1,4.36901,4.33828,4.09287
+half speed for good,mirror rule,52043,3.49814,-1,6.36943,4.59405,3.97994
+half speed for good,mirror rule,52044,3.5301,-1,4.3468,4.35127,4.03907
+half speed for good,mirror rule,52045,3.5257,-1,5.9566,4.34345,4.08654
+half speed for good,mirror rule,52046,3.52917,-1,4.68226,4.60801,3.88498
+half speed for good,mirror rule,52047,3.52764,-1,4.90548,4.86509,4.09872
+half speed for good,mirror rule,52048,3.52738,-1,4.60894,4.60445,3.97101
+half speed for good,mirror rule,52049,3.52673,-1,5.84942,5.13509,4.2851
+half speed for good,mirror rule,52050,3.52627,-1,6.36502,5.10976,4.27448
+half speed for good,mirror rule,52051,3.53072,-1,5.85333,4.34207,4.08774
+half speed for good,mirror rule,52052,3.52911,-1,4.31484,4.31484,3.99026
+half speed for good,mirror rule,52053,3.52959,-1,5.32127,5.13314,4.42899
+half speed for good,mirror rule,52054,3.52788,-1,5.3613,5.1282,4.31369
+half speed for good,mirror rule,52055,3.53052,-1,6.66826,4.85613,4.08683
+half speed for good,mirror rule,52056,3.5274,-1,4.86861,4.86861,4.10621
+half speed for good,mirror rule,52057,3.52949,-1,5.60095,4.60078,3.88548
+half speed for good,mirror rule,52058,3.53135,-1,6.33889,4.60611,3.95018
+half speed for good,mirror rule,52059,3.51784,-1,4.61169,4.60732,3.96611
+half speed for good,"max repaired, good trim",52000,6.37787,-1,17.0649,16.9636,10.1183
+half speed for good,"max repaired, good trim",52001,6.65323,86.9083,11.5834,11.5834,7.47882
+half speed for good,"max repaired, good trim",52002,6.2938,89.0212,10.3265,10.4689,6.67455
+half speed for good,"max repaired, good trim",52003,6.46918,94.6426,7.6511,7.07357,6.45616
+half speed for good,"max repaired, good trim",52004,6.43675,98.7925,11.5826,8.40453,6.81695
+half speed for good,"max repaired, good trim",52005,6.26377,98.5571,14.8013,16.7874,10.2835
+half speed for good,"max repaired, good trim",52006,6.51471,97.9001,9.85283,11.8853,7.21475
+half speed for good,"max repaired, good trim",52007,6.38317,83.6993,11.1188,9.07917,7.00027
+half speed for good,"max repaired, good trim",52008,6.43062,-1,11.5935,8.35191,6.95982
+half speed for good,"max repaired, good trim",52009,6.3171,98.7905,12.9217,8.86625,6.53574
+half speed for good,"max repaired, good trim",52010,6.31536,-1,17.126,16.9863,9.95972
+half speed for good,"max repaired, good trim",52011,6.4618,96.7962,7.90938,8.98199,6.67647
+half speed for good,"max repaired, good trim",52012,6.50745,0,7.00871,7.66214,6.51936
+half speed for good,"max repaired, good trim",52013,6.26555,16.1188,7.41813,6.72918,6.30172
+half speed for good,"max repaired, good trim",52014,6.32899,0,6.73316,6.44891,6.24972
+half speed for good,"max repaired, good trim",52015,6.51742,87.431,11.3057,13.4782,7.81857
+half speed for good,"max repaired, good trim",52016,6.35836,-1,9.45758,8.31644,6.90855
+half speed for good,"max repaired, good trim",52017,6.42298,96.9641,10.643,8.59937,6.57414
+half speed for good,"max repaired, good trim",52018,6.26,0,7.13631,6.91162,6.32147
+half speed for good,"max repaired, good trim",52019,6.42769,0,6.91144,7.33249,6.46545
+half speed for good,"max repaired, good trim",52020,6.24963,0,6.65458,6.68607,6.28686
+half speed for good,"max repaired, good trim",52021,6.27007,0,7.20878,6.6743,6.28026
+half speed for good,"max repaired, good trim",52022,6.37492,0,6.98013,6.9353,6.31771
+half speed for good,"max repaired, good trim",52023,6.47312,77.1418,7.71418,8.01328,6.5108
+half speed for good,"max repaired, good trim",52024,6.36707,-1,11.5395,8.36259,6.78096
+half speed for good,"max repaired, good trim",52025,6.41971,-1,8.42559,7.9029,6.49503
+half speed for good,"max repaired, good trim",52026,6.39164,0,6.99973,6.81775,6.40661
+half speed for good,"max repaired, good trim",52027,6.64648,34.0157,7.66248,7.35813,6.69599
+half speed for good,"max repaired, good trim",52028,6.45007,96.4605,11.2284,8.92193,6.90903
+half speed for good,"max repaired, good trim",52029,6.30197,0,6.8761,6.7236,6.33331
+half speed for good,"max repaired, good trim",52030,6.25905,88.4195,7.5309,7.44814,6.25039
+half speed for good,"max repaired, good trim",52031,6.41249,0,6.98648,6.76675,6.34823
+half speed for good,"max repaired, good trim",52032,6.34124,0,7.2838,7.3192,6.32198
+half speed for good,"max repaired, good trim",52033,6.59847,91.828,9.77781,13.9607,8.69321
+half speed for good,"max repaired, good trim",52034,6.49633,85.4385,7.95126,6.93414,6.52161
+half speed for good,"max repaired, good trim",52035,6.32024,0,7.06718,7.08928,6.38657
+half speed for good,"max repaired, good trim",52036,6.45482,0,6.93081,6.80626,6.48531
+half speed for good,"max repaired, good trim",52037,6.49936,0,7.33353,7.88666,6.55297
+half speed for good,"max repaired, good trim",52038,6.40255,0,6.8329,6.9339,6.41265
+half speed for good,"max repaired, good trim",52039,6.39253,39.97,8.14122,7.33825,6.51248
+half speed for good,"max repaired, good trim",52040,6.39842,0,6.8036,7.3776,6.46668
+half speed for good,"max repaired, good trim",52041,6.39043,47.739,7.55274,6.89365,6.44603
+half speed for good,"max repaired, good trim",52042,6.35373,0,7.1441,6.84991,6.39519
+half speed for good,"max repaired, good trim",52043,6.63245,89.9523,8.8418,11.0073,7.03331
+half speed for good,"max repaired, good trim",52044,6.39078,0,6.7255,6.77459,6.38325
+half speed for good,"max repaired, good trim",52045,6.64922,0,7.14077,7.01118,6.67777
+half speed for good,"max repaired, good trim",52046,6.30707,96.9647,10.1376,10.2468,6.73254
+half speed for good,"max repaired, good trim",52047,6.32821,0,6.79946,7.74196,6.41779
+half speed for good,"max repaired, good trim",52048,6.50277,84.5495,8.4729,8.63446,6.69112
+half speed for good,"max repaired, good trim",52049,6.50086,-1,11.299,13.5229,8.65601
+half speed for good,"max repaired, good trim",52050,6.59124,85.9611,9.31467,9.27475,7.05983
+half speed for good,"max repaired, good trim",52051,6.26792,0,6.81179,6.88312,6.20149
+half speed for good,"max repaired, good trim",52052,6.32133,0,6.72529,6.77856,6.35263
+half speed for good,"max repaired, good trim",52053,6.57992,95.4961,11.9101,11.5428,7.34559
+half speed for good,"max repaired, good trim",52054,6.36991,0,6.88542,6.71507,6.36469
+half speed for good,"max repaired, good trim",52055,6.61023,98.6402,9.2213,11.395,7.28052
+half speed for good,"max repaired, good trim",52056,6.57643,98.177,7.87741,7.55105,6.54537
+half speed for good,"max repaired, good trim",52057,6.51222,-1,10.7618,10.6596,6.90536
+half speed for good,"max repaired, good trim",52058,6.35205,98.8779,8.90954,10.9582,6.7357
+half speed for good,"max repaired, good trim",52059,6.59813,85.7582,8.84272,10.9823,7.01808
+"dead, back after 27 laps, blank",mirror rule,52000,3.52566,34.5083,177.647,3.53006,3.39748
+"dead, back after 27 laps, blank",mirror rule,52001,3.53037,34.7279,181.347,3.53037,3.39906
+"dead, back after 27 laps, blank",mirror rule,52002,3.52969,36.4097,180.535,3.52524,3.39501
+"dead, back after 27 laps, blank",mirror rule,52003,3.52783,33.6666,178.809,3.52783,3.39498
+"dead, back after 27 laps, blank",mirror rule,52004,3.52766,33.4388,179.028,3.52766,3.39587
+"dead, back after 27 laps, blank",mirror rule,52005,3.53001,30.6111,177.12,3.53001,3.3959
+"dead, back after 27 laps, blank",mirror rule,52006,3.52656,32.2146,177.405,3.52656,3.39642
+"dead, back after 27 laps, blank",mirror rule,52007,3.52858,30.6604,177.178,3.52858,3.39488
+"dead, back after 27 laps, blank",mirror rule,52008,3.4785,34.127,177.917,3.49605,3.40487
+"dead, back after 27 laps, blank",mirror rule,52009,3.52762,38.4519,180.501,3.52762,3.3966
+"dead, back after 27 laps, blank",mirror rule,52010,3.53017,35.217,182.265,3.53017,3.39677
+"dead, back after 27 laps, blank",mirror rule,52011,3.52739,34.9687,181.471,3.52739,3.3969
+"dead, back after 27 laps, blank",mirror rule,52012,3.52673,46.5457,177.5,3.53121,3.39735
+"dead, back after 27 laps, blank",mirror rule,52013,3.52708,33.2776,177.047,3.52708,3.39607
+"dead, back after 27 laps, blank",mirror rule,52014,3.52647,29.8462,177.745,3.52647,3.39682
+"dead, back after 27 laps, blank",mirror rule,52015,3.52916,32.5428,178.941,3.52916,3.398
+"dead, back after 27 laps, blank",mirror rule,52016,3.52714,35.0985,177.394,3.52714,3.39683
+"dead, back after 27 laps, blank",mirror rule,52017,3.52999,36.8923,183.312,3.52999,3.39572
+"dead, back after 27 laps, blank",mirror rule,52018,3.52771,30.3788,177.06,3.52771,3.39625
+"dead, back after 27 laps, blank",mirror rule,52019,3.52963,30.9066,178.184,3.52963,3.39652
+"dead, back after 27 laps, blank",mirror rule,52020,3.52751,32.3055,177.905,3.52751,3.39657
+"dead, back after 27 laps, blank",mirror rule,52021,3.52579,36.2011,178.221,3.53028,3.3974
+"dead, back after 27 laps, blank",mirror rule,52022,3.52817,30.1262,177.709,3.52817,3.39642
+"dead, back after 27 laps, blank",mirror rule,52023,3.52674,32.4103,177.051,3.52674,3.39733
+"dead, back after 27 laps, blank",mirror rule,52024,3.52645,35.3087,182.384,3.52645,3.39671
+"dead, back after 27 laps, blank",mirror rule,52025,3.52928,33.0591,30.1731,3.53375,3.3972
+"dead, back after 27 laps, blank",mirror rule,52026,3.52872,30.2715,177.812,3.52872,3.3967
+"dead, back after 27 laps, blank",mirror rule,52027,3.52689,35.0003,177.329,3.52689,3.39549
+"dead, back after 27 laps, blank",mirror rule,52028,3.53122,34.0607,181.121,3.52675,3.39682
+"dead, back after 27 laps, blank",mirror rule,52029,3.53,34.1787,180.133,3.52552,3.39696
+"dead, back after 27 laps, blank",mirror rule,52030,3.52807,32.7544,177.623,3.52807,3.39628
+"dead, back after 27 laps, blank",mirror rule,52031,3.52911,31.3001,178.832,3.52911,3.39741
+"dead, back after 27 laps, blank",mirror rule,52032,3.52684,30.622,177.537,3.52684,3.39599
+"dead, back after 27 laps, blank",mirror rule,52033,3.5257,31.8822,178.416,3.53014,3.3972
+"dead, back after 27 laps, blank",mirror rule,52034,3.52898,31.8404,178.306,3.52898,3.39674
+"dead, back after 27 laps, blank",mirror rule,52035,3.52696,30.8498,29.6212,3.52696,3.397
+"dead, back after 27 laps, blank",mirror rule,52036,3.52769,33.453,177.674,3.52769,3.39665
+"dead, back after 27 laps, blank",mirror rule,52037,3.52848,32.8314,177.539,3.52848,3.39622
+"dead, back after 27 laps, blank",mirror rule,52038,3.53063,30.2123,177.673,3.52624,3.3932
+"dead, back after 27 laps, blank",mirror rule,52039,3.52861,31.0482,178.17,3.52861,3.39541
+"dead, back after 27 laps, blank",mirror rule,52040,3.52842,31.0636,177.771,3.53264,3.39796
+"dead, back after 27 laps, blank",mirror rule,52041,3.52699,37.4965,177.418,3.52699,3.39701
+"dead, back after 27 laps, blank",mirror rule,52042,3.52595,35.7425,180.03,3.52156,3.40533
+"dead, back after 27 laps, blank",mirror rule,52043,3.49814,32.7019,179.729,3.51568,3.41269
+"dead, back after 27 laps, blank",mirror rule,52044,3.5301,31.8647,179.942,3.5301,3.39592
+"dead, back after 27 laps, blank",mirror rule,52045,3.5257,29.5819,177.134,3.53017,3.39763
+"dead, back after 27 laps, blank",mirror rule,52046,3.52917,33.6319,178.817,3.52917,3.39218
+"dead, back after 27 laps, blank",mirror rule,52047,3.52764,30.6088,178.177,3.53213,3.39619
+"dead, back after 27 laps, blank",mirror rule,52048,3.52738,32.4017,178.972,3.52738,3.39572
+"dead, back after 27 laps, blank",mirror rule,52049,3.52673,37.289,184.288,3.52673,3.39644
+"dead, back after 27 laps, blank",mirror rule,52050,3.52627,32.3796,179.463,3.5307,3.39679
+"dead, back after 27 laps, blank",mirror rule,52051,3.53072,29.5118,177.071,3.53072,3.39678
+"dead, back after 27 laps, blank",mirror rule,52052,3.52911,37.1112,184.757,3.52911,3.39755
+"dead, back after 27 laps, blank",mirror rule,52053,3.52959,37.9834,185.08,3.52959,3.39641
+"dead, back after 27 laps, blank",mirror rule,52054,3.52788,30.4823,177.515,3.52788,3.39679
+"dead, back after 27 laps, blank",mirror rule,52055,3.53052,31.2435,178.266,3.52605,3.39524
+"dead, back after 27 laps, blank",mirror rule,52056,3.5274,37.3752,178.292,3.5274,3.39715
+"dead, back after 27 laps, blank",mirror rule,52057,3.52949,31.1164,178.252,3.52949,3.39757
+"dead, back after 27 laps, blank",mirror rule,52058,3.53135,35.7961,179.77,3.47433,3.38179
+"dead, back after 27 laps, blank",mirror rule,52059,3.51784,43.3167,31.4418,3.53096,3.39079
+"dead, back after 27 laps, blank","max repaired, good trim",52000,6.37787,34.8604,178.968,6.36907,6.23211
+"dead, back after 27 laps, blank","max repaired, good trim",52001,6.65323,32.3359,177.095,6.6488,6.5036
+"dead, back after 27 laps, blank","max repaired, good trim",52002,6.2938,32.4927,178.042,6.29825,6.15885
+"dead, back after 27 laps, blank","max repaired, good trim",52003,6.46918,48.5301,194.478,6.48262,6.33404
+"dead, back after 27 laps, blank","max repaired, good trim",52004,6.43675,32.3631,177.324,6.44572,6.29752
+"dead, back after 27 laps, blank","max repaired, good trim",52005,6.26377,32.7344,177.12,6.26819,6.12485
+"dead, back after 27 laps, blank","max repaired, good trim",52006,6.51471,35.8937,180.097,6.50574,6.36681
+"dead, back after 27 laps, blank","max repaired, good trim",52007,6.38317,38.4136,183.081,6.39198,6.25066
+"dead, back after 27 laps, blank","max repaired, good trim",52008,6.43062,34.127,178.531,6.43062,6.2901
+"dead, back after 27 laps, blank","max repaired, good trim",52009,6.3171,31.328,31.6413,6.32997,6.18811
+"dead, back after 27 laps, blank","max repaired, good trim",52010,6.31536,33.4392,177.778,6.31959,6.17432
+"dead, back after 27 laps, blank","max repaired, good trim",52011,6.4618,32.1782,177.547,6.45744,6.30423
+"dead, back after 27 laps, blank","max repaired, good trim",52012,6.50745,33.0295,178.216,6.5164,6.36635
+"dead, back after 27 laps, blank","max repaired, good trim",52013,6.26555,36.5707,182.074,6.26122,6.12586
+"dead, back after 27 laps, blank","max repaired, good trim",52014,6.32899,30.9121,177.123,6.32455,6.18496
+"dead, back after 27 laps, blank","max repaired, good trim",52015,6.51742,-1,248.815,104.115,14.0188
+"dead, back after 27 laps, blank","max repaired, good trim",52016,6.35836,36.5681,181.112,6.36268,6.2269
+"dead, back after 27 laps, blank","max repaired, good trim",52017,6.42298,32.9996,178.269,6.42298,6.27087
+"dead, back after 27 laps, blank","max repaired, good trim",52018,6.26,31.7269,177.689,6.25101,6.11739
+"dead, back after 27 laps, blank","max repaired, good trim",52019,6.42769,32.2504,178.184,6.41873,6.28309
+"dead, back after 27 laps, blank","max repaired, good trim",52020,6.24963,31.2257,31.0952,6.26313,6.12213
+"dead, back after 27 laps, blank","max repaired, good trim",52021,6.27007,34.0452,180.287,6.27007,6.13313
+"dead, back after 27 laps, blank","max repaired, good trim",52022,6.37492,33.1747,179.143,6.37044,6.22885
+"dead, back after 27 laps, blank","max repaired, good trim",52023,6.47312,31.696,177.408,6.47312,6.33136
+"dead, back after 27 laps, blank","max repaired, good trim",52024,6.36707,34.0698,178.667,6.38035,6.23282
+"dead, back after 27 laps, blank","max repaired, good trim",52025,6.41971,32.8804,178.34,6.42865,6.27751
+"dead, back after 27 laps, blank","max repaired, good trim",52026,6.39164,30.9817,177.279,6.40495,6.26094
+"dead, back after 27 laps, blank","max repaired, good trim",52027,6.64648,32.7625,177.956,6.64201,6.49853
+"dead, back after 27 laps, blank","max repaired, good trim",52028,6.45007,32.8091,177.366,6.45007,6.30948
+"dead, back after 27 laps, blank","max repaired, good trim",52029,6.30197,-1,249.836,272.891,133.102
+"dead, back after 27 laps, blank","max repaired, good trim",52030,6.25905,32.6673,178.233,6.2547,6.11527
+"dead, back after 27 laps, blank","max repaired, good trim",52031,6.41249,31.5692,177.487,6.42146,6.27039
+"dead, back after 27 laps, blank","max repaired, good trim",52032,6.34124,36.9943,182.936,6.32797,6.18989
+"dead, back after 27 laps, blank","max repaired, good trim",52033,6.59847,34.2801,178.86,6.60291,6.45782
+"dead, back after 27 laps, blank","max repaired, good trim",52034,6.49633,31.9289,31.9466,6.49191,6.34181
+"dead, back after 27 laps, blank","max repaired, good trim",52035,6.32024,-1,249.893,283.129,190.442
+"dead, back after 27 laps, blank","max repaired, good trim",52036,6.45482,31.4956,177.585,6.45927,6.3127
+"dead, back after 27 laps, blank","max repaired, good trim",52037,6.49936,31.4039,177.093,6.50382,6.35773
+"dead, back after 27 laps, blank","max repaired, good trim",52038,6.40255,34.3402,180.308,6.40255,6.26571
+"dead, back after 27 laps, blank","max repaired, good trim",52039,6.39253,40.2377,184.951,6.39253,6.25488
+"dead, back after 27 laps, blank","max repaired, good trim",52040,6.39842,32.4986,178.278,6.39842,6.25933
+"dead, back after 27 laps, blank","max repaired, good trim",52041,6.39043,31.9744,177.507,6.38153,6.24836
+"dead, back after 27 laps, blank","max repaired, good trim",52042,6.35373,32.0541,178.098,6.34495,6.2091
+"dead, back after 27 laps, blank","max repaired, good trim",52043,6.63245,33.3157,178.589,6.64121,6.48953
+"dead, back after 27 laps, blank","max repaired, good trim",52044,6.39078,31.1506,177.71,6.39525,6.25598
+"dead, back after 27 laps, blank","max repaired, good trim",52045,6.64922,31.6374,177.491,6.67157,6.50727
+"dead, back after 27 laps, blank","max repaired, good trim",52046,6.30707,31.8848,177.507,6.31144,6.17314
+"dead, back after 27 laps, blank","max repaired, good trim",52047,6.32821,32.9426,178.177,6.3327,6.19605
+"dead, back after 27 laps, blank","max repaired, good trim",52048,6.50277,32.4017,177.087,6.49829,6.35723
+"dead, back after 27 laps, blank","max repaired, good trim",52049,6.50086,34.6832,179.167,6.50984,6.36925
+"dead, back after 27 laps, blank","max repaired, good trim",52050,6.59124,33.7989,178.398,6.58237,6.43556
+"dead, back after 27 laps, blank","max repaired, good trim",52051,6.26792,31.6517,178.141,6.27684,6.13996
+"dead, back after 27 laps, blank","max repaired, good trim",52052,6.32133,30.4525,177.033,6.32133,6.18835
+"dead, back after 27 laps, blank","max repaired, good trim",52053,6.57992,36.1022,180.78,6.47242,6.32246
+"dead, back after 27 laps, blank","max repaired, good trim",52054,6.36991,30.9306,177.156,6.36094,6.2157
+"dead, back after 27 laps, blank","max repaired, good trim",52055,6.61023,32.6718,177.463,6.61469,6.47212
+"dead, back after 27 laps, blank","max repaired, good trim",52056,6.57643,31.295,177.041,6.56749,6.42266
+"dead, back after 27 laps, blank","max repaired, good trim",52057,6.51222,31.6498,177.008,6.52111,6.37593
+"dead, back after 27 laps, blank","max repaired, good trim",52058,6.35205,33.164,178.454,6.35205,6.21094
+"dead, back after 27 laps, blank","max repaired, good trim",52059,6.59813,32.5531,177.205,6.59813,6.45602
+dead for good,mirror rule,52000,3.52566,70.073,7.69394,3.53006,3.39692
+dead for good,mirror rule,52001,3.53037,-1,11.6276,4.31441,3.79355
+dead for good,mirror rule,52002,3.52969,70.8609,13.4333,3.52969,3.39564
+dead for good,mirror rule,52003,3.52783,-1,13.7487,4.31577,3.8534
+dead for good,mirror rule,52004,3.52766,-1,13.1962,4.31657,3.78602
+dead for good,mirror rule,52005,3.53001,64.4956,6.66189,3.53001,3.39764
+dead for good,mirror rule,52006,3.52656,-1,10.629,4.31622,3.78965
+dead for good,mirror rule,52007,3.52858,-1,8.47565,5.33913,3.81392
+dead for good,mirror rule,52008,3.4785,-1,9.52749,4.28562,3.79718
+dead for good,mirror rule,52009,3.52762,69.2649,9.88763,3.7894,3.46166
+dead for good,mirror rule,52010,3.53017,58.0742,11.1408,3.52593,3.39586
+dead for good,mirror rule,52011,3.52739,49.9678,7.73062,3.789,3.46226
+dead for good,mirror rule,52012,3.52673,-1,13.1894,4.31443,3.85266
+dead for good,mirror rule,52013,3.52708,-1,12.9644,4.31569,3.85511
+dead for good,mirror rule,52014,3.52647,-1,11.4499,8.99827,4.40812
+dead for good,mirror rule,52015,3.52916,-1,9.83821,9.82047,4.39106
+dead for good,mirror rule,52016,3.52714,-1,8.77895,4.31815,3.79224
+dead for good,mirror rule,52017,3.52999,82.3664,9.40003,7.40059,3.74049
+dead for good,mirror rule,52018,3.52771,-1,7.99015,4.30965,3.85366
+dead for good,mirror rule,52019,3.52963,82.5073,12.5015,3.78942,3.65641
+dead for good,mirror rule,52020,3.52751,-1,11.2079,4.3149,4.05131
+dead for good,mirror rule,52021,3.52579,58.0296,10.3393,9.27036,4.21373
+dead for good,mirror rule,52022,3.52817,-1,10.6249,4.31271,4.04888
+dead for good,mirror rule,52023,3.52674,-1,13.6918,4.31244,3.85487
+dead for good,mirror rule,52024,3.52645,-1,9.5484,4.31403,3.79034
+dead for good,mirror rule,52025,3.52928,-1,13.7821,4.31555,4.05123
+dead for good,mirror rule,52026,3.52872,-1,10.5728,4.30992,4.05001
+dead for good,mirror rule,52027,3.52689,-1,11.8742,4.31462,3.84982
+dead for good,mirror rule,52028,3.53122,-1,11.6664,4.31793,3.79194
+dead for good,mirror rule,52029,3.53,68.8956,10.3568,3.79015,3.65862
+dead for good,mirror rule,52030,3.52807,-1,6.93853,6.64671,4.02445
+dead for good,mirror rule,52031,3.52911,-1,8.19723,4.31386,4.05153
+dead for good,mirror rule,52032,3.52684,-1,7.18644,4.31452,3.85418
+dead for good,mirror rule,52033,3.5257,-1,11.625,4.31609,3.78712
+dead for good,mirror rule,52034,3.52898,-1,12.6787,4.31615,3.85207
+dead for good,mirror rule,52035,3.52696,-1,11.403,4.31368,4.04896
+dead for good,mirror rule,52036,3.52769,-1,7.7271,6.6728,4.19273
+dead for good,mirror rule,52037,3.52848,-1,8.20784,7.43166,4.05996
+dead for good,mirror rule,52038,3.53063,-1,9.02857,4.31667,4.04734
+dead for good,mirror rule,52039,3.52861,-1,12.9903,6.1338,4.12663
+dead for good,mirror rule,52040,3.52842,31.0636,7.20033,3.79009,3.65759
+dead for good,mirror rule,52041,3.52699,-1,14.4998,4.31076,3.85431
+dead for good,mirror rule,52042,3.52595,-1,11.3463,4.30754,4.06144
+dead for good,mirror rule,52043,3.49814,70.8396,9.24509,3.7787,3.47889
+dead for good,mirror rule,52044,3.5301,-1,7.97955,4.3111,3.98508
+dead for good,mirror rule,52045,3.5257,-1,8.49921,4.31217,4.05058
+dead for good,mirror rule,52046,3.52917,71.5442,10.5744,3.52917,3.39223
+dead for good,mirror rule,52047,3.52764,-1,9.82892,4.30857,3.85343
+dead for good,mirror rule,52048,3.52738,46.1342,11.8746,3.79216,3.46335
+dead for good,mirror rule,52049,3.52673,-1,10.2792,4.30845,3.78598
+dead for good,mirror rule,52050,3.52627,-1,12.6502,4.3158,3.79024
+dead for good,mirror rule,52051,3.53072,-1,10.3291,4.31532,4.04984
+dead for good,mirror rule,52052,3.52911,-1,9.53971,4.31484,3.9814
+dead for good,mirror rule,52053,3.52959,-1,9.24503,4.30001,3.78044
+dead for good,mirror rule,52054,3.52788,97.902,10.0278,3.78787,3.65686
+dead for good,mirror rule,52055,3.53052,45.1692,11.9082,3.78939,3.46203
+dead for good,mirror rule,52056,3.5274,-1,16.9485,10.0591,4.31176
+dead for good,mirror rule,52057,3.52949,95.3051,11.1086,6.61446,3.59413
+dead for good,mirror rule,52058,3.53135,67.3809,7.40049,3.73753,3.44791
+dead for good,mirror rule,52059,3.51784,43.3167,10.5491,3.78911,3.45602
+dead for good,"max repaired, good trim",52000,6.37787,0,6.37787,6.36907,6.10619
+dead for good,"max repaired, good trim",52001,6.65323,0,6.91457,6.89686,6.56888
+dead for good,"max repaired, good trim",52002,6.2938,0,6.3027,6.3027,6.16038
+dead for good,"max repaired, good trim",52003,6.46918,0,6.47814,6.48709,6.33787
+dead for good,"max repaired, good trim",52004,6.43675,0,6.70121,6.68328,6.3629
+dead for good,"max repaired, good trim",52005,6.26377,0,6.27262,6.26377,5.99495
+dead for good,"max repaired, good trim",52006,6.51471,0,6.77045,6.77045,6.43337
+dead for good,"max repaired, good trim",52007,6.38317,0,6.64748,6.63867,6.31619
+dead for good,"max repaired, good trim",52008,6.43062,0,6.69381,6.70258,6.35813
+dead for good,"max repaired, good trim",52009,6.3171,0,6.32568,6.32568,6.18585
+dead for good,"max repaired, good trim",52010,6.31536,0,6.31536,6.31112,6.045
+dead for good,"max repaired, good trim",52011,6.4618,0,6.44872,6.45744,6.30477
+dead for good,"max repaired, good trim",52012,6.50745,0,6.5164,6.51192,6.36512
+dead for good,"max repaired, good trim",52013,6.26555,0,6.26988,6.28722,6.12966
+dead for good,"max repaired, good trim",52014,6.32899,0,6.33344,6.31567,6.18136
+dead for good,"max repaired, good trim",52015,6.51742,0,6.77014,6.77457,6.44405
+dead for good,"max repaired, good trim",52016,6.35836,0,6.62635,6.61339,6.29235
+dead for good,"max repaired, good trim",52017,6.42298,0,6.41856,6.42298,6.27117
+dead for good,"max repaired, good trim",52018,6.26,0,6.2645,6.26899,6.1203
+dead for good,"max repaired, good trim",52019,6.42769,0,6.42769,6.42321,6.28452
+dead for good,"max repaired, good trim",52020,6.24963,0,6.25413,6.25863,6.11613
+dead for good,"max repaired, good trim",52021,6.27007,0,6.27456,6.27456,6.13451
+dead for good,"max repaired, good trim",52022,6.37492,0,6.37492,6.37492,6.23367
+dead for good,"max repaired, good trim",52023,6.47312,0,6.48652,6.48652,6.33436
+dead for good,"max repaired, good trim",52024,6.36707,0,6.63255,6.63698,6.30072
+dead for good,"max repaired, good trim",52025,6.41971,0,6.42865,6.41971,6.27779
+dead for good,"max repaired, good trim",52026,6.39164,0,6.39608,6.39608,6.25803
+dead for good,"max repaired, good trim",52027,6.64648,0,6.65096,6.65096,6.5016
+dead for good,"max repaired, good trim",52028,6.45007,0,6.69592,6.68698,6.37137
+dead for good,"max repaired, good trim",52029,6.30197,0,6.30646,6.30646,6.16622
+dead for good,"max repaired, good trim",52030,6.25905,0,6.2547,6.26341,6.11657
+dead for good,"max repaired, good trim",52031,6.41249,0,6.41698,6.40801,6.26888
+dead for good,"max repaired, good trim",52032,6.34124,0,6.33239,6.32354,6.19064
+dead for good,"max repaired, good trim",52033,6.59847,0,6.87822,6.86489,6.53118
+dead for good,"max repaired, good trim",52034,6.49633,0,6.48307,6.49633,6.33924
+dead for good,"max repaired, good trim",52035,6.32024,0,6.3335,6.3335,6.18065
+dead for good,"max repaired, good trim",52036,6.45482,0,6.46817,6.46372,6.31618
+dead for good,"max repaired, good trim",52037,6.49936,0,6.50382,6.49936,6.35436
+dead for good,"max repaired, good trim",52038,6.40255,0,6.41134,6.42012,6.26665
+dead for good,"max repaired, good trim",52039,6.39253,0,6.39699,6.40591,6.25503
+dead for good,"max repaired, good trim",52040,6.39842,0,6.3942,6.4153,6.25666
+dead for good,"max repaired, good trim",52041,6.39043,0,6.38598,6.38598,6.24949
+dead for good,"max repaired, good trim",52042,6.35373,0,6.35812,6.34934,6.20933
+dead for good,"max repaired, good trim",52043,6.63245,0,6.64121,6.64121,6.49402
+dead for good,"max repaired, good trim",52044,6.39078,0,6.39078,6.39078,6.24979
+dead for good,"max repaired, good trim",52045,6.64922,0,6.67157,6.66263,6.50804
+dead for good,"max repaired, good trim",52046,6.30707,0,6.31581,6.32018,6.17236
+dead for good,"max repaired, good trim",52047,6.32821,0,6.34616,6.33718,6.197
+dead for good,"max repaired, good trim",52048,6.50277,0,6.49829,6.51624,6.35633
+dead for good,"max repaired, good trim",52049,6.50086,0,6.7794,6.77042,6.43642
+dead for good,"max repaired, good trim",52050,6.59124,0,6.83519,6.83519,6.50648
+dead for good,"max repaired, good trim",52051,6.26792,0,6.28575,6.27684,6.13736
+dead for good,"max repaired, good trim",52052,6.32133,0,6.33465,6.32577,6.18776
+dead for good,"max repaired, good trim",52053,6.57992,0,6.73669,6.72773,6.38799
+dead for good,"max repaired, good trim",52054,6.36991,0,6.36542,6.36542,6.21724
+dead for good,"max repaired, good trim",52055,6.61023,0,6.61916,6.61023,6.46988
+dead for good,"max repaired, good trim",52056,6.57643,0,6.57196,6.57643,6.42427
+dead for good,"max repaired, good trim",52057,6.51222,0,6.52111,6.51666,6.37625
+dead for good,"max repaired, good trim",52058,6.35205,0,6.35205,6.35205,6.21207
+dead for good,"max repaired, good trim",52059,6.59813,0,6.59376,6.61126,6.45505
+joins late,mirror rule,52000,3.52566,6.95448,156.784,3.53006,3.39616
+joins late,mirror rule,52001,4.31441,4.2524,154.149,3.53037,3.39879
+joins late,mirror rule,52002,3.52524,3.56085,153.383,3.52969,3.39521
+joins late,mirror rule,52003,9.77317,2.05939,151.947,3.52783,3.39577
+joins late,mirror rule,52004,4.31209,3.67558,153.568,3.52766,3.3953
+joins late,mirror rule,52005,3.53001,8.49325,158.364,3.53001,3.39623
+joins late,mirror rule,52006,4.32519,5.92247,153.266,3.52656,3.39651
+joins late,mirror rule,52007,10.8809,3.25987,153.126,3.52858,3.39507
+joins late,mirror rule,52008,4.24614,4.6497,154.493,3.4785,3.38701
+joins late,mirror rule,52009,3.7894,5.83645,155.696,3.52762,3.39698
+joins late,mirror rule,52010,6.62012,8.88891,158.73,3.53017,3.39694
+joins late,mirror rule,52011,3.789,4.44739,154.351,3.52739,3.39679
+joins late,mirror rule,52012,4.31443,3.31191,153.153,3.53121,3.39699
+joins late,mirror rule,52013,4.31569,4.67966,154.516,3.52708,3.39604
+joins late,mirror rule,52014,9.81993,4.53023,154.383,3.52647,3.39601
+joins late,mirror rule,52015,9.78944,5.94105,155.797,3.52916,3.39676
+joins late,mirror rule,52016,4.31383,3.02573,152.929,3.52714,3.39569
+joins late,mirror rule,52017,3.7954,3.18495,153.055,3.52999,3.39546
+joins late,mirror rule,52018,4.31414,3.05585,152.882,3.52771,3.39619
+joins late,mirror rule,52019,3.78942,3.49379,153.369,3.52963,3.39641
+joins late,mirror rule,52020,5.14279,14.668,158.018,3.52751,3.3967
+joins late,mirror rule,52021,9.31078,3.59316,153.428,3.53477,3.39728
+joins late,mirror rule,52022,4.31271,1.97255,151.797,3.52817,3.3969
+joins late,mirror rule,52023,4.30797,4.99993,154.909,3.52674,3.3962
+joins late,mirror rule,52024,4.31403,5.84054,155.748,3.52645,3.39667
+joins late,mirror rule,52025,4.31108,4.37809,154.216,3.52928,3.39625
+joins late,mirror rule,52026,4.31436,2.9295,152.778,3.52872,3.39576
+joins late,mirror rule,52027,4.31014,3.40157,153.25,3.52689,3.39612
+joins late,mirror rule,52028,4.31346,3.57592,153.407,3.52675,3.39552
+joins late,mirror rule,52029,3.91574,8.43253,153.4,3.52552,3.39755
+joins late,mirror rule,52030,6.64235,6.62057,156.455,3.52807,3.39612
+joins late,mirror rule,52031,4.31386,4.75332,154.617,3.52911,3.39734
+joins late,mirror rule,52032,4.31452,2.21258,152.048,3.52684,3.39657
+joins late,mirror rule,52033,4.31609,3.46353,153.372,3.5257,3.39709
+joins late,mirror rule,52034,4.27635,2.74182,152.569,3.52898,3.39845
+joins late,mirror rule,52035,4.33135,5.48049,152.747,3.52696,3.3976
+joins late,mirror rule,52036,6.6728,4.80442,154.631,3.52769,3.39669
+joins late,mirror rule,52037,4.31358,5.44215,155.324,3.52848,3.39606
+joins late,mirror rule,52038,4.31228,2.02001,151.852,3.53063,3.39368
+joins late,mirror rule,52039,6.08919,2.67657,152.564,3.52861,3.39828
+joins late,mirror rule,52040,3.79009,2.61677,152.532,3.52842,3.39671
+joins late,mirror rule,52041,4.31521,5.25485,155.152,3.53144,3.39661
+joins late,mirror rule,52042,4.31193,3.07368,152.981,3.52595,3.40898
+joins late,mirror rule,52043,3.76555,3.24389,153.077,3.52006,3.41958
+joins late,mirror rule,52044,4.31556,5.53392,155.396,3.5301,3.3974
+joins late,mirror rule,52045,4.31663,2.14491,152.021,3.5257,3.39591
+joins late,mirror rule,52046,3.5248,7.33787,157.24,3.52917,3.39241
+joins late,mirror rule,52047,4.30857,2.51333,152.416,3.52764,3.39637
+joins late,mirror rule,52048,3.78768,12.476,162.367,3.52738,3.39569
+joins late,mirror rule,52049,4.30395,4.67235,154.547,3.52673,3.39699
+joins late,mirror rule,52050,4.3158,6.12107,155.954,3.5307,3.39779
+joins late,mirror rule,52051,4.31532,7.13277,157.01,3.53072,3.39769
+joins late,mirror rule,52052,4.31484,4.70549,154.571,3.52911,3.39774
+joins late,mirror rule,52053,4.30449,3.22501,153.098,3.52959,3.398
+joins late,mirror rule,52054,3.78787,3.13788,153.039,3.52788,3.39563
+joins late,mirror rule,52055,3.78493,5.9809,155.86,3.53052,3.39666
+joins late,mirror rule,52056,4.31425,2.86126,152.72,3.5274,3.39726
+joins late,mirror rule,52057,6.59223,3.73397,153.626,3.52949,3.3978
+joins late,mirror rule,52058,3.79017,6.31696,156.169,3.47433,3.3798
+joins late,mirror rule,52059,3.78036,7.52572,157.428,3.53096,3.391
+joins late,"max repaired, good trim",52000,6.37787,6.1622,155.992,6.37787,6.2354
+joins late,"max repaired, good trim",52001,6.90571,12.0485,161.945,6.65323,6.50525
+joins late,"max repaired, good trim",52002,6.29825,5.78638,155.609,6.29825,6.16069
+joins late,"max repaired, good trim",52003,6.48709,21.4893,171.377,6.48709,6.33757
+joins late,"max repaired, good trim",52004,6.69225,6.54433,156.436,6.44123,6.29586
+joins late,"max repaired, good trim",52005,6.25935,7.25465,157.125,6.26819,6.12504
+joins late,"max repaired, good trim",52006,6.75251,5.38406,155.24,6.50125,6.36517
+joins late,"max repaired, good trim",52007,6.65189,5.55058,155.416,6.39198,6.25037
+joins late,"max repaired, good trim",52008,6.68504,7.89571,157.739,6.43062,6.29458
+joins late,"max repaired, good trim",52009,6.33426,6.09394,155.953,6.32568,6.18882
+joins late,"max repaired, good trim",52010,6.30689,8.04234,157.884,6.30689,6.16807
+joins late,"max repaired, good trim",52011,6.45308,7.23791,157.141,6.45308,6.30435
+joins late,"max repaired, good trim",52012,6.50745,4.83359,154.675,6.50297,6.36814
+joins late,"max repaired, good trim",52013,6.26555,13.8657,163.702,6.26122,6.12586
+joins late,"max repaired, good trim",52014,6.32899,5.68499,155.538,6.32455,6.18469
+joins late,"max repaired, good trim",52015,6.77901,54.8882,204.745,6.52629,6.37982
+joins late,"max repaired, good trim",52016,6.62635,5.01407,154.918,6.36701,6.22663
+joins late,"max repaired, good trim",52017,6.41856,6.19296,156.063,6.41414,6.27176
+joins late,"max repaired, good trim",52018,6.26,4.58378,154.41,6.25551,6.12021
+joins late,"max repaired, good trim",52019,6.44112,5.46465,155.339,6.41873,6.28103
+joins late,"max repaired, good trim",52020,6.24963,4.04944,153.879,6.25863,6.12089
+joins late,"max repaired, good trim",52021,6.26558,6.64735,156.482,6.27905,6.13512
+joins late,"max repaired, good trim",52022,6.37044,8.60749,158.432,6.37044,6.2322
+joins late,"max repaired, good trim",52023,6.48205,4.64279,154.551,6.47312,6.33129
+joins late,"max repaired, good trim",52024,6.6237,5.66355,155.571,6.37592,6.232
+joins late,"max repaired, good trim",52025,6.41524,5.00353,154.841,6.41524,6.27675
+joins late,"max repaired, good trim",52026,6.40939,3.99477,153.843,6.40495,6.25864
+joins late,"max repaired, good trim",52027,6.64648,5.9975,155.845,6.65543,6.50142
+joins late,"max repaired, good trim",52028,6.69592,6.97305,156.804,6.46795,6.30891
+joins late,"max repaired, good trim",52029,6.62043,4.39568,154.297,6.30646,6.16894
+joins late,"max repaired, good trim",52030,6.25034,5.66233,155.496,6.25905,6.11543
+joins late,"max repaired, good trim",52031,6.40801,4.843,154.707,6.40801,6.26974
+joins late,"max repaired, good trim",52032,6.33239,7.69976,157.535,6.32797,6.19086
+joins late,"max repaired, good trim",52033,6.84713,5.59493,155.504,6.60735,6.45813
+joins late,"max repaired, good trim",52034,6.49633,4.77607,154.603,6.49633,6.34421
+joins late,"max repaired, good trim",52035,6.54565,4.77333,154.603,6.32024,6.17915
+joins late,"max repaired, good trim",52036,6.46372,4.44853,154.275,6.45927,6.31548
+joins late,"max repaired, good trim",52037,6.50382,8.29705,158.179,6.50382,6.35687
+joins late,"max repaired, good trim",52038,6.40255,7.37743,157.209,6.40255,6.26189
+joins late,"max repaired, good trim",52039,6.39699,19.7174,169.605,6.40145,6.2582
+joins late,"max repaired, good trim",52040,6.3942,5.48677,155.402,6.3942,6.25706
+joins late,"max repaired, good trim",52041,6.39489,4.72046,154.617,6.38598,6.24871
+joins late,"max repaired, good trim",52042,6.35812,4.39097,154.299,6.34495,6.20965
+joins late,"max repaired, good trim",52043,6.64998,5.69873,155.531,6.64998,6.49259
+joins late,"max repaired, good trim",52044,6.39078,4.19507,154.057,6.38632,6.24975
+joins late,"max repaired, good trim",52045,6.64922,5.00479,154.88,6.64922,6.50995
+joins late,"max repaired, good trim",52046,6.31144,6.55167,156.454,6.31144,6.17308
+joins late,"max repaired, good trim",52047,6.3327,4.39833,154.301,6.33718,6.19817
+joins late,"max repaired, good trim",52048,6.49829,5.20581,155.097,6.49829,6.35987
+joins late,"max repaired, good trim",52049,6.76143,7.45779,157.332,6.52332,6.3723
+joins late,"max repaired, good trim",52050,6.83519,5.23396,155.067,6.59567,6.44003
+joins late,"max repaired, good trim",52051,6.28129,4.36882,154.246,6.28575,6.14213
+joins late,"max repaired, good trim",52052,6.32577,7.1914,157.057,6.34797,6.18893
+joins late,"max repaired, good trim",52053,6.72325,9.13753,159.011,6.47689,6.32618
+joins late,"max repaired, good trim",52054,6.35646,15.5998,165.501,6.35197,6.21635
+joins late,"max repaired, good trim",52055,6.61023,8.30184,158.181,6.61469,6.47101
+joins late,"max repaired, good trim",52056,6.57196,6.16959,156.028,6.57196,6.42318
+joins late,"max repaired, good trim",52057,6.51222,7.20122,157.093,6.51666,6.37897
+joins late,"max repaired, good trim",52058,6.34766,6.40469,156.257,6.35205,6.20972
+joins late,"max repaired, good trim",52059,6.60251,6.03808,155.94,6.59813,6.45179

@@ -1,0 +1,451 @@
+% Which way round, and when to hurry.  Build: ../reproduce.sh paper, or latexmk -pdf which_way_round.tex   (figures from figures/, references from ../docs/refs.bib)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[letterpaper,left=0.7in,right=0.7in,top=0.6in,bottom=0.64in,columnsep=0.3in,footskip=0.3in]{geometry}
+\usepackage{mathptmx}
+\usepackage[scaled=0.9]{helvet}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont={bf,sf},labelsep=period]{caption}
+\usepackage{titlesec}
+\usepackage{cite}
+\usepackage[hidelinks,pdftitle={Which Way Round, and When to Hurry: fresher news for robots on fixed loops},pdfauthor={Dylan Lowry}]{hyperref}
+
+\graphicspath{{figures/}}
+\titleformat{\section}{\normalfont\sffamily\bfseries\normalsize}{\thesection}{0.6em}{}
+\titleformat{\subsection}[runin]{\normalfont\sffamily\bfseries\small}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{8pt plus 3pt minus 2pt}{3pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 2pt minus 1pt}{0.5em}
+\setlist{leftmargin=1.35em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1em}
+\setlength{\textfloatsep}{10pt plus 3pt minus 3pt}
+\setlength{\dbltextfloatsep}{10pt plus 3pt minus 3pt}
+\setlength{\floatsep}{9pt plus 3pt minus 2pt}
+\setlength{\dblfloatsep}{9pt plus 3pt minus 2pt}
+\captionsetup{skip=4pt,hypcap=false}
+\captionsetup[table]{position=top,skip=4pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.04}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{5}
+\emergencystretch=1em
+\newcommand{\lead}[1]{\textsf{\textbf{\small #1}}\hspace{0.5em}}
+\newcommand{\file}[1]{{\small\path{#1}}}
+
+\predisplaypenalty=10000
+\begin{document}
+\raggedbottom
+\twocolumn[{%
+\begin{center}
+{\sffamily\bfseries\Large Which Way Round, and When to Hurry\par}
+\vspace{2pt}
+{\sffamily\normalsize Fresher news for robots on fixed loops\par}
+\vspace{3pt}
+{\small A companion to ``Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets'' (Cha and Shell, IROS 2026)\par}
+\vspace{2pt}
+{\small\itshape Prepared for Dylan A. Shell by Dylan Lowry, Christmas 2026\par}
+\vspace{2pt}
+{\footnotesize Made with AI assistance. Checked by programs and automated reviews, not yet by a human referee (Section~\ref{sec:limits}). All experiments are simulations.\par}
+\end{center}
+\vspace{-6pt}
+\includegraphics[width=\textwidth]{fig1_four_loops}
+\captionof{figure}{\textbf{Same loops, same speeds, fresher news.} Four loops fitted to the photographs of Fig.~9 in~\cite{ChaShell2026}, in the official Robotarium simulator with noise; not a hardware run. Black pairs: the four meetings of one lap. \emph{Left:} all turn the same way and meet pair by pair. \emph{Middle:} robots 2 and 4 are turned round; two pairs meet at once. \emph{Right:} age of the oldest news in the team; dashed lines are time means. Both teams drive from the best places on their loops that we found. One team is shown; all 24 gained (other preferred speeds, starts and noise). Assumed radio range: .30\,m.}
+\label{fig:loops}
+\vspace{2pt}
+}]
+
+\noindent
+Robots drive round fixed loops and can talk only when two of them come close. Cha and Shell~\cite{ChaShell2026} show the trade that this forces between \emph{staleness}, the age of the oldest news that any robot has of any other, and \emph{deviation}, how far the robots are from the speeds they prefer, added up over the team. With max-consensus everybody ends at the fastest preferred speed: the news is fresh, the deviation large. Their couriers keep the deviation small, but the news is older. We show that part of fresh news is free: turn some robots the other way round. The rest has a price that can be kept low: hurry only with news.
+
+\lead{Free: which way round.}
+The robots of~\cite{ChaShell2026} only drive forward, ``though this'', the paper adds in brackets, ``may be chosen to be either clockwise or anticlockwise''. We take the brackets seriously. In the photographs of their Fig.~9 all four robots point the same way round. We let four robots drive such loops at one speed and turned two of them round. The oldest news is then .55 instead of 1.03 laps old in the time mean, and .85 instead of 1.18 at the peak (Fig.~\ref{fig:loops}), at the same speeds and so the same deviation. The robots must agree on their places; without that, the gain is luck. This improves max-consensus; the run in Fig.~9 used couriers and is no comparison.
+
+\lead{Not free: when to hurry.}
+Every few laps we let two opposite \emph{express waves} of news cross the team. A robot hurries only while it carries one; in between it drives whole laps, as near its own speed as they allow. The rival is always one common speed, slowed until its news is as old as ours, with the same choice of directions. Couriers are not compared (Section~\ref{sec:online}).
+
+\lead{What we show.} A lap of time is one round at top speed~$W$.
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.5em]
+\item \textbf{On a patrol grid, turn opposite ways.} Take $k\times m$ equal circles, robots that never stop, and neighbours that exchange news only where their circles come nearest. If all drive at top speed, each the mirror image of its neighbours, no news is ever more than $\max(k,m)/2$ laps old, and \emph{no strategy does better}. The published patrol rule~\cite{Acevedo2013icuas}, in which all turn the same way, needs $(k+m)/2-\frac34$ laps ($k,m\ge2$): nearly twice as many on large squares. With a radio range, opposite turns are 30 to 35\% fresher than the best same-way teams we found.
+\item \textbf{In a row, the price does not grow with the team.} If news may be a fraction $\varepsilon$ older than the least possible, a team deviation of $6W/\varepsilon$ is enough for a row of any length. With 10,000 robots and 10\% older news, waves deviate 17.5\,$W$, the slowed common speed 3,034\,$W$ (medians). There is a limit too: $K-1$ extra laps of age divide the deviation of max-consensus, end robots aside, by at most $K$, unless the row is short or almost everybody prefers top speed. With less than one extra lap, nothing beats one common speed. (Point contacts; Theorem~2.)
+\item \textbf{Waves pay at the size of~\cite{ChaShell2026}.} Take eleven robots in a row with a radio range, and let news be 30\% older than with max-consensus. The best plans deviate .52 times as much as max-consensus, the slowed common speed .62 times (medians), and waves win in 79 of 80 random teams; at 20\% in 68. At twice the age it is .15 against .54. At 10\% or less, slow everybody down instead. The plans stand errors of 1\% of a lap, not more. On grids of 225 loops waves win from 10\% more age on.
+\item \textbf{Nobody has to be in charge.} On a grid, robots find the opposite turns by meeting each other. In a row they agree on a timetable that deviates .60 times as much as the best common speed with the same mean age (median), even if 40\% of the meetings fail at random (limits in Section~\ref{sec:online}). In our model a small repair makes max-consensus connect 299 of 300 teams, not 188.
+\end{enumerate}
+
+\lead{Old and new.} Opposite turns~\cite{Caraballo2014icuas,DiazBanez2017} and pairs of opposite waves~\cite{LuEtAl2005dess,Keshavarzian2006} are known. New to our knowledge are the exact age and the limit on grids, waves in whole laps for robots that cannot stop, and the bounds on what fresh news must cost them. (Section~\ref{sec:gcs}: waves in a graph of convex sets.)
+
+%----------------------------------------------------------------
+\section{Setting, and a fair rival}\label{sec:setting}
+
+We keep the model of~\cite{ChaShell2026}. A robot drives strictly forward on its closed loop, at a speed between its own lowest and highest, both above zero. Speed is counted in laps per unit of time; \cite{ChaShell2026} calls it traversal frequency. Two robots exchange everything they know while they are in range.
+
+Staleness is $\max_{i\ne j}(t-I_{ij}(t))$, where $I_{ij}(t)$ is the date of the latest news that robot $i$ has of robot $j$. We quote its \emph{peak} or its \emph{time mean} once the team is running, and always say which. Deviation is the time average of $\sum_i|\omega_i(t)-w_i|$; $\omega_i$ is the speed of robot $i$ and $w_i$ the speed it prefers. Both measures are from~\cite{ChaShell2026}, where deviation is plotted over time, from the starting speed.
+
+\subsection{Two models of contact, never mixed}
+\emph{Point contact:} two neighbours exchange news only when each is at the point of its loop that is nearest to the other loop. Both theorems below are about point contacts. \emph{Radio range:} loops are circles with gaps of .02, and robots talk when within .25 of each other, both in loop radii. Plans and simulations use a range unless stated.
+
+\subsection{The rival}
+Everybody drives at one common speed, from the best places on the loops that are known. At the fastest preferred speed we call this \emph{ideal max-consensus}. Slowed down until its news is just as old as that of the waves, it is the rival that waves have to beat. If waves may choose directions, so may the rival; if waves keep safety margins, so does the rival. Waves \emph{win} in a team if they deviate at least 1\% less.
+
+\file{docs/STATEMENTS.md} lists every statement with its conditions, its status (proved, computed or measured) and the program that tests it; labels such as S12 point there. \file{paper/NUMBERS.md} gives the source of every number.
+
+%----------------------------------------------------------------
+\section{Free: choose which way round}\label{sec:turn}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_grids}
+\caption{\textbf{Opposite turns on patrol grids.} (a)~Laps until news of the corner robot (0) reaches each robot of a $4\times4$ grid, if that news has just missed a meeting (worst moment, point contacts). The last robot has it after 2 laps, or after 3\textonequarter{} with the published same-turn rule; these are the peaks of the two teams. (b)~Peak staleness on square grids with a radio range. Dots: all turn the same way, from the best places on the loops that a search found. Grey: proved impossible for every strategy. With point contacts, opposite turns reach the limit exactly.}
+\label{fig:grids}
+\end{figure}
+
+\noindent\textbf{Theorem 1.} \emph{On a square grid of $k\times m$ equal circles, $\max(k,m)\ge2$, let robots with the same top speed drive forward, never stopping or turning back, and let neighbours exchange news only at the nearest points of their circles. If all drive at top speed and each robot is the mirror image of its neighbours, the peak staleness is exactly $\max(k,m)/2$ laps. No strategy has a smaller one, whatever its directions, speeds, held messages or skipped meetings.}
+
+\subsection{Why it works}
+Mirror images turn opposite ways and are at their common contact point at the same moment. So all rows of the grid do the same at the same time: columns 1 and 2 meet, columns 3 and 4, and so on, and half a lap later columns 2 and 3, 4 and 5. In between, the rows meet each other in the same way. Any piece of news therefore fills a block that grows along both sides \emph{at once}, and only the longer side counts (Fig.~\ref{fig:grids}(a)). If all turn the same way, news has to pay for the rows and the columns one after the other.
+
+\subsection{Why nothing beats it}
+Let a robot of the first column leave its meeting point with the second column. It is back there one lap later. Could a neighbour above or below bring its news across sooner? For at least one robot of the column the answer is no, whichever way everybody turns. The news of that robot waits a full lap, and then needs at least half a lap for each further column. With $k\ge m$ columns that makes $1+(k-2)/2=k/2$ laps. The full proof is in Appendix~\ref{sec:proof1}.
+
+\subsection{Against the published patrol rule}
+Acevedo et al.~\cite{Acevedo2013icuas} let all robots turn the same way, neighbours half a lap apart, and show that news is at most $(k+m)/2-\frac34$ laps old ($k,m\ge2$). This value is reached (Appendix~\ref{sec:proof1}). Opposite turns need .67 of this time on $3\times3$ loops, .56 on $7\times7$ and .53 on $15\times15$.
+
+\subsection{With a radio range}
+The patrol rule is not the strongest rival once robots have a range: a search over the places on the loops found fresher same-way teams, with peaks of 2.84, 4.96, 7.59 and 10.59 laps on squares of 4, 7, 11 and 15 loops a side. Opposite turns have $\max(k,m)/2-.154$ laps (proved), here 1.85, 3.35, 5.35 and 7.35. That is 35, 33, 30 and 31\% less (Fig.~\ref{fig:grids}(b)). The limit that we can prove for every strategy is lower: 1.64, 2.90, 4.59 and 6.27. So ``nothing beats it'' is a statement about point contacts. With this range we computed plans that do beat opposite turns, on very large grids, from about 410 robots a side on.
+
+\subsection[The loops of Fig. 9]{The loops of Fig.~9 in~\cite{ChaShell2026}}
+Four loops round a common middle are the smallest grid, here with unequal loops. In the simulator, with robots 2 and 4 turned round, all four come to the middle at nearly the same time, two pairs first and the other two pairs a quarter of a lap later, and everybody knows everything (Fig.~\ref{fig:loops}). The ages on page one are also the medians over twelve teams that differ in preferred speeds, starts and noise; twelve more teams with a second, separately written controller gave the same. On a block of $4\times2$ loops the mean falls from 1.83 to 1.34 laps and the peak from 2.17 to 1.84. (The simulator's default barrier certificate keeps robots .32\,m apart; with our range nobody would ever talk. Ours acts below .155\,m, and never had to.)
+
+\subsection{This needs agreed places}
+They are computed beforehand from the map of the loops. Robots can start anywhere and take them up while they drive; 47 of 48 teams got there. If every robot misses its place by up to .03 lap, the mean is still at most .58 and the peak at most .89 laps; at .05 lap one of twelve teams lost a contact. For ranges from .24 to .38\,m the mean falls by about a third or more; at .39 and .40\,m by only 10 to 11\% (computed, places kept exactly; at .24\,m, 2\,cm more than the gap, small errors already cost the turned team contacts).
+
+\subsection[The loops of Fig. 4]{The loops of Fig.~4 in~\cite{ChaShell2026}}
+That figure shows two loops that cross. Turning one robot round lowers the peak from .90 to .64 laps and the mean from .40 to .22 (computed; the simulator agrees to .01 in twelve noisy teams). Errors of up to .02 lap do little harm (peak at worst .65); at .05 lap little of the gain is left (.89 against .95). Agreed places are a matter of safety here: from random starts some robots came too close or left the arena. Where loops overlap deeply, turning round can do harm.
+
+\subsection{Where it does not help}
+Opposite turns are for rectangles of square cells. On a row or a tree of loops no choice of directions brings the peak below $n/2$ laps, $n$ being the number of robots on the longest route (point contacts); with a range, a row of 11 robots gains 2.1\% if its two end robots turn round. On honeycombs of two to six rings opposite turns are 18 to 29\% \emph{staler} than the same turn. Even on square cells the outline matters: of the 55 ways to join two to six equal circles, not counting rotated or mirrored copies, opposite turns reach the least possible peak in 36, only the same turn reaches it in 14 more, and five need one or two robots that turn against the rest (S15). For other maps the planner tries the directions out.
+
+\subsection{What it costs}
+No deviation, but some tolerance. On circles, two robots that turn opposite ways miss each other when their errors add up to .04 lap, two that turn the same way only at .15.
+
+\subsection{Credit}
+Caraballo et al.~\cite{Caraballo2014icuas} and D\'iaz-B\'a\~nez et al.~\cite{DiazBanez2017} use opposite turns and the mirror condition to share areas and to synchronise. The first quote the bound of~\cite{Acevedo2013icuas}; the second, and later~\cite{CaraballoEtAl2022}, simulated how long a message takes on average. New to our knowledge are the exact age, the limit, and the comparison with the same turn.
+
+%----------------------------------------------------------------
+\section{Not free: hurry only with news}\label{sec:waves}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_waves}
+\caption{\textbf{Synchronise the meetings, not the speeds.} Sixteen robots in a row (point contacts), one line each. Black lines: news on its way. \emph{Left:} one common speed; news moves on at every meeting. \emph{Right:} every six laps two opposite waves carry the news at top speed $W$. In between, each robot drives a whole number of laps (printed), as near its own speed as it can. In both teams the news from robot 1 (thick line) is 13 laps old before robot 16 gets newer news; the least possible is 8. Bars: mean deviation of each robot, in sum 3.12\,$W$ against 1.92\,$W$. The team has the median gain among the 361 of 1,001 random teams whose best common speed has news of exactly 13 laps; the others gain slightly more.}
+\label{fig:waves}
+\end{figure*}
+
+In a row, turning round hardly helps. Less deviation then means giving up the common speed, and yet the news must still get through. So \textbf{synchronise the meetings, not the speeds}.
+
+\subsection{Whole laps}
+Send two waves of news along the row at top speed, one in each direction, and look at one robot between its two neighbours. One wave needs a part $x$ of a lap to pass it; the other wave, coming from the other side, needs the rest, $1-x$. So from one meeting point to the next the first wave comes $x$ later and the other $1-x$ earlier: the time between them grows by $x+(1-x)=1$ lap, wherever the meeting points lie. Where the two waves cross, that time is zero. Hence every wait between two waves is a \emph{whole number} of laps at top speed. A robot may leave out whole laps and still be at its next meeting on time.
+
+\pagebreak
+\subsection{Recipe}
+No solver is needed.
+\begin{enumerate}
+\item Choose a period of $K$ laps, after which everything repeats, and a pair of neighbours at which the waves cross.
+\item Send one wave outward from this pair and one inward to it, at top speed, once per period.
+\item In a wait of $m$ laps, drive at one constant speed the whole number of laps, from 1 to $m$, that is nearest to what the robot prefers and that its speed limits allow.
+\end{enumerate}
+
+\subsection{What it costs}
+In each period a robot carries news for one lap in all and waits twice. In each of these three parts it misses the distance it would like by less than one lap. So it deviates by at most $3W/K$ on average. News comes every $K$ laps instead of every lap, so on a row it gets $K-1$ laps older than the least possible. On a tree of loops, with the best pair to start from, it gets at most $K$ laps older, and a robot with more than two neighbours deviates by at most $4W/K$. $K=1$ is max-consensus, and we never count it as a gain.
+
+\subsection{Twenty robots, checked by hand}
+The two end robots prefer $W$, the inner ones $W/2$, $W$, $W/2$, repeated; $K=3$, and the waves cross at the first pair. Only the twelve slow robots deviate: they drive 2 laps in 3 instead of 1\textonehalf, so each deviates by $W/6$, \textbf{2}\,$W$ in all. The peak is 12 laps; the least possible is 10. The best common speed that is as fresh deviates 5.33\,$W$, ideal max-consensus 6\,$W$. Theorem~2 says that no strategy gets below 2\,$W$. This team was chosen so that every wait fits; the one in Fig.~\ref{fig:waves} is typical.
+
+\subsection{Credit}
+Two opposite waves per period are known from sensors that sleep to save energy~\cite{LuEtAl2005dess,Keshavarzian2006}. New to our knowledge is how robots that cannot stop drive them.
+
+%----------------------------------------------------------------
+\section{What fresh news must cost}\label{sec:price}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_price}
+\caption{\textbf{The price of fresh news does not grow with the team.} News may be 10\% older than the least possible (rows, point contacts). \emph{Slowed} is the best common speed that is just fresh enough. Below 40 robots waves can be worse than slowing down. Preferred speeds: uniform between .35 and 1.5, divided by the fastest. Lines: medians of 400 teams (40 from 3,000 robots on); bands: 5 to 95\%.}
+\label{fig:price}
+\end{figure}
+
+\noindent\textbf{Theorem 2.} \emph{Take a row of $n\ge3$ robots that all have top speed $W$ and prefer speeds $w_i\le W$, with point contacts, half a lap apart on each inner loop. The least possible peak staleness is $n/2$ laps. Call the $n-2$ robots between the two ends inner.}
+\begin{enumerate}[label=\emph{(\alph*)},leftmargin=1.7em]
+\item \emph{For every $\varepsilon>0$ a peak of $(1+\varepsilon)n/2$ laps is possible with a team deviation of at most $6W/\varepsilon$, for every $n$.}
+\item \emph{If the peak is at most $n/2+K-1$ laps, $K\ge1$, every strategy deviates by at least $\frac1K\sum_{\mathrm{inner}}(W-w_i)$, provided $K\le\frac12\sum_{\mathrm{inner}}(1-w_i/W)$. For every whole $K\ge3$ some teams reach this value.}
+\item \emph{If the peak is below $n/2+1$ laps, no strategy deviates less than the best constant common speed that is fresh enough.}
+\end{enumerate}
+
+``Every strategy'' includes central plans, uneven motion and messages that are held back. Proofs are in Appendix~\ref{sec:proof2}.
+
+\subsection{Why the size drops out}
+A row twice as long has news twice as old anyway. So the same fraction $\varepsilon$ allows twice as many extra laps, and waves may come half as often. Then $n$ robots at $3W/K$ each, with $K$ just above $\varepsilon n/2$, deviate by less than $6W/\varepsilon$ in all.
+
+\subsection{Why not better than 1/K}
+Fresh news from one end has to pass every inner robot at least once in $K$ laps. The robot carries it over half its loop, and news from the other end over the other half, and it cannot take much longer than top speed allows, or the news is late. If it would rather drive slowly, it pays for that. Carrying more slowly instead of less often gains nothing.
+
+\subsection{Size of the gain}
+Let news be 10\% older than the least possible. At 10,000 robots ideal max-consensus deviates 3,836\,$W$, the slowed common speed 3,034\,$W$ and the recipe of Section~\ref{sec:waves} only 17.5\,$W$; no strategy gets below 7.7\,$W$ (medians, Fig.~\ref{fig:price}). At 20 robots it is 7.1, 5.7, 6.7 and 3.2\,$W$: too few for waves.
+
+\subsection{The honest gap}
+For our test teams of 30 or more robots, the deviation that (a) guarantees is 7.8 to 8.9 times the bound of (b). The best timetables we found are 1.9 to 2.3 times the bound from 100 robots on. For teams of 11 the condition in (b) usually fails already at $K=2$, in 35 of the 40 teams of Table~\ref{tab:limit}; Section~\ref{sec:eleven} has a better limit. If everybody prefers nearly top speed, there is little to save, and slowing down can be the better choice.
+
+\subsection{Only rows}
+Part (c) also holds along one route in a tree. On grids it is false: a timetable with point contacts and the least possible peak deviates .90 times as much as ideal max-consensus on $41\times41$ loops, and .83 times on $61\times61$ (computed, one team each). And with a radio range, from 57 robots on, waves in rows give fresher news than any team at one common speed can. They hand news on at the rim of the range, which saves time both ways; at one common speed, what one direction gains there the other loses.
+
+%----------------------------------------------------------------
+\section{Eleven robots, and grids of loops}\label{sec:eleven}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig5_size}
+\caption{\textbf{When waves pay.} (a)~Eleven robots in a row with a radio range, 80 random teams, median deviation as a share of ideal max-consensus; band: 5 to 95\% of the teams. ``Best plan'' is the better of the plan found and the slowed common speed. Below: teams in which waves deviate at least 1\% less than one constant common speed, or than a rival that may also vary its speed inside the lap. At 1.25 two further studies count 77 and 75 instead of 78; the text uses 75. (b)~Grids of 16 to 225 robots, five teams each. In both panels both sides choose their directions and keep 1\% of a lap and 2\% of the range as margins. Ideal max-consensus, the unit of the horizontal axis, keeps these margins too in (a), but not in (b). The plans were found by search and are not proved best.}
+\label{fig:size}
+\end{figure*}
+
+\noindent The recipe alone is not enough for teams the size of those in~\cite{ChaShell2026}. Our planner (\file{docs/PLANNER.md}) also searches uneven waves, extra meetings, directions, and places inside the range. It always computes the slowed common speed too, and says when that is the better choice.
+
+\subsection{Setting}
+Eleven circles in a row, preferred speeds uniform between .35 and 1.5\,mHz (laps of 48 to 11 minutes). Speeds from .4\,mHz, or from the preferred speed if that is lower, to 1.5\,mHz are allowed. This is our calibration, not the authors' data. Every robot may be off schedule by its own fixed error of up to 1\% of a lap, and 2\% of the radio range stay in reserve. Both sides are compared at the peak that they \emph{guarantee} under these errors.
+
+\subsection{Result}
+At 20, 25 and 30\% more peak staleness than ideal max-consensus, planned waves deviate at least 1\% less than the best single common speed in \textbf{68, 75 and 79 of 80} random teams, and in 62, 69 and 78 if the rival may also vary its speed inside the lap. The median deviation is .64 of that of ideal max-consensus at 20\%, against .69 for the slowed common speed, .52 against .62 at 30\%, .33 against .57 at 50\%, and .15 against .54 at twice the age (Fig.~\ref{fig:size}(a)). Compared at equal \emph{time mean}, it is .46 against .69 at 20\%. \textbf{One common speed gets stuck at about half; waves do not.} However old the news may be, it can do no better than the median preferred speed.
+
+At 5 and 10\% waves win in only 4 and 15 teams, and in 0 and 9 against the stronger rival. There, slow everybody down.
+
+\begin{table}[t]
+\caption{How far from the best possible? Eleven robots in a row, point contacts, nobody faster than the fastest preferred speed. The rows allow 1, 2 and 3 laps more than the least possible peak of 5.5. Median deviations as a share of ideal max-consensus; last column: teams in which the plan deviates at least 1\% less than the best common speed.}
+\label{tab:limit}
+\centering\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+allowed peak & & limit for & best & best & plan\\[-1pt]
+/ least & & every strategy & plan & common & better\\[-1pt]
+possible & teams & (computed) & found & speed & in\\
+\midrule
+1.18 & 40 & .59 & .71 & .71 & 8\\
+1.36 & 40 & .31 & .51 & .59 & 36\\
+1.55 & 10 & .18 & .38 & .59 & 10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How far from the best possible}
+For point contacts we computed, team by team, a limit that no strategy can pass (Table~\ref{tab:limit}). The computation puts a price on every meeting, paid by one partner to the other, so that each robot can be optimised alone; whatever the prices, the sum of the results is a lower bound. In the median our plans reach at least 72\% of the largest possible saving, and in the worst team 45\%. A second program confirms the limit in whole numbers; it is not a proof in exact arithmetic. With a radio range we know no useful limit.
+
+\subsection{There is a cliff behind the margin}
+If one pair of robots is 2\% further off than the stated error, about .0002 lap, at just the wrong meeting, the peak rises by 23\% in the median and by up to 45\% (measured with an earlier planner). One common speed hardly notices. Plan for the worst error you expect.
+
+\subsection{Grids}
+Here the rival already turns opposite ways. With 225 robots waves win in all five teams at every target from 10\% more age on (Fig.~\ref{fig:size}(b)); the median saving is 9\% at 10\% more age and 74\% at 2.5 times the age. At twice the age the saving is 40, 58 and 67\% with 49, 121 and 225 robots. In the teams of 16 and 49 robots we saw no win up to 1.5 times the age; in ten more teams of 49, planned at 1.5 only, waves won three times. The larger the grid, the earlier waves pay.
+
+\subsection{On wheels, in the simulator}
+Eight robots on a chain of loops in the Robotarium simulator, all turning the same way; twelve teams. Waves deviated .41 times as much as the slowed common speed on average, with news 1.28 times as old (time means), and in all twelve less than any common speed could. This is the calmer of two settings; the other gave .79 and 1.11.
+
+%----------------------------------------------------------------
+\section{Nobody in charge}\label{sec:online}
+
+\begin{table}[t]
+\caption{Eleven robots in a row without a leader, all turning the same way, 2\% speed noise. A team is \emph{late} if its oldest news is above 600 minutes (at 1.5\,mHz, 54 laps) at some time, and \emph{cut} if it is so for at least half of the time (judged over the last 3,000 minutes in the upper block, 2,000 in the lower). News: median over the teams of the mean age. Deviation: mean over the teams. Both cover only teams that are never late. Trim: see text.}
+\label{tab:online}
+\centering\small\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & & & news & deviation\\[-1pt]
+ & late & cut & (min) & (mHz)\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{40\% of the meetings lost, 600 teams}}\\
+express waves, $K=4$ & 50 & 0 & 284 & 2.56\\
+repaired max-consensus & 34 & 17 & 163 & 4.84\\
+\quad slowed to .7 & 38 & 25 & 232 & 3.14\\
+\quad slowed to .6 & 50 & 27 & 269 & 3.28\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\emph{one robot at half speed for good, teams that worked before}}\\
+waves, $K=4$, self-test & 0 of 600 & 0 & 143 & 1.57\\
+repaired max-c., best trim & 0 of 595 & 0 & 125 & 4.83\\
+\quad slowed to .7 & 0 of 590 & 0 & 180 & 3.32\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent So far a planner has known everything. Now a robot knows only its own loop, its speeds and its radio range, and learns the rest at meetings, as in~\cite{ChaShell2026}. All but one statement is measured, in our own simulators, with our re-implementations of the other methods and eleven robots in a row that turn the same way, unless we say otherwise. A team is \emph{connected} if news of everybody has reached everybody and stays below 600 minutes; otherwise it is \emph{lost}. Counts out of 300 teams are taken after 4,000 minutes, about 360 laps, without noise; grids, Table~\ref{tab:online} and the poor radio have 2\% speed noise.
+
+\subsection{A repair of max-consensus}
+Two robots that agree on one speed but are out of step never slide past each other. If they never come into range, the team is cut. Cha and Shell saw such a ``persistent phase offset'' in one run each of average-consensus and of the couriers, but kept all ten runs of max-consensus. In our model it is common there too: with preferred speeds from a fixed list of values, as in~\cite{ChaShell2026}, robots often tie for the fastest speed, and plain max-consensus connects 188 of 300 teams. (We do not know why the two differ. A cut team is easy to miss: the age looks normal if pairs that never met are left out, as they seem to be in their Fig.~8.) Four local additions make it \textbf{299 of 300}: start with a speed that is lower by a random 0 to 6\%; slow down a little after a meeting if you were ahead (the \emph{trim}); agree on the smallest top speed too; and keep to your own schedule after a halt. It connects 112 teams that the plain rule loses, 99 of them with a tie for the fastest speed, and loses one that the plain rule connects. \emph{Proved:} if nothing is disturbed, if no two robots tie for the fastest speed and if no other preferred speed is a simple fraction of it such as 1/2, plain max-consensus connects every team in the end. \textbf{Warning:} if some neighbours turn opposite ways, leave out the trim: there it drives teams apart.
+
+\subsection{Opposite turns without a map}
+Robots on a square grid find the opposite turns by themselves, and with a good radio no team was lost. Each robot is told only on which sides it has neighbours. Whoever meets a neighbour with a better plan takes over its mirror image and, if need be, turns round. On grids of $4\times4$, $7\times7$ and $11\times11$ loops (100, 100 and 40 teams, 5\% of the speed in reserve) the median peak becomes 1.9, 3.5 and 5.6 laps; the best rules in which all turn the same way reach 3.3, 6.4 and 10.5. Half of the teams had settled after 15, 22 and 29 laps. The price is about two U-turns per robot at the start; the simulator lets them take no time. The reserve must be about twice the speed noise: with 5\% of each the peak on $7\times7$ is 11.7 laps against 6.5 for the best same-way rule. With 40\% of the meetings lost the rule falls behind too, 17.4 laps against 13.0, but still loses no team. Told the directions, max-consensus gets as fresh, but starts later and loses more.
+
+\subsection{Waves without a planner}
+Robots that meet join their maps. When a map has stopped growing, a robot computes the timetable and sends it out with the next wave. With $K=4$ all 300 teams connected. Without noise waves deviated .78 times as much as the repaired rule slowed to the same mean age, and less in 90\% of 150 teams. $K=2$ is worse than slowing down; $K=3$ gains little.
+
+\subsection{A poor radio}
+Lost meetings make the news carried by waves much older. \textbf{Timetables of whole laps} do better, but a very poor radio stays a problem. \emph{Waves:} with 40\% of the meetings lost, 50 of 600 teams are late at some time, against 34 to 50 with the repaired rule, but none is cut, against 17 to 27 (Table~\ref{tab:online}). \emph{Whole laps:} neighbours meet several times per period, so a lost meeting costs a lap or so and not a whole period. The robots compute such a timetable themselves, all the same one, in about a second. With 20 or 40\% lost, singly or in bursts, it deviates \textbf{.60 times} as much as the best common speed with the same mean age (median), and less in all 800 runs (200 teams, four cases); the worst ratio was .92. We chose this setting after seeing the result of a first one (.81 to .82, news 10 to 18\% fresher). \emph{Limits:} of 200 teams each, 32 were late at some time with 40\% lost singly (15 with the repaired rule slowed to .7), 55 with 20\% lost in bursts, and all 200 with 40\% lost in bursts, where the rivals had 162 to 200. One of the 800 runs ended cut.
+
+\subsection{One slow robot}
+If one robot falls to half speed for good, neither side has to fail (Table~\ref{tab:online}). Waves need a self-test: a robot that notices its own loss of speed tells the others, and they agree on a timetable that it can keep. Without it many teams are late. The repaired rule needs a trim that ends once half of the lead has been given back; with the plain trim most teams are late. At full speed it is then a little fresher than the waves, and the waves deviate a third as much.
+
+\subsection{Couriers}
+Our version of the role-based accommodation of~\cite{ChaShell2026} connects only 125 of 300 teams, even with 9,000 minutes instead of 4,000. That may be our fault and not the method's, so we draw no comparison.
+
+%----------------------------------------------------------------
+\section{Inside a graph of convex sets}\label{sec:gcs}
+
+The planner of~\cite{ChaShell2026} finds a courier's path in time through a graph of convex sets~\cite{MarcucciEtAl2024gcs}. Waves on a row fit into the same tool if the path runs \emph{along the robots}. A vertex is a pair of neighbours with its two meetings, their times and their places. An edge stands for one robot, with one parallel edge for each whole number of laps it may drive. The period is a variable, so preferred speeds need not come from a list of values. The allowed staleness is a constraint. The cost is the deviation itself; as it is divided by the variable period, we solve a few graphs one after another (Dinkelbach's method). For four robots and an allowed peak of 3.6 laps the graph finds a plan that deviates .557\,$W$; one common speed needs .84\,$W$ (\file{gcs/example.py}).
+
+It is a small study, for rows only. We give each pair one meeting per direction of news, so the graph does not discover waves by itself. The relaxation is loose: 0, .26 and .07\,$W$ for three teams of four robots whose best plans of this kind deviate .31, .43 and .38\,$W$. Rounding still found these plans, but from eight robots on it is not to be trusted. Our planner found better plans in all eleven teams that we compared.
+
+%----------------------------------------------------------------
+\section{What is known, what is not, and what next}\label{sec:limits}
+
+\subsection{Known before}
+The question and both measures are those of~\cite{ChaShell2026}, after Yu and Hsieh~\cite{YuHsieh2020}. News that crosses a row in $n/2$ laps, with a wave in every lap, is the minimum-latency patrol of~\cite{KingstonBeardHolt2008,PasqualettiFranchiBullo2012}; for a row of loops it is Eq.~(7) of~\cite{Acevedo2013icuas}. Bounds by fastest relay paths~\cite{SchererRinner2020min} and the inward wave on a tree of loops~\cite{SchererRinner2020delay} are due to Scherer and Rinner. Known for sleeping sensors are a delay of path length plus a constant times the period~\cite{LuEtAl2005dess}, a lower bound of the same form~\cite{GuhaChauBasu2010}, and least energy for a given delay~\cite{CohenKapchits2009}. So a cost falling as one over the extra delay is not new. Our robots cannot sleep and pay for leaving their preferred speed; for them we found no earlier bound. Different whole numbers of laps between meetings appear in Yu et al.~\cite{YuHsiehWeiTanner2019}. Limits from prices are standard for trains~\cite{BrannlundEtAl1998}.
+
+\subsection{Not read in full}
+Of Yu and Hsieh~\cite{YuHsieh2020}, Cohen and Kapchits~\cite{CohenKapchits2009} and five sources on news in grids, such as~\cite{HromkovicEtAl1995}, we had only abstracts, excerpts or citations. They could change what may be called new. Of~\cite{Acevedo2013icuas} we read the two sections with the rule and its bounds, of~\cite{CaraballoEtAl2022,SchererRinner2020min} parts, of~\cite{MarcucciEtAl2024gcs,BrannlundEtAl1998} the abstracts, and we know \cite{KingstonBeardHolt2008,Keshavarzian2006} through later papers. See \file{docs/PRIOR_ART.md} for all sources and debts.
+
+\subsection{Limits}
+\begin{itemize}
+\item \emph{No hardware.} Nothing has run on real robots. The simulators model no wheel slip and no limit on acceleration.
+\item \emph{Our reading of~\cite{ChaShell2026}.} We had the paper, not its code or data. Loops and ranges are read off its figures, the rules are our re-implementations, and most tests use equal circles in rows or grids.
+\item \emph{Who checked.} Ideas, proofs, programs and text were made with AI assistance. Automated reviewers derived the proofs again, wrote test programs of their own and found errors, now fixed and listed in \file{docs/RESEARCH_LOG.md}. A separate program without planner code replays the plans, and \file{reproduce.sh} repeats nearly all results whose programs are included. \textbf{No human referee has read it yet.}
+\end{itemize}
+
+\subsection{What next}
+Two things only the authors of~\cite{ChaShell2026} can do. \emph{Drive it:} \file{robotarium/four_loops.py} is one file for the real Robotarium. Two runs, one for each way of turning, take under 14 minutes apiece. Put your own loops and radio range in first, and ask the operators whether our small barrier certificate (Section~\ref{sec:turn}) is allowed. \emph{Say what a preferred speed belongs to.} If to the robot and not to the loop, then who drives where is one more thing to choose.
+
+%----------------------------------------------------------------
+\appendix
+\small
+\setlist{itemsep=1pt,topsep=2pt}
+\section{Proof of Theorem 1, and the same-turn value}\label{sec:proof1}
+
+Time is in laps at top speed. Let $k\ge m$; otherwise turn the grid by a quarter turn. Robot $(i,j)$ is in column $i=0,\dots,k-1$ and row $j=0,\dots,m-1$. (This is S12.)
+
+\subsection{Opposite turns reach k/2}
+At time $t$ let robot $(i,j)$ be at the centre of its circle plus $r\,((-1)^i\cos2\pi t,\,(-1)^j\sin2\pi t)$. Neighbours are then mirror images. All rows meet in the same way at once: columns 0--1, 2--3, \dots\ at $t=0$ and columns 1--2, 3--4, \dots\ at $t=\frac12$, again in every lap. All columns meet in this way at $t=\frac14$ and $\frac34$. So the robots that have a given piece of news always form a set of columns times a set of rows, and each factor grows as in a single row. Along $k$ columns the news crosses the first pair, then one more pair every half lap, and arrives $(k-2)/2$ laps later. The next newer piece follows one lap behind. The oldest news is therefore $(k-2)/2+1=k/2$ laps old. Along the other axis it is $m/2\le k/2$.
+
+\subsection{Some robot of the first column gets no help}
+Column 0 can hand news to column 1 only at the east points of its robots. Let robot $s$ of column 0 leave its east point at time $e$; it is there again at $e+1$ or later. Let $s$ turn anticlockwise. It reaches its north point at $e+\frac14$ or later. The robot above gets the news at its south point and needs $\frac14$ lap to its east point if it turns anticlockwise too, but $\frac34$ if it turns clockwise. Handing the news further up costs another $\frac12$, and then at least $\frac14$. Downward, $s$ is at its south point at $e+\frac34$ or later, and the news then needs at least $\frac14$. So only an \emph{anticlockwise robot directly above} can bring news of $s$ dated after $e$ to an east point before $e+1$. By reflection, a clockwise robot can be helped only by a \emph{clockwise robot directly below}. If the top robot of the column is anticlockwise, nobody helps it. If it is clockwise, go down through the unbroken run of clockwise robots; nobody helps the last of them.
+
+\subsection{No strategy beats k/2}
+Take this robot $s$. Its news dated after $e$ enters column 1 at $e+1$ or later. Between two neighbouring contact points of its circle a robot needs a quarter lap, and it moves the news sideways by at most half a cell. From the points between columns 0 and 1 to those between columns $k-2$ and $k-1$ there are $k-2$ cells, so the news needs at least $(k-2)/2$ more. Until $e+k/2$, then, every robot of column $k-1$ has only news of $s$ dated $e$ or earlier. This happens after every passage $e$. \hfill\mbox{$\square$}
+
+\subsection{The published patrol rule reaches (k+m)/2 -- 3/4}
+All turn anticlockwise, neighbours are half a lap apart, $k,m\ge2$. News needs $\frac12$ lap to pass a robot straight on, $\frac14$ if its route turns right there and $\frac34$ if it turns left. A shortest route from the lower left to the upper right corner visits no robot twice and passes at least $k+m-3$ robots in between. Its right turns minus its left turns depend only on its first and last step: 1 for up first and right last, $-1$ for right first and up last, otherwise 0. News that the first robot has just after its north contact can leave it eastward $\frac34$ later or northward 1 later. It arrives no sooner than $\frac34+\frac{k+m-3}2$ or $1+\frac{k+m-3}2-\frac14$. Both are $\frac{k+m}2-\frac34$, and just before, the news in the upper right corner is that old. That it is never older is shown in~\cite{Acevedo2013icuas}, Eq.~(6). \hfill\mbox{$\square$}
+
+%----------------------------------------------------------------
+\section{Proof of Theorem 2}\label{sec:proof2}
+
+Robots are numbered 1 to $n$ along the row. Time is in laps at top speed, so $W=1$; put $R=(n-2)/2$. \emph{Rightward} news goes from robot 1 to robot $n$. (S1 to S4 treat trees, other contact points and unequal top speeds.)
+
+\subsection{The least possible peak is n/2}
+Each of the $n-2$ inner robots must drive at least half a lap with the news of robot 1, so a relay takes at least $R$. Let $a<a'$ be two successive meetings of robots 1 and 2; $a'-a\ge1$. Nothing that robot 1 learns after $a$ leaves it before $a'$. So until $a'+R$ robot $n$ has nothing newer than $a$, and just before, the staleness is at least $a'+R-a\ge R+1=n/2$.
+
+\subsection{Part (a)}
+Take the recipe of Section~\ref{sec:waves}. At each contact let $D$ be the time from the inward to the outward wave; it is 0 where the waves cross and grows by 1 from contact to contact, so $D$ and the rest $K-D$ of the period (both modulo $K$) are whole. \emph{Legal:} in a wait of $m$ laps a robot must return to its contact point, that is, drive a whole number of laps. The number $w_im$, rounded up, is at most $m$ and not below the preferred distance, so it is within all limits. \emph{Cost:} the nearest legal number misses $w_im$ by less than 1, twice per period; with the waves an inner robot drives one lap in one lap of time, $1-w_i<1$ too much. The speed is constant in each piece, so these distances are the integrals of $|\omega_i-w_i|$, and the team deviates by at most $3n/K$. \emph{Staleness:} news of one direction rides the inward wave to the crossing and leaves with the outward wave at the same instant. The relay takes at most $R$, the next one follows $K$ later: peak at most $R+K=n/2+K-1$. For $K=1+\lfloor\varepsilon n/2\rfloor>\varepsilon n/2$ that is at most $(1+\varepsilon)n/2$, and the deviation is at most $3n/K<6/\varepsilon$. \hfill\mbox{$\square$}
+
+\subsection{Part (b)}
+Let the peak be at most $S=R+K$, and let $K\le E:=\frac12\sum_{\mathrm{inner}}(1-w_i)$.
+\emph{Journeys.} Let $\alpha_1<\alpha_2<\dots$ be the times at which robot $n$ receives fresher news of robot 1, dated $d_1<d_2<\dots$. For each $k$ follow one relay that brings this news as early as possible: journey $k$. At every contact journey $k$ comes strictly before journey $k+1$; otherwise the fresher news could have joined journey $k$. Just before $\alpha_{k+1}$ robot $n$ still relies on news dated $d_k$, so $\alpha_{k+1}-d_k\le S$. With the gap $g=d_{k+1}-d_k>0$ this reads
+\begin{equation}
+\text{(travel time of journey $k{+}1$)}+g\ \le\ S. \label{eq:one}
+\end{equation}
+Travel takes at least $R$. So $g\le K$, and journey $k+1$ loses at most $K-g$ on the way.
+\emph{Excess.} Let inner robot $i$ need the time $\frac12+h_i$ from receiving journey $k+1$ to its next arrival at the right-hand contact. It drives half a lap in that time, so it exceeds its preferred distance by at least $\frac12-w_i(\frac12+h_i)\ge\frac12(1-w_i)-h_i$. The $h_i$ add up to at most $K-g$, so the journey costs the team an excess of at least $E-K+g$.
+\emph{No double counting.} Different journeys reach robot $i$ at different passages of its left-hand contact, so these stretches do not overlap. Leftward news uses the other half of the loop.
+\emph{Average.} Over a long time let the mean gap be $\bar g\le K$. Rightward excess per unit of time is at least $(E-K+\bar g)/\bar g=1+(E-K)/\bar g\ge E/K$, because $E\ge K$. The same holds leftward. Deviation is at least excess, so it is at least $2E/K$.
+\emph{Equality.} If every wait is a whole number of laps at preferred speed, only the drives with the waves cost anything, and the recipe meets the bound. The team of 20 robots in Section~\ref{sec:waves} does this for $K=3$; S3 has such teams for every whole $K\ge3$. \hfill\mbox{$\square$}
+
+\subsection{Part (c)}
+Let $S<R+2$. Consider journeys $k$ and $k+1$ at one contact, at times $c<c'$. Journey $k$ needed its part of $R$ to get there from date $d_k$, journey $k+1$ the rest to reach robot $n$ at $\alpha_{k+1}$. So $c'-c\le S-R<2$. Both robots are at the contact at both times and move strictly forward, at most one lap per unit of time. Hence each drives \emph{exactly one lap} in between.
+No robot holds a message back for a lap: if one did, the same sum would contain $R$, a gap of at least 1 before the hold and 1 for the hold, so $S\ge R+2$. The same is true leftward.
+So all robots drive as many laps as there are journeys, up to a bounded difference: $N$ in time $T$, mean speed $v=N/T$. In each lap an inner robot carries one rightward and then one leftward journey, and nothing else fills its time. Therefore the travel times of all journeys in both directions add up to $(n-2)T$, up to a bounded error. Add (\ref{eq:one}) over all $2N$ journeys; the gaps add up to $T$ in each direction:
+\[
+(n-2)T+2T\le 2NS+\text{const},\qquad\text{so}\quad v\ge \frac{n}{2S}.
+\]
+Robot $i$ deviates on average by at least $|v-w_i|$. A constant common speed $v$ has exactly this deviation, and peak $n/(2v)\le S$. \hfill\mbox{$\square$}
+
+%----------------------------------------------------------------
+\section{Tables}\label{sec:tables}
+\setlength{\intextsep}{5pt}
+
+\begin{table}[H]
+\caption{Eleven robots in a row (Fig.~\ref{fig:size}(a)): median deviations as a share of ideal max-consensus. By peak the wins are in the figure; by mean they are here, of 80 teams. The ``second rival'' may also vary its speed inside the lap.}
+\label{tab:eleven}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+allowed $\times$ & 1.05 & 1.1 & 1.2 & 1.25 & 1.3 & 1.4 & 1.5 & 2\\
+\midrule
+slowed common speed & .89 & .81 & .69 & .65 & .62 & .58 & .57 & .54\\
+\addlinespace[2pt]
+\emph{by peak:} best plan & .87 & .79 & .64 & .58 & .52 & .41 & .33 & .15\\
+\addlinespace[2pt]
+\emph{by mean:} best plan & .82 & .72 & .46 & .37 & .31 & .24 & .20 & .10\\
+waves win & 56 & 70 & 78 & 80 & 80 & 80 & 80 & 80\\
+\quad second rival & 54 & 68 & 78 & 80 & 80 & 80 & 80 & 80\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Grids (Fig.~\ref{fig:size}(b)): deviation of the best plan divided by that of the slowed common speed with opposite turns, median of five teams; in brackets, wins. Plans in which all drive equally many laps and only vary their speed do not count as waves; hence .98\,(0).}
+\label{tab:grids}
+\centering\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}rcccccccc@{}}
+\toprule
+age $\times$ & 1.1 & 1.2 & 1.3 & 1.4 & 1.5 & 1.75 & 2 & 2.5\\
+\midrule
+16 & .98\,(0) & .98\,(0) & .99\,(0) & .99\,(0) & .99\,(0) & .99\,(2) & .83\,(3) & .66\,(5)\\
+49 & .99\,(0) & .99\,(0) & 1\,(0) & 1\,(0) & 1\,(0) & .78\,(5) & .60\,(5) & .47\,(5)\\
+121 & .98\,(5) & .98\,(4) & 1\,(0) & .95\,(3) & .84\,(5) & .65\,(5) & .42\,(5) & .34\,(5)\\
+225 & .91\,(5) & .92\,(5) & .90\,(5) & .83\,(5) & .65\,(5) & .43\,(5) & .33\,(5) & .26\,(5)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{The four loops of Fig.~\ref{fig:loops}, same turn against robots 2 and 4 turned round; ages in laps. Above: computed, places exact. Below: simulator, noise, places wrong by up to the error given; medians of twelve teams (worst).}
+\label{tab:loops}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{time mean} & \multicolumn{2}{c@{}}{peak}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & same & turned & same & turned\\
+\midrule
+range .24\,m & 1.08 & .62 & 1.22 & .93\\
+range .38\,m & .70 & .47 & .95 & .78\\
+range .39\,m & .49 & .44 & .93 & .77\\
+range .40\,m & .48 & .43 & .92 & .75\\
+\addlinespace[2pt]
+places right, .30\,m & 1.03 & .55 & 1.18 & .85\\
+wrong by .03 lap & 1.03 (1.04) & .57 (.58) & 1.19 (1.20) & .87 (.89)\\
+wrong by .05 lap & 1.04 (1.04) & .59 (1.40) & 1.19 (1.21) & .90 (1.89)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\footnotesize\fontsize{7.8}{8.55}\selectfont\sloppy\microtypesetup{protrusion=false}
+\bibliographystyle{ieeetr}
+\let\oldbib\thebibliography
+\renewcommand{\thebibliography}[1]{\oldbib{#1}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}}
+\bibliography{../docs/refs}
+}
+\end{document}

@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<!-- One page without any other file: open it in a browser.  Everything on it is computed here, in the script at the end.
+     index.html?test plays several hundred teams from positions and compares them with the formulas. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Way Round, and When to Hurry</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f9; --card:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --border:rgba(11,11,11,.10); --right:#257de0; --left:#00b894; --calm:#efefef; --mid:#fab893; --hot:#f0641f;
+  --same:#e2601c; --opp:#2370cd; --own:#6b6b6b; --wall:#e4e4e4; --band:#fbeee6; --line:#8a8a8a;
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
+  color-scheme:dark;
+  --page:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+  --border:rgba(255,255,255,.10); --right:#338ced; --left:#00a888; --calm:#2b2b2b; --mid:#8a4322; --hot:#e76624;
+  --same:#e76624; --opp:#338ced; --own:#a3a3a3; --wall:#333333; --band:#33241b; --line:#8d8d8d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+  --border:rgba(255,255,255,.10); --right:#338ced; --left:#00a888; --calm:#2b2b2b; --mid:#8a4322; --hot:#e76624;
+  --same:#e76624; --opp:#338ced; --own:#a3a3a3; --wall:#333333; --band:#33241b; --line:#8d8d8d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1440px;margin:0 auto;padding:18px 24px 28px}
+header{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:650;letter-spacing:-.01em}
+.tag{font-size:17px;color:var(--ink2);margin:0;flex:1 1 300px}
+.point{font-size:17px;margin:4px 0 0;max-width:62em}
+.from{margin:4px 0 0;color:var(--ink2)}
+main>section>h2,main>h2{font-size:20px;line-height:1.25;margin:0;font-weight:650;letter-spacing:-.005em}main>h2{margin-top:30px}
+#round{margin-top:16px}
+.duo{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:8px 34px;align-items:center}
+#r-verdict{min-height:2.6em}@media (min-width:1240px){#r-verdict{min-height:1.3em}}
+#r-map svg{display:block;width:100%;max-width:400px;margin:0 auto;overflow:visible}
+#r-map{--k:var(--own)}#r-map[data-kind=same]{--k:var(--same)}#r-map[data-kind=opp]{--k:var(--opp)}
+.loop{cursor:pointer;touch-action:manipulation;outline:none;-webkit-tap-highlight-color:transparent}.loop ellipse{fill:none}.loop .ring{stroke:none;fill:var(--card)}.loop .age{fill:var(--k);opacity:0}.loop .path{stroke:var(--k);stroke-width:2.5}.loop .head{fill:var(--k)}
+.loop:focus-visible{outline:none}.loop:hover .path{stroke-width:4}.loop:focus-visible .ring{stroke:var(--ink);stroke-width:10}.loop:focus-visible .path{stroke-width:4;stroke:var(--card)}
+.loop text{fill:var(--ink);font:13px system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}.loop text.big{font-size:18px}
+.dot{fill:var(--ink);stroke:var(--card);stroke-width:2}.link{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+#round details p{margin:0 0 6px;max-width:1000px}.live h3{font-size:15.5px;margin:0;font-weight:650}.live .plot{margin-top:4px}.live .top{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;justify-content:space-between}#r-status{color:var(--ink2);font-size:13px}
+#r-table{width:100%;max-width:470px;font-size:15px;margin-top:8px}#r-table th,#r-table td{padding:4px 0 4px 14px;position:static;background:none}#r-table tr>:first-child{text-align:left;padding-left:8px}#r-table tbody th{color:var(--ink);font-weight:400}#r-table .now>*{font-weight:650;background:var(--calm)}#r-table tr>:last-child{padding-right:8px}#r-table svg{vertical-align:middle;margin-right:9px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:7px;padding:5px 11px;cursor:pointer;min-height:32px}
+button{white-space:nowrap}button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button:hover,select:hover{border-color:var(--ink2)}
+:focus-visible{outline:2px solid var(--right);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:10px 0 0}
+label.ctl{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+label.ctl b{font-weight:600;font-variant-numeric:tabular-nums}
+label.ctl b{min-width:2.3em;text-align:right}
+input[type=range]{accent-color:var(--ink);width:130px;height:24px;margin:0;min-width:0}
+input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px;margin:0}
+.verdict{font-size:20px;line-height:1.3;font-weight:600;margin:12px 0 9px;min-height:1.3em;letter-spacing:-.005em}
+.verdict span{font-weight:400;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.show{padding:12px 16px 10px}
+.panel+.panel{border-top:1px solid var(--grid);margin-top:10px;padding-top:12px}
+.phead{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;min-height:32px}
+.phead h3{font-size:16px;margin:0;font-weight:650}
+#A h3{min-width:15.2em}
+.phead .say{color:var(--ink2)}
+.panel{display:grid;grid-template-columns:1fr auto;gap:8px 26px;align-items:center}
+.stage{grid-column:1/3;min-width:0}
+canvas{display:block;width:100%}
+.stats{width:340px;display:grid;grid-template-columns:4fr 3fr;gap:0 20px}
+.stat .k{color:var(--ink2);font-size:12.5px;white-space:nowrap}
+.stat .v{font-size:28px;line-height:1.2;font-weight:600}
+.stat .u{font-size:13px;color:var(--ink2);font-weight:400;margin-left:4px}
+.meter{position:relative;height:6px;border-radius:3px;background:var(--grid);margin-top:4px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ink2);width:0}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);margin-left:-1px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--ink2);font-size:12.5px;margin-top:10px;border-top:1px solid var(--grid);padding-top:9px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key svg{flex:none}
+.ramp{display:inline-block;width:64px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--calm),var(--mid),var(--hot))}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.chart h3{font-size:15.5px;margin:0;font-weight:650;line-height:1.35}
+.chart .sub{margin:1px 0 0;color:var(--ink2);font-size:13.5px;min-height:26px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.chart select{padding:0 4px;min-height:25px}
+.chart .key{border:0;padding:0;margin:6px 0 4px;gap:3px 16px}
+.plot{position:relative}
+.plot svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.plot text{fill:var(--ink2);font:12px system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.plot text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.plot text.strong{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.45;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.14);display:none;z-index:3}
+.tip div{display:flex;gap:7px;align-items:baseline}
+.tip b{font-weight:650;min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+.tip span{color:var(--ink2)}
+details{margin-top:6px;color:var(--ink2);font-size:13px}
+summary{cursor:pointer;width:max-content;max-width:100%}
+.scroll{overflow-x:auto;max-height:300px;overflow-y:auto;margin-top:6px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--ink)}
+th,td{text-align:right;padding:3px 12px 3px 0;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{color:var(--ink2);font-weight:500;position:sticky;top:0;background:var(--card)}
+.foot{margin-top:14px;color:var(--ink2);font-size:13px;max-width:1000px}
+.foot p{margin:0 0 6px}
+#test{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:12px 0}
+@media (max-width:1340px){.controls input[type=range]{width:105px}.controls{gap:8px 18px}}
+@media (max-width:1000px){.charts{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  main{padding:14px 12px 24px}
+  h1{font-size:22px}.tag{font-size:15.5px;flex-basis:100%;order:3}
+  header{align-items:center}header button{margin-left:auto}
+  .verdict{font-size:17px;margin:12px 0 8px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+  .controls label.ctl{display:grid;grid-template-columns:1fr auto;gap:0 4px;font-size:13px}
+  .controls label.ctl b{grid-area:1/2}
+  .controls label.ctl input{grid-area:2/1/3/3;width:100%}
+  .controls .btns{grid-column:1/3}.controls .btns button{flex:1 1 auto;padding:5px 8px}
+  .controls .rate{grid-column:1/3}.wide{display:none}.point{font-size:15px}#A h3{min-width:0}
+  .show,.card{padding:11px 12px}
+  .panel{grid-template-columns:minmax(0,1fr)}.stage{grid-column:1}
+  .stats{width:auto}
+  .stat .v{font-size:24px}
+  .phead .say{flex-basis:100%;order:5}
+  .phead label.ctl input[type=range]{width:min(38vw,150px)}
+}
+.btns{display:inline-flex;gap:8px}
+@media (max-width:760px){.point,.from{font-size:15px}.from{font-size:13.5px}#r-verdict{min-height:3.9em}.duo{grid-template-columns:minmax(0,1fr);gap:12px}#r-map svg{max-width:290px}h1{flex:1 1 0;min-width:0}#round .controls{display:flex;flex-wrap:wrap;gap:8px}#round .controls .btns{flex:1 1 100%}#round .controls .rate{flex:1 1 auto;display:flex}#round .controls .rate input{flex:1;width:60px}}
+@media (max-width:380px){.stats{gap:0 12px}.stat .k{font-size:11.3px}.stat .u{font-size:12px}.controls .btns{gap:6px}.controls .btns button{padding:5px 4px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Which Way Round, and When to Hurry</h1>
+  <p class="tag">Fresher news for robots on fixed loops, by Dylan Lowry</p>
+  <button id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</header>
+<p class="from">The demo to the paper of the same name, a companion to &ldquo;Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets&rdquo; (Cha and Shell, IROS 2026).</p>
+
+<section class="card" id="round" aria-labelledby="r-title">
+  <h2 id="r-title">Which way round?</h2>
+  <p class="point">Free: same loops, same speeds, fresher news. Press a robot to turn it round.</p>
+  <div class="controls">
+    <span class="btns" role="group" aria-label="Map"><button id="r-four" type="button">Four loops</button><button id="r-grid" type="button">4 &times; 4 grid</button></span>
+    <span class="btns" role="group" aria-label="Directions"><button id="r-same" type="button">All the same way</button><button id="r-opp" type="button">Opposite turns</button></span>
+    <button id="r-play" type="button">Pause</button>
+    <label class="ctl rate">Play speed <input id="r-rate" type="range" min="5" max="150" step="5" value="50" aria-label="Play speed of the upper panel"></label>
+  </div>
+  <p class="verdict" id="r-verdict" aria-live="polite"></p>
+  <div class="duo">
+    <div id="r-map"></div>
+    <div class="live">
+      <div class="top"><h3>Age of the oldest news in the team, laps</h3><span id="r-status"></span></div>
+      <div class="plot"><canvas id="r-curve" role="img" aria-label="Live curve of the age of the oldest news. Its peak and mean are in the table below."></canvas><div class="tip" id="r-tip"></div></div>
+      <table id="r-table">
+        <thead><tr><th scope="col">Once settled, laps</th><th scope="col">mean</th><th scope="col">peak</th></tr></thead>
+        <tbody>
+          <tr id="r-row-same"><th scope="row"><svg width="20" height="10" aria-hidden="true"><path d="M1 5H19" stroke="var(--same)" stroke-width="2.5"/></svg>all the same way</th><td id="r-same-mean"></td><td id="r-same-peak"></td></tr>
+          <tr id="r-row-opp"><th scope="row"><svg width="20" height="10" aria-hidden="true"><path d="M1 5H19" stroke="var(--opp)" stroke-width="2.5"/></svg>opposite turns</th><td id="r-opp-mean"></td><td id="r-opp-peak"></td></tr>
+          <tr id="r-row-own"><th scope="row"><svg width="20" height="10" aria-hidden="true"><path d="M1 5H19" stroke="var(--own)" stroke-width="2.5"/></svg>your pattern</th><td id="r-own-mean"></td><td id="r-own-peak"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="key">
+    <span><svg width="30" height="12"><path d="M6 6H24" stroke="var(--ink)" stroke-width="3.5"/><circle cx="6" cy="6" r="4.5" fill="var(--ink)"/><circle cx="24" cy="6" r="4.5" fill="var(--ink)"/></svg>in range, sharing all news</span>
+    <span>fresh <i class="ramp" style="background:linear-gradient(90deg,var(--card),var(--line))"></i> old: the oldest news this robot has</span>
+    <span>The curve shows the oldest news that any robot has of any other. 1 lap = one round.</span>
+  </div>
+  <details><summary>What is computed here, and how it compares with the paper</summary>
+  <p style="margin-top:6px"><b>Ideal motion.</b> All robots make one lap in the same time and keep their places on the loops exactly: no noise, no steering error. The four loops are those of Fig. 1 of the paper, fitted to photographs of Cha and Shell (their Fig. 9), not their data; the radio range of .30 m is assumed. The grid has circles of radius 1 with gaps of .02 (drawn wider here) and a range of .25, as in the paper.</p>
+  <p><b>Against the paper.</b> For the four loops the paper gives 1.03 and .55 laps (mean), 1.18 and .85 (peak): medians over twelve random teams with noise in the official Robotarium simulator. Without noise this page computes 1.032 and .549, 1.177 and .847. Single teams in the simulator are up to .01 off, so a last digit may differ. On the grid the paper&rsquo;s peaks are 2.84 and 1.85 laps, 35% less, for the same ideal motion as here.</p>
+  <p><b>Agreed places.</b> The gain needs robots that agree on their places on the loops; each pattern has its own. Four loops, both named patterns: the places used in the simulator (robotarium/four_loops.py), chosen to stand small errors. Grid, all the same way: the best a long search found (checks/grids_phases.csv, with 2% of the range in reserve). Grid, opposite turns: every robot is the mirror image of its neighbours, and the peak is proved. Your own patterns: the best places that a short search in this page finds, 27,000 starts on the four loops, 20,000 tries on the grid. Best found, not proved best.</p>
+  <p><b>Only for show.</b> A robot that you press turns round on the spot, and then all drive up to 40% faster or slower until they are at their new places; meanwhile the news may get older than before. The table and the dashed line count from the moment the team has settled.</p>
+  <p><b>Not everywhere.</b> With contact at single points nothing beats opposite turns on a full square grid; with a radio range we have proved only a lower limit, 1.64 laps for 4 &times; 4. On honeycombs opposite turns make the news older, and in a row they hardly help.</p>
+  </details>
+</section>
+
+<h2>When to hurry</h2>
+<p class="point">Not free, but the price can be kept low: a robot hurries only while it carries an express wave of news. If news may be a little older, the total deviation of a row of robots then stops growing with their number.</p>
+
+<div class="controls">
+  <label class="ctl">Robots <input id="n" type="range" min="5" max="60" value="30"><b id="nV"></b></label>
+  <label class="ctl">Slowest prefers <input id="lo" type="range" min="10" max="100" step="5" value="25"><b id="loV"></b></label>
+  <label class="ctl rate">Play speed <input id="rate" type="range" min="1" max="30" value="8"><b id="rateV"></b></label>
+  <span class="btns"><button id="paper" type="button">11 robots, as in the IROS paper</button><button id="seed" type="button">New team</button><button id="play" type="button">Pause</button></span>
+</div>
+
+<p class="verdict" id="verdict" aria-live="polite"></p>
+
+<section class="card show" id="waves" aria-label="Two teams on the same row of loops">
+  <div class="panel" id="A">
+    <div class="phead">
+      <h3 id="nameA">Max-consensus</h3>
+      <label class="ctl">speed <input id="v" type="range" min="10" max="100" step="0.5" value="100" aria-label="common speed, percent of top speed"></label>
+      <label class="ctl"><input id="match" type="checkbox" checked> no staler than the waves</label>
+      <span class="say">One speed for all. Everyone always carries.</span>
+    </div>
+    <div class="stats"></div>
+    <div class="stage"><canvas role="img" aria-label="Max-consensus team moving on a row of loops"></canvas></div>
+  </div>
+  <div class="panel" id="B">
+    <div class="phead">
+      <h3>Express waves</h3>
+      <label class="ctl">a wave every <input id="K" type="range" min="1" max="12" value="6"><b id="KV"></b></label>
+      <span class="say" id="sayB"></span>
+    </div>
+    <div class="stats"></div>
+    <div class="stage"><canvas role="img" aria-label="Express wave team moving on a row of loops"></canvas></div>
+  </div>
+  <div class="key">
+    <span><svg width="26" height="10"><path d="M2 5H18" stroke="var(--right)" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="5" r="4" fill="var(--ink)"/></svg>news from the left end</span>
+    <span><svg width="26" height="10"><path d="M24 5H8" stroke="var(--left)" stroke-width="4" stroke-linecap="round"/><circle cx="6" cy="5" r="4" fill="var(--ink)"/></svg>news from the right end</span>
+    <span>at its preferred speed <i class="ramp"></i> far from it</span>
+    <span>Bar under a number: its value at this moment. Tick: the number above.</span>
+    <span>Robots talk only where loops touch. 1 lap = one loop at top speed.</span>
+  </div>
+</section>
+
+<section class="charts">
+  <div class="card chart">
+    <h3 id="title1"></h3>
+    <p class="sub" id="sub1"></p>
+    <div class="key" id="key1"></div>
+    <div class="plot" id="plane"></div>
+    <details><summary>Numbers</summary><div class="scroll" id="tab1"></div></details>
+  </div>
+  <div class="card chart">
+    <h3>However many robots: the waves&rsquo; cost stops growing</h3>
+    <p class="sub"><label>With news <select id="eps" aria-label="allowed extra age of news"><option value=".05">5%</option><option value=".1" selected>10%</option><option value=".2">20%</option><option value=".5">50%</option></select> older than the least possible</label></p>
+    <div class="key" id="key2"></div>
+    <div class="plot" id="scale"></div>
+    <details><summary>Numbers</summary><div class="scroll" id="tab2"></div></details>
+  </div>
+</section>
+
+<div class="foot">
+  <details><summary>What is computed in the waves panel, and what is not claimed</summary>
+  <p style="margin-top:6px"><b>Measured.</b> Both teams have the same preferred speeds, drawn at random here, also for eleven robots; they are not data of the IROS paper. Top speed equals the fastest of them. The big numbers come from the moving robots over one cycle: the oldest news any robot holds of any other (peak staleness), and the sum over robots of |speed &minus; preferred speed|, in units of the top speed. The wave timetable is a closed formula with the best of its K offsets; above K = 64 the scaling chart tries 64 of them. Better timetables exist.</p>
+  <p><b>Against the paper.</b> At 10,000 robots and 10% older news the paper gives 3,034 for slowed max-consensus and 17.5 for waves: medians over 40 teams with preferred speeds from .35 to 1.5, divided by the fastest. The chart shows one team with the range that you set, so its numbers differ a little.</p>
+  <p><b>Proved.</b> No strategy has news fresher than n/2 laps, and max-consensus at full speed reaches that. Waves with news at most K &minus; 1 laps older cost each robot at most 3/K of the top speed; so with news a share &epsilon; older, the whole team costs at most 6/&epsilon;, for any number of robots. In large teams like these no strategy with news at most K &minus; 1 laps older can divide max-consensus&rsquo;s deviation by more than about K; the waves come within a constant factor of that. With less than one extra lap, slowed max-consensus is optimal. This holds for a row, as here, and along a route in a tree; on large grids of loops it does not. The grey regions end where our proof ends; the area beyond is not known to be possible.</p>
+  <p><b>Not claimed.</b> K = 1 is max-consensus itself, not a gain. With eleven robots and contacts at single points, as here, slowing down is usually the better choice if only a little extra age is allowed. The planner that comes with the paper searches further than the simple waves shown here. With a radio range, and every robot up to 1% of a lap off schedule, its waves deviated at least 1% less than the best single common speed in 68, 75 and 79 of 80 random teams at 20, 25 and 30% more peak staleness (62, 69 and 78 if that rival may also vary its speed inside the lap), but in only 4 and 15 at 5 and 10%. Waves like these are not more robust to noise or halts than a well repaired max-consensus, and lost meetings make their news much older.</p>
+  <p><b>Ideal model.</b> Robots meet at points half a lap apart, change speed instantly, share a clock, and suffer no noise. The wave timetable is planned centrally, knowing every robot&rsquo;s place in the row and preferred speed; max-consensus needs only local talk. Start-up is not shown.</p>
+  <p><b>Known before.</b> Opposite turns on grids (Caraballo and others; D&iacute;az-B&aacute;&ntilde;ez and others); the least staleness of n/2 laps in a row and the K = 1 schedule (Kingston, Beard and Holt; Pasqualetti, Franchi and Bullo), relay-path bounds and inward waves (Scherer and Rinner), two opposite waves per period, for sleeping sensors (Lu, Sadagopan, Krishnamachari and Goel; Keshavarzian, Lee and Venkatraman), and unequal whole lap counts between meetings (Yu, Hsieh, Wei and Tanner).</p>
+  </details>
+</div>
+<pre id="test" class="card" hidden></pre>
+</main>
+
+<script>
+"use strict";
+/* ================= model: standard chain, point contacts half a lap apart, top speed 1 lap per time unit =========
+   Robot i touches i-1 at phase 0 (left) and i+1 at phase .5 (right). Edge e joins robots e and e+1.
+   Least possible peak staleness: S* = n/2 laps. */
+function random(seed){let a=seed*2654435761>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeTeam(n,lo,seed){const r=random(seed),u=Array.from({length:n},()=>lo+(1-lo)*r()),m=Math.max(...u);return u.map(x=>x/m)}
+const sum=(a,f)=>{let s=0;for(let i=0;i<a.length;i++)s+=f(a[i],i);return s};
+function median(w){const s=[...w].sort((a,b)=>a-b),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2}
+
+/* waiting D whole top-speed laps: drive the whole number of laps nearest to the preferred distance, strictly forward */
+const laps=(w,D)=>D?Math.min(D,Math.max(1,Math.round(w*D))):0;
+const miss=(w,D)=>D?Math.abs(laps(w,D)-w*D):0;
+/* waits of robot i in the timetable with period K and offset c: [after the rightward wave, after the leftward wave] */
+function waits(n,K,c,i){
+  if(i===0){const D=c%K;return D?[K-D,D]:[K,0]}
+  const a=(i-1+c)%K;
+  if(i===n-1)return a?[K-a,a]:[K,0];
+  return[K-1-a,a];
+}
+function waveDeviation(w,K,c){
+  const n=w.length;let s=0;
+  for(let i=0;i<n;i++){
+    const inner=i>0&&i<n-1,[x,y]=waits(n,K,c,i);
+    s+=miss(w[i],x)+miss(w[i],y)+(inner?1-w[i]:0);
+  }
+  return s/K;
+}
+/* best offset; for K > most only `most` evenly spaced offsets are tried */
+function bestWave(w,K,most=1e9){
+  let best=null;const m=Math.min(K,most);
+  for(let q=0;q<m;q++){const c=Math.floor(q*K/m),d=waveDeviation(w,K,c);if(!best||d<best.dev-1e-12)best={K,c,dev:d}}
+  best.peak=w.length/2+K-1;return best;
+}
+function wavePlan(w,K){
+  const n=w.length,b=bestWave(w,K),R=[];
+  for(let i=0;i<n;i++){
+    const [x,y]=waits(n,K,b.c,i),mx=laps(w[i],x),my=laps(w[i],y),t=[0],p=[i===0?.5:0];
+    const leg=(dt,dp)=>{if(dt){t.push(t[t.length-1]+dt);p.push(p[p.length-1]+dp)}};
+    if(i>0&&i<n-1){leg(.5,.5);leg(x,mx);leg(.5,.5);leg(y,my)}else{leg(x,mx);leg(y,my)}
+    R.push({t0:i===0?b.c:(i-1)/2+b.c,t,p,M:p[p.length-1]-p[0]});
+  }
+  return{kind:"waves",w,...b,period:K,phase(i,t){
+    const r=R[i],q=Math.floor((t-r.t0)/K),s=t-r.t0-q*K;let k=1;while(k<r.t.length-1&&s>=r.t[k])k++;
+    return q*r.M+r.p[k-1]+(r.p[k]-r.p[k-1])*(s-r.t[k-1])/(r.t[k]-r.t[k-1]);
+  }};
+}
+const commonDeviation=(w,v)=>sum(w,x=>Math.abs(v-x));
+function commonPlan(w,v,at=0,ref=0){
+  return{kind:"common",w,v,period:1/v,peak:w.length/2/v,dev:commonDeviation(w,v),phase:(i,t)=>ref+v*(t-at)-i/2};
+}
+/* gentlest common speed whose oldest news is at most S */
+const bestCommonSpeed=(w,S)=>Math.min(1,Math.max(w.length/2/S,median(w)));
+/* smallest K from which every plotted wave plan is gentler than a common speed with equally old news; 0 if none */
+function firstWin(w,plans){
+  let first=0;for(const b of plans)if(b.K>1){const wins=b.dev<commonDeviation(w,bestCommonSpeed(w,b.peak))-1e-9;if(!wins)first=0;else if(!first)first=b.K}
+  return first;
+}
+/* proved least deviation of any strategy with peak staleness at most S; null where nothing is proved */
+function provedLeast(w,S){
+  const n=w.length,s0=n/2;
+  if(S<s0-1e-9)return Infinity;
+  if(S<s0+1-1e-9)return commonDeviation(w,bestCommonSpeed(w,S));
+  const k=S-s0+1,a=sum(w,(x,i)=>i&&i<n-1?1-x:0);let top=0;for(let i=1;i<n-1;i++)top=Math.max(top,w[i]);
+  return a/2>=k*top-1e-12?a/k:null;
+}
+
+/* ================= player: knows nothing but robot positions ================= */
+const STEP=1/16, REACH=.004;     // laps; two robots talk when one is at the touching point and the other within REACH of it
+class Player{
+  constructor(plan,t){
+    this.plan=plan;const n=this.n=plan.w.length;
+    this.t=Math.floor((t-plan.peak-plan.period-2)/STEP)*STEP;
+    this.I=new Float64Array(n*n).fill(this.t);this.low=new Float64Array(n).fill(this.t);
+    this.p=Float64Array.from({length:n},(_,i)=>plan.phase(i,this.t));this.q=new Float64Array(n);
+    this.pick=[new Float64Array(n),new Float64Array(n)];
+    this.peaks=[];this.devs=[];this.fast=0;this.slow=9;
+    this.advance(t);
+  }
+  advance(t){while(this.t+STEP<=t)this.step()}
+  oldest(t){let m=Infinity;for(const x of this.low)if(x<m)m=x;return t-m}
+  step(){
+    const{n,p,q,plan,I}=this,t0=this.t,t1=t0+STEP,ev=[];let d=0;
+    for(let i=0;i<n;i++){q[i]=plan.phase(i,t1);const s=(q[i]-p[i])/STEP;d+=Math.abs(s-plan.w[i]);if(s>this.fast)this.fast=s;if(s<this.slow)this.slow=s}
+    for(let e=0;e<n-1;e++){
+      const x0=p[e]-.5,x1=q[e]-.5,k=Math.floor(x1+1e-9);
+      if(k>Math.floor(x0+1e-9)){
+        const f=Math.min(1,Math.max(0,(k-x0)/(x1-x0))),y=p[e+1]+f*(q[e+1]-p[e+1]);
+        if(Math.abs(y-Math.round(y))<REACH)ev.push([t0+f*STEP,e]);
+      }
+    }
+    ev.sort((a,b)=>a[0]-b[0]);
+    let last=-1e9;
+    for(const[t,e]of ev){if(t>last+1e-6){this.peaks.push([t,this.oldest(t)]);last=t}this.exchange(t,e)}
+    this.devs.push([t1,d]);
+    const keep=t1-plan.period;
+    while(this.devs[0][0]<=keep+1e-6)this.devs.shift();
+    while(this.peaks.length&&this.peaks[0][0]<keep-.01)this.peaks.shift();
+    this.p=q;this.q=p;this.t=t1;
+  }
+  exchange(t,e){
+    const{n,I}=this,a=e*n,b=a+n;
+    I[a+e]=t;I[b+e+1]=t;
+    let la=Infinity;
+    for(let j=0;j<n;j++){
+      const x=I[a+j],y=I[b+j];
+      if(x>y){I[b+j]=x;if(j===0)this.pick[0][e+1]=t}else if(y>x){I[a+j]=y;if(j===n-1)this.pick[1][e]=t}
+    }
+    for(const i of[e,e+1]){la=Infinity;for(let j=0;j<n;j++)if(j!==i&&I[i*n+j]<la)la=I[i*n+j];this.low[i]=la}
+  }
+  peak(){let m=0;for(const x of this.peaks)if(x[1]>m)m=x[1];return m}
+  dev(){let s=0;for(const x of this.devs)s+=x[1];return s/this.devs.length}
+  /* does robot i hold news of the left (0) or right (1) end that its next neighbour lacks? */
+  carries(i,side){const{n,I}=this;return side?i>0&&i<n-1&&I[i*n+n-1]>I[(i-1)*n+n-1]+1e-9:i>0&&i<n-1&&I[i*n]>I[(i+1)*n]+1e-9}
+}
+
+/* ================= state and controls ================= */
+const $=id=>document.getElementById(id),MAXK=12;
+const S={n:30,lo:.25,seed:1,K:6,v:1,match:true,rate:.8,eps:.1,t:40,playing:!matchMedia("(prefers-reduced-motion: reduce)").matches};
+let w,view={},ink={};
+const fmt=(x,d=1)=>x.toFixed(d);
+function readInk(){const c=getComputedStyle(document.documentElement);for(const k of["same","opp","own","card","ink","ink2","axis","right","left","calm","mid","hot","grid","line"])ink[k]=c.getPropertyValue("--"+k).trim();ink.ramp=[ink.calm,ink.mid,ink.hot].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))}
+function heat(x){x=Math.min(1,Math.max(0,x/.8))*2;const k=Math.min(1,Math.floor(x)),f=x-k,a=ink.ramp[k],b=ink.ramp[k+1];return`rgb(${a.map((c,i)=>Math.round(c+(b[i]-c)*f)).join()})`}
+
+function rebuildA(){
+  const old=view.A&&view.A.player.plan;
+  if(S.match)S.v=bestCommonSpeed(w,view.waves[S.K-1].peak);
+  view.A.player=new Player(commonPlan(w,S.v,S.t,old&&old.kind?old.phase(0,S.t)%1:0),S.t);
+}
+/* The formula promises at most n/2 + K - 1 laps. In short chains waiting robots sometimes meet by chance and news gets
+   through sooner, so the timetable is played once and the oldest news it really shows is used everywhere. */
+function playedWave(w,K){const p=wavePlan(w,K);p.promise=p.peak;p.peak=new Player(p,0).peak();return p}
+function rebuildB(){view.B.player=new Player(view.waves[S.K-1],S.t)}
+function rebuild(what){
+  if(what==="team"){w=makeTeam(S.n,S.lo,S.seed);view.waves=Array.from({length:MAXK},(_,k)=>playedWave(w,k+1))}
+  if(what!=="v")rebuildB();
+  if(what!=="K"||S.match)rebuildA();
+  labels();verdict();layout();drawPlane();
+  if(what==="team")later();
+}
+let timer;function later(){clearTimeout(timer);timer=setTimeout(()=>{computeScale();drawScale()},view.scale?120:0)}
+function labels(){
+  const b=view.waves[S.K-1],first=firstWin(w,view.waves);
+  $("n").value=S.n;$("nV").textContent=S.n;$("lo").value=S.lo*100;$("loV").innerHTML=Math.round(S.lo*100)+'%<span class="wide"> of top</span>';$("paper").setAttribute("aria-pressed",S.n===11);
+  $("rate").value=S.rate*10;$("rateV").textContent=fmt(S.rate)+" laps/s";
+  $("K").value=S.K;$("KV").textContent="K = "+S.K+(S.K>1?" laps":" lap");
+  $("v").value=S.v*100;$("nameA").textContent=S.v>.9999?"Max-consensus, full speed":`Max-consensus, slowed to ${fmt(S.v*100,1)}%`;
+  $("sayB").textContent=S.K===1||Math.abs(b.dev-commonDeviation(w,1))+Math.abs(b.peak-S.n/2)<1e-6?"The same as max-consensus at full speed.":!first?"Waves do not pay for this team.":S.K<Math.max(5,first)?"Raise K: fewer carry at once, the rest calm down.":"Few carry at once. The rest drive whole laps near their own speed.";$("match").checked=S.match;
+  $("play").textContent=S.playing?"Pause":"Play";
+}
+function verdict(){
+  const a=view.A.player.plan,b=view.B.player.plan,el=$("verdict");el.textContent="";
+  const say=(x,y)=>{el.append(x+" ");if(y){const s=document.createElement("span");s.textContent=y;el.append(s)}};
+  if(a.dev<1e-6&&b.dev<1e-6)return say("Everyone already prefers the same speed.","Nothing to gain.");
+  if(S.K===1)return S.v>.9999?say("K = 1 is max-consensus.","Same speeds, same meetings."):say("K = 1 is max-consensus at full speed.");
+  const mid=median(w),low=commonDeviation(w,mid);
+  if(!S.match&&S.v<mid-1e-9&&a.dev>low+1e-9)return say("This common speed is too low.",`The median preferred speed, ${fmt(100*mid,1)}%, gives fresher news and less deviation.`);
+  const gap=b.peak/a.peak-1,same=Math.abs(gap)<.005,less=Math.round(100*(1-b.dev/a.dev)),fair=commonDeviation(w,bestCommonSpeed(w,b.peak)),first=firstWin(w,view.waves);
+  const more=less>=0?less+"% less":-less+"% more",fresher=x=>Math.max(1,Math.round(x))+"% fresher news";
+  const f=same?`The news is equally fresh and the waves deviate ${more}.`:gap>0?`${S.v>.9999?"Max":"Slowed max"}-consensus has ${fresher(100-100/(1+gap))}, the waves deviate ${more}.`:`The waves have ${fresher(-100*gap)} and deviate ${more}.`;
+  if(b.dev>=fair-1e-9){
+    const hint=S.K<first?`Waves win from K = ${first}.`:first?"":`No K up to ${MAXK} helps this team.`;
+    if(S.match||a.dev<=b.dev)return say("Here, just slow max-consensus down.",(less<0?`The waves deviate ${-less}% more. `:"The waves gain nothing. ")+hint);
+    return say(f,"But slowing max-consensus would do better still. "+hint);
+  }
+  const s0=S.n/2,laps=fmt(b.peak-s0).replace(/\.0$/,""),full=commonDeviation(w,1);
+  say(f,
+    S.v>.9999?"":(S.match&&!same?"Slowing it further would not help. ":"")+`At full speed max-consensus has news ${laps} ${laps==="1"?"lap":"laps"} (${Math.round(100*(1-s0/b.peak))}%) fresher than the waves and deviates by ${fmt(full)}.`);
+}
+
+/* ================= the two animated chains ================= */
+function setup(id){
+  const root=$(id),box=root.querySelector(".stats");
+  const stat=(name,unit)=>{
+    const d=document.createElement("div");d.className="stat";
+    d.innerHTML=`<div class="k">${name}</div><div class="v"><span class="x"></span><span class="u">${unit}</span></div><div class="meter"><i></i><u></u></div>`;
+    box.append(d);return{x:d.querySelector(".x"),bar:d.querySelector("i"),tick:d.querySelector("u")};
+  };
+  const V={canvas:root.querySelector("canvas"),age:stat("Oldest news (peak staleness)","laps"),dev:stat("Total speed deviation","\u00d7 top speed"),glow:null,player:{plan:null}};
+  V.ctx=V.canvas.getContext("2d");view[id]=V;
+}
+function layout(){
+  const W=view.A.canvas.parentNode.clientWidth,n=S.n,phone=innerWidth<=760,least=phone?35:33,side=8;
+  if(W<60)return;
+  const per0=Math.max(4,Math.floor((W-2*side)/least)),rows=Math.ceil(n/per0),per=Math.ceil(n/rows);
+  const d=Math.min(phone?62:88,(W-2*side)/per),gap=rows>1?12:0,H=Math.ceil(rows*d+(rows-1)*gap+10),k=Math.min(3,devicePixelRatio||1);
+  const dot=Math.max(3,Math.min(6.5,d*.095)),x0=(W-per*d)/2;
+  view.geo={W,H,d,per,rows,gap,dot,r:d/2-dot-.6,x0,c:i=>[x0+(i%per+.5)*d,5+d/2+Math.floor(i/per)*(d+gap)]};
+  for(const id of["A","B"]){const V=view[id],c=V.canvas;c.width=Math.round(W*k);c.height=Math.round(H*k);c.style.height=H+"px";V.ctx.setTransform(k,0,0,k,0,0);if(!V.glow||V.glow.length!==n)V.glow=null}
+}
+function draw(id,t,dtReal){
+  const V=view[id],P=V.player,plan=P.plan,g=view.geo||{},c=V.ctx,n=S.n,h=1/64,T=2*Math.PI;
+  if(!g.W)return layout();
+  c.clearRect(0,0,g.W,g.H);c.lineCap="round";
+  if(!V.glow)V.glow=Float64Array.from({length:n},(_,i)=>-1);
+  let dev=0;
+  // rows of a long chain continue like lines of text
+  c.strokeStyle=ink.axis;c.lineWidth=1.2;
+  for(let r=0;r<g.rows-1;r++){
+    const a=g.c((r+1)*g.per-1),b=g.c((r+1)*g.per),y=a[1]+g.d/2+g.gap/2,xa=a[0]+g.d/2-1,xb=b[0]-g.d/2+1;
+    c.beginPath();c.moveTo(xa,a[1]);c.lineTo(xa+5,a[1]);c.lineTo(xa+5,y);c.lineTo(xb-5,y);c.lineTo(xb-5,b[1]);c.lineTo(xb,b[1]);c.stroke();
+  }
+  const ph=new Float64Array(n);
+  for(let i=0;i<n;i++){
+    const p=ph[i]=plan.phase(i,t),s=(p-plan.phase(i,t-h))/h,x=Math.abs(s-w[i]);dev+=x;
+    V.glow[i]=V.glow[i]<0?x:V.glow[i]+(x-V.glow[i])*Math.min(1,dtReal/.12);
+    const[cx,cy]=g.c(i);
+    c.beginPath();c.arc(cx,cy,g.r,0,T);c.fillStyle=heat(V.glow[i]);c.fill();
+    c.strokeStyle=ink.axis;c.lineWidth=1;c.stroke();
+    if(i===0||i===n-1){c.beginPath();c.arc(cx,cy,g.r,0,T);c.strokeStyle=i?ink.left:ink.right;c.lineWidth=Math.max(2.5,g.dot*.7);c.stroke()}
+  }
+  for(let i=0;i<n;i++){
+    const[cx,cy]=g.c(i),p=ph[i],at=q=>Math.PI-q*T;      // phase 0 at the left, .25 at the bottom, .5 at the right
+    for(const side of[0,1])if(P.carries(i,side)){
+      const from=Math.max(p-.5,plan.phase(i,P.pick[side][i])),col=side?ink.left:ink.right,fade=c.createConicGradient?c.createConicGradient(at(p),cx,cy):null;
+      if(p-from<1e-4)continue;
+      if(fade){fade.addColorStop(0,col);fade.addColorStop(p-from,col+"14");fade.addColorStop(1,col+"14")}
+      c.strokeStyle=fade||col;c.lineWidth=Math.max(3.4,g.dot*1.15);c.lineCap="butt";
+      c.beginPath();c.arc(cx,cy,g.r,at(from),at(p),true);c.stroke();
+      c.lineCap="round";
+    }
+  }
+  for(let i=0;i<n;i++){
+    const[cx,cy]=g.c(i),a=2*Math.PI*ph[i],x=cx-g.r*Math.cos(a),y=cy+g.r*Math.sin(a);
+    c.beginPath();c.arc(x,y,g.dot+1.4,0,T);c.fillStyle=ink.card;c.fill();
+    c.beginPath();c.arc(x,y,g.dot,0,T);c.fillStyle=ink.ink;c.fill();
+  }
+  // live numbers: bar = this instant, tick and figure = worst / mean over the last cycle
+  const peak=P.peak(),mean=P.dev(),top=1.12*Math.max(view.A.player.plan.peak,view.B.player.plan.peak),
+        dt=1.25*Math.max(view.A.player.plan.dev,view.B.player.plan.dev,1e-6);
+  const set=(s,now,val,max)=>{s.x.textContent=fmt(val);s.bar.style.width=Math.min(100,100*now/max)+"%";s.tick.style.left=Math.min(100,100*val/max)+"%"};
+  set(V.age,P.oldest(t),peak,top);set(V.dev,dev,mean,dt);
+  V.live=[peak,mean];
+}
+
+/* ================= charts ================= */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e}
+function txt(p,x,y,s,a={}){const e=el("text",{x,y,...a},p);e.textContent=s;return e}
+const KEY={
+  dots:'<svg width="24" height="10"><circle cx="5" cy="5" r="4" fill="var(--ink)"/><circle cx="18" cy="5" r="4" fill="var(--ink)"/></svg>',
+  ink:'<svg width="20" height="10"><path d="M1 5H19" stroke="var(--ink)" stroke-width="2.5"/></svg>',
+  line:'<svg width="20" height="10"><path d="M1 5H19" stroke="var(--line)" stroke-width="2.5"/></svg>',
+  thin:'<svg width="20" height="10"><path d="M1 5H19" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 3"/></svg>',
+  cap:'<svg width="20" height="10"><path d="M1 5H19" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>',
+  wall:'<svg width="14" height="12"><rect width="14" height="12" rx="2" fill="var(--wall)"/></svg>',
+  band:'<svg width="14" height="12"><rect width="14" height="12" rx="2" fill="var(--band)" stroke="var(--mid)" stroke-width="1"/></svg>'};
+function legend(id,items){const k=$(id);k.textContent="";for(const[i,s]of items){const e=document.createElement("span");e.innerHTML=KEY[i];e.append(s);k.append(e)}}
+function frame(id,height,left=52){
+  const box=$(id);box.textContent="";const W=Math.max(200,box.clientWidth),H=height,m={l:left,r:14,t:12,b:40};
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img"},box),tip=document.createElement("div");tip.className="tip";box.append(tip);
+  return{box,svg,tip,W,H,m,x1:m.l,x2:W-m.r,y1:m.t,y2:H-m.b};
+}
+function nice(max,n){const r=max/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(k=>k*p>=r)*p;const o=[];for(let x=0;x<=max+1e-9;x+=s)o.push(+x.toPrecision(6));return o}
+function showTip(F,x,y,head,rows){
+  F.tip.textContent="";const h=document.createElement("div");h.textContent=head;h.style.fontWeight=600;F.tip.append(h);
+  for(const[v,s]of rows){const d=document.createElement("div"),b=document.createElement("b"),e=document.createElement("span");b.textContent=v;e.textContent=s;d.append(b,e);F.tip.append(d)}
+  F.tip.style.display="block";const W=F.tip.offsetWidth,left=x+14+W>F.W?x-14-W:x+14;
+  F.tip.style.left=Math.max(0,left)+"px";F.tip.style.top=Math.max(0,Math.min(y-20,F.H-F.tip.offsetHeight))+"px";
+}
+function table(id,head,rows){
+  const t=document.createElement("table"),r=t.insertRow();for(const h of head){const c=document.createElement("th");c.textContent=h;r.append(c)}
+  for(const row of rows){const q=t.insertRow();for(const v of row)q.insertCell().textContent=v}
+  $(id).replaceChildren(t);
+}
+const plotHeight=()=>innerWidth<=760?270:286;
+
+function drawPlane(){
+  const F=frame("plane",plotHeight()),n=S.n,s0=n/2,xa=s0-1.1,xb=s0+MAXK-.5,full=commonDeviation(w,1),yb=Math.max(full*1.16,.5);
+  const X=s=>F.x1+(s-xa)/(xb-xa)*(F.x2-F.x1),Y=d=>F.y2-d/yb*(F.y2-F.y1),g=F.svg;
+  legend("key1",[["dots","waves, K = 1 to "+MAXK],["line","max-consensus, slowed"],["band","slowing down wins"],["wall","proved impossible"]]);
+  const first=firstWin(w,view.waves),older=first&&Math.round(100*(view.waves[first-1].peak/s0-1));
+  $("title1").textContent=full<1e-6?"This team: nothing to gain":first?`This team: waves win from K = ${first}, with news ${older}% older`:"This team: slowing max-consensus wins";
+  $("sub1").textContent=full<1e-6?"Everyone already prefers the same speed.":first?`Least possible: ${s0} laps. Before K = ${first}, just slow max-consensus down.`:`No K from 2 to ${MAXK} beats it.`;
+  // region where slowing down is the right answer
+  let from=null;
+  for(let k=0;k<=800;k++){
+    const s=s0+k*(xb-s0)/800,slow=commonDeviation(w,bestCommonSpeed(w,s)),wins=k<800&&full>1e-6&&view.waves.every(b=>b.peak>s+1e-9||b.dev>slow-1e-9||(b.K===1&&s<s0+.01));
+    if(wins&&from===null)from=s;
+    if(!wins&&from!==null){if(X(s)-X(from)>=4)el("rect",{x:X(from),y:F.y1,width:X(s)-X(from),height:F.y2-F.y1,fill:"var(--band)"},g);from=null}
+  }
+  for(const d of nice(yb,5)){if(d)el("path",{d:`M${F.x1} ${Y(d)}H${F.x2}`,stroke:"var(--grid)"},g);txt(g,F.x1-8,Y(d)+4,d,{"text-anchor":"end"})}
+  // proved impossible: left of n/2, and below the lower bound as far as it is proved
+  let path=`M${X(xa)} ${F.y1}H${X(s0)}`,x=s0,lastX=s0;
+  for(let k=0;k<=400;k++){const s=s0+k*(xb-s0)/400,b=provedLeast(w,s);if(b===null)break;path+=`L${X(s)} ${Y(b)}`;lastX=s}
+  path+=`L${X(lastX)} ${F.y2}H${X(xa)}Z`;el("path",{d:path,fill:"var(--wall)"},g);
+  if(xb-lastX>.02*(xb-xa)){
+    el("path",{d:`M${X(lastX)} ${Y(provedLeast(w,lastX))}V${F.y2}`,stroke:"var(--ink2)","stroke-width":1.2,"stroke-dasharray":"2 3"},g);
+    const wide=view.waves.filter(b=>X(b.peak)>X(lastX)-8&&X(b.peak)<X(lastX)+140);
+    if(full>1e-6&&X(lastX)+135<F.x2&&wide.every(b=>Y(b.dev)<F.y2-46))txt(g,X(lastX)+6,F.y2-7,"our proof ends here",{class:"halo"});
+  }
+  el("path",{d:`M${F.x1} ${F.y2}H${F.x2}`,stroke:"var(--axis)"},g);
+  for(const s of nice(xb,innerWidth<=760?14:20).filter(s=>s>=xa&&s<=xb))txt(g,X(s),F.y2+17,s,{"text-anchor":"middle"});
+  txt(g,(F.x1+F.x2)/2,F.H-4,"Oldest news: peak staleness (laps)",{"text-anchor":"middle"});
+  txt(g,0,0,"Total speed deviation",{"text-anchor":"middle",transform:`translate(12 ${(F.y1+F.y2)/2}) rotate(-90)`});
+  // slowed max-consensus
+  let c="";for(let k=0;k<=300;k++){const s=s0+k*(xb-s0)/300;c+=(k?"L":"M")+X(s)+" "+Y(commonDeviation(w,bestCommonSpeed(w,s)))}
+  el("path",{d:c,fill:"none",stroke:"var(--line)","stroke-width":2.5,"stroke-linejoin":"round"},g);
+  for(const b of view.waves)el("circle",{cx:X(b.peak),cy:Y(b.dev),r:4.5,fill:"var(--ink)",stroke:"var(--card)","stroke-width":1.5},g);
+  if(full>1e-6)txt(g,X(view.waves[0].peak)+9,Y(full)-8,"max-consensus at full speed (K = 1)",{class:"strong halo",style:"font-variant-numeric:normal"});
+  // the two teams as measured above
+  view.dotA=el("circle",{r:6,fill:"var(--line)",stroke:"var(--card)","stroke-width":2},g);
+  view.dotB=el("g",{},g);el("circle",{r:9,fill:"none",stroke:"var(--ink)","stroke-width":2},view.dotB);
+  const lost=commonDeviation(w,bestCommonSpeed(w,view.waves[S.K-1].peak))<view.waves[S.K-1].dev-1e-9;
+  if(S.K>1)txt(view.dotB,lost&&S.K===2?14:0,!lost?25:S.K===2?5:-16,"K = "+S.K,{"text-anchor":lost&&S.K===2?"start":"middle",class:"strong halo"});
+  view.place=()=>{const a=view.A.live,b=view.B.live;if(!a||!b)return;
+    const ax=Math.min(a[0],xb);view.dotA.setAttribute("cx",X(ax));view.dotA.setAttribute("cy",Y(Math.min(yb,a[1])));view.dotA.style.opacity=a[0]>xb+.01?0:1;
+    view.dotB.setAttribute("transform",`translate(${X(b[0])} ${Y(b[1])})`)};
+  view.place();
+  const cur=el("path",{stroke:"var(--ink2)","stroke-width":1,opacity:0},g),hit=el("rect",{x:F.x1,y:F.y1,width:F.x2-F.x1,height:F.y2-F.y1,fill:"transparent",style:"cursor:pointer"},g);
+  const near=e=>{const r=g.getBoundingClientRect(),s=xa+(e.clientX-r.left-F.x1)/(F.x2-F.x1)*(xb-xa);return view.waves.reduce((a,b)=>Math.abs(b.peak-s)<Math.abs(a.peak-s)?b:a)};
+  hit.onpointermove=e=>{const b=near(e),lb=provedLeast(w,b.peak);cur.setAttribute("d",`M${X(b.peak)} ${F.y1}V${F.y2}`);cur.setAttribute("opacity",.5);
+    showTip(F,X(b.peak),Y(b.dev),`K = ${b.K}, oldest news ${fmt(b.peak)} laps`,[[fmt(b.dev),"waves"],[fmt(commonDeviation(w,bestCommonSpeed(w,b.peak))),"max-consensus, slowed"],[lb===null?"\u2013":fmt(lb),"proved least"]])};
+  hit.onpointerleave=()=>{F.tip.style.display="none";cur.setAttribute("opacity",0)};
+  hit.onclick=e=>{S.K=near(e).K;rebuild("K")};
+  table("tab1",["K","oldest news","waves","max-consensus, slowed","at speed","proved least"],view.waves.map(b=>{const v=bestCommonSpeed(w,b.peak),l=provedLeast(w,b.peak);return[b.K,fmt(b.peak),fmt(b.dev,2),fmt(commonDeviation(w,v),2),fmt(100*v)+"%",l===null?"\u2013":fmt(l,2)]}));
+}
+
+const SIZES=[...new Set(Array.from({length:40},(_,k)=>Math.round(5*2000**(k/39))))];
+function computeScale(){
+  const big=random(S.seed),u=Array.from({length:1e4},()=>S.lo+(1-S.lo)*big());
+  view.scale=SIZES.map(n=>{
+    const m=Math.max(...u.slice(0,n)),t=u.slice(0,n).map(x=>x/m),allow=n/2*(1+S.eps),K=1+Math.floor(S.eps*n/2+1e-9);
+    return{n,K,full:commonDeviation(t,1),slow:commonDeviation(t,bestCommonSpeed(t,allow)),wave:bestWave(t,K,64).dev,least:provedLeast(t,allow)};
+  });
+}
+function drawScale(){
+  const F=frame("scale",plotHeight(),64),g=F.svg,D=view.scale,cap=6/S.eps,yb=1e4,lg=Math.log10,floor=Math.min(...D.map(d=>Math.min(d.wave,d.slow,d.full))),flat=floor<1e-6,ya=flat||floor>=1?1:10**Math.floor(lg(floor));
+  const X=n=>F.x1+(lg(n)-lg(5))/(4-lg(5))*(F.x2-F.x1),Y=d=>F.y2-(lg(Math.max(d,ya))-lg(ya))/(lg(yb)-lg(ya))*(F.y2-F.y1);
+  legend("key2",[["ink","waves"],["cap","waves: proved ceiling"],["line","max-consensus, slowed"],["thin","at full speed"],["wall","proved impossible"]]);
+  for(let d=ya;d<=yb*1.01;d=+(d*10).toPrecision(3)){if(d>ya)el("path",{d:`M${F.x1} ${Y(d)}H${F.x2}`,stroke:"var(--grid)"},g);txt(g,F.x1-8,Y(d)+4,d.toLocaleString("en-US"),{"text-anchor":"end"})}
+  // one grey patch per unbroken run of sizes with a proof
+  for(let i=0,j;i<D.length;i=j+1){j=i;while(j<D.length&&D[j].least>0)j++;const L=D.slice(i,j);
+    if(L.length>1)el("path",{d:`M${X(L[0].n)} ${F.y2}`+L.map(d=>`L${X(d.n)} ${Y(d.least)}`).join("")+`L${X(L[L.length-1].n)} ${F.y2}Z`,fill:"var(--wall)"},g)}
+  el("path",{d:`M${F.x1} ${F.y2}H${F.x2}`,stroke:"var(--axis)"},g);
+  for(const n of[10,100,1000,10000])txt(g,X(n),F.y2+17,n.toLocaleString("en-US"),{"text-anchor":n===1e4?"end":"middle"});
+  txt(g,(F.x1+F.x2)/2,F.H-4,"Robots",{"text-anchor":"middle"});
+  txt(g,0,0,"Total speed deviation",{"text-anchor":"middle",transform:`translate(12 ${(F.y1+F.y2)/2}) rotate(-90)`});
+  const line=(k,a)=>el("path",{d:D.map((d,i)=>(i?"L":"M")+X(d.n)+" "+Y(d[k])).join(""),fill:"none","stroke-linejoin":"round",...a},g);
+  el("path",{d:`M${F.x1} ${Y(cap)}H${F.x2}`,stroke:"var(--ink2)","stroke-width":1.5,"stroke-dasharray":"6 4"},g);
+  line("full",{stroke:"var(--line)","stroke-width":1.5,"stroke-dasharray":"2 3"});
+  line("slow",{stroke:"var(--line)","stroke-width":2.5});line("wave",{stroke:"var(--ink)","stroke-width":2.5});
+  const e=D[D.length-1],big=x=>x>=100?Math.round(x).toLocaleString("en-US"):fmt(x);
+  // end labels: nearest place to the end of the line that touches no line and no other label; `only`: that side, and no line in between
+  const taken=[],at=(k,x)=>{let i=1;while(i<D.length-1&&X(D[i].n)<x)i++;const a=D[i-1],b=D[i],f=(x-X(a.n))/(X(b.n)-X(a.n));return Y(a[k])+f*(Y(b[k])-Y(a[k]))};
+  const lab=(v,prefer,only)=>{const s=big(v),W=s.length*7.2;let best=null;
+    for(let o=0;o<=(only?60:30);o+=2)for(const dy of only?[prefer*o]:[prefer*o,-prefer*o]){
+      const y=Y(v)+dy;if(y<F.y1+10||y>F.y2-4||best)continue;
+      let ok=taken.every(q=>Math.abs(q-y)>=15);
+      for(let x=F.x2-W;ok&&x<=F.x2;x+=W/6)for(const[l,cross]of[[at("wave",x),1],[Y(cap),1],[at("slow",x),0],[at("full",x),0]])if((l>y-13&&l<y+4)||(only&&cross&&l>Y(v)+1&&l<y))ok=false;
+      if(ok)best=y;
+    }
+    if(best!==null){taken.push(best);txt(g,F.x2,best,s,{"text-anchor":"end",class:"strong"})}};
+  if(!flat){lab(cap,-1);lab(e.wave,1);lab(e.slow,1,true)}
+  const cur=el("path",{stroke:"var(--ink2)","stroke-width":1,opacity:0},g),hit=el("rect",{x:F.x1,y:F.y1,width:F.x2-F.x1,height:F.y2-F.y1,fill:"transparent"},g);
+  hit.onpointermove=q=>{const r=g.getBoundingClientRect(),px=q.clientX-r.left;let b=D[0];for(const d of D)if(Math.abs(X(d.n)-px)<Math.abs(X(b.n)-px))b=d;
+    cur.setAttribute("d",`M${X(b.n)} ${F.y1}V${F.y2}`);cur.setAttribute("opacity",.5);
+    showTip(F,X(b.n),(F.y1+F.y2)/2,`${b.n.toLocaleString("en-US")} robots, K = ${b.K}`,[[big(b.wave),"waves"],[big(b.slow),"max-consensus, slowed"],[big(b.full),"at full speed"],[b.least===null?"\u2013":big(b.least),"proved least"]])};
+  hit.onpointerleave=()=>{F.tip.style.display="none";cur.setAttribute("opacity",0)};
+  table("tab2",["robots","K","waves","max-consensus, slowed","at full speed","proved least"],D.map(d=>[d.n.toLocaleString("en-US"),d.K,fmt(d.wave,2),fmt(d.slow,2),fmt(d.full,2),d.least===null?"\u2013":fmt(d.least,2)]));
+}
+
+/* ================= "Which way round?": robots on fixed loops at one common lap rate ================================
+   Time is in laps. A place is a phase in laps from the rightmost point of the loop, counted in the robot's own direction.
+   turn: +1 anticlockwise, -1 clockwise. Two robots exchange everything they know while they are within `reach`. */
+const Round=(()=>{
+const TICKS=240,FINE=2000,wrap=x=>x-Math.floor(x),TAU=2*Math.PI;
+/* point of an ellipse at phase u; phases grow evenly with the way rolled by the outer wheel (axle 0: by the robot itself) */
+function track([cx,cy,rx,ry],axle){
+  const m=8000,s=[0],X=new Float64Array(FINE+1),Y=new Float64Array(FINE+1);
+  const f=k=>{const a=TAU*k/m,v=Math.hypot(rx*Math.sin(a),ry*Math.cos(a));return v+axle/2*rx*ry/v/v};
+  for(let k=1;k<=m;k++)s.push(s[k-1]+(f(k-1)+f(k))/2);
+  for(let q=0,k=0;q<=FINE;q++){const w=q/FINE*s[m];while(k<m-1&&s[k+1]<w)k++;const a=TAU*(k+(w-s[k])/(s[k+1]-s[k]))/m;X[q]=cx+rx*Math.cos(a);Y[q]=cy+ry*Math.sin(a)}
+  return u=>{u=wrap(u)*FINE;const k=Math.min(FINE-1,Math.floor(u)),g=u-k;return[X[k]+g*(X[k+1]-X[k]),Y[k]+g*(Y[k+1]-Y[k])]};
+}
+class Team{
+  constructor(o){Object.assign(this,o);this.n=this.loops.length;this.at=this.loops.map(l=>track(l,this.axle));this.seen={};
+    this.near=this.loops.map((_,i)=>this.pairs.filter(p=>p.includes(i)).map(p=>p[0]===i?p[1]:p[0]))}
+  /* when are a and b in range, if a starts its lap at 0 and b `off` ahead: list of [start, length] within one lap */
+  touch(a,b,da,db,off,scan=TICKS){
+    const f=t=>{const p=this.at[a](da*t),q=this.at[b](db*(t+off));return Math.hypot(p[0]-q[0],p[1]-q[1])<=this.reach},cut=[];
+    let was=f(0);const first=was;
+    for(let k=1;k<=scan;k++){const now=f(k/scan);if(now!==was){let lo=(k-1)/scan,hi=k/scan;for(let i=0;i<30;i++){const c=(lo+hi)/2;f(c)===was?lo=c:hi=c}cut.push(lo)}was=now}
+    if(!cut.length)return first?[[0,1]]:[];
+    if(first)cut.push(cut.shift()+1);
+    const out=[];for(let i=0;i<cut.length;i+=2)out.push([cut[i],cut[i+1]-cut[i]]);return out;
+  }
+  /* the same from a table with whole ticks, for the search; contacts shorter than a tick are left out there */
+  ticked(e,da,db,off){const[a,b]=this.pairs[e],T=this.seen[[e,da,db]]||(this.seen[[e,da,db]]=[]),o=(off%TICKS+TICKS)%TICKS;return T[o]||(T[o]=this.touch(a,b,da,db,o/TICKS).filter(x=>x[1]>1/TICKS))}
+  /* peak and time mean of the age of the oldest news anybody has of anybody, once the team runs in its places */
+  age(turn,p){return ages(this.n,this.pairs.flatMap(([a,b])=>this.touch(a,b,turn[a],turn[b],p[b]-p[a],FINE).map(([s,d])=>[wrap(s-p[a]),d,a,b])),12)}
+  quick(turn,p){const M=[];this.pairs.forEach(([a,b],e)=>{for(const[s,d]of this.ticked(e,turn[a],turn[b],p[b]-p[a]))M.push([wrap(s-p[a]/TICKS),d,a,b])});return ages(this.n,M,this.n>4?6:5)}
+}
+/* M: contacts [start, length, a, b] of one lap, repeated for ever. Dates of news change only when a contact begins or ends. */
+function ages(n,M,laps){
+  const ev=[];for(const[s,d,a,b]of M)ev.push([s,1,a,b],[wrap(s+d),-1,a,b]);
+  ev.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
+  const E=ev.length,I=new Float64Array(n*n).fill(-1e3),on=new Int8Array(n*n),row=new Float64Array(n),mark=new Int8Array(n),st=[];
+  for(const[s,d,a,b]of M)if(wrap(s+d)<s)on[a*n+b]=on[b*n+a]=1;
+  const group=a=>{mark.fill(0);mark[a]=1;st.length=0;st.push(a);for(let q=0;q<st.length;q++)for(let j=0;j<n;j++)if(on[st[q]*n+j]&&!mark[j]){mark[j]=1;st.push(j)}};
+  const oldest=()=>{let o=1e9;for(let i=0;i<n;i++){let known=false;for(let j=0;j<n;j++)if(I[i*n+j]<o&&j!==i){if(!known){group(i);known=true}if(!mark[j])o=I[i*n+j]}}return o};
+  let peak=0,sum=0,last=0,m=-1e3;
+  for(let k=0;k<=laps*E&&E;k++){
+    const[s,kind,a,b]=ev[k%E],t=Math.floor(k/E)+s;
+    if(k>(laps-1)*E){peak=Math.max(peak,t-m);sum+=(t-last)*((t+last)/2-m)}
+    if(kind>0)on[a*n+b]=on[b*n+a]=1;
+    group(a);row.fill(-1e3);
+    for(const x of st){I[x*n+x]=t;for(let j=0;j<n;j++)if(I[x*n+j]>row[j])row[j]=I[x*n+j]}
+    for(const x of st)for(let j=0;j<n;j++)I[x*n+j]=row[j];
+    if(kind<0)on[a*n+b]=on[b*n+a]=0;
+    if(k>=(laps-1)*E)m=oldest();
+    last=t;
+  }
+  return m<-1?{peak:Infinity,mean:Infinity}:{peak,mean:sum};
+}
+/* ---- the two maps. FOUR: loops, range, axle and places from robotarium/four_loops.py; GRID: radius 1, gap .02, range .25 as in the paper */
+const FOUR=new Team({name:"four",axle:.11,reach:.30,top:1.45,worst:1.2,pairs:[[0,1],[1,2],[2,3],[0,3]],
+  loops:[[-.546,-.102,.320,.431],[.041,.513,.273,.227],[.525,-.074,.314,.286],[.071,-.682,.274,.227]],
+  opposite:[1,-1,1,-1],same:[0,.4844,.0079,.5304],mirror:[0,.2468,.4959,.7194]});
+const cells=[...Array(16).keys()],col=k=>k&3,line=k=>k>>2;
+const GRID=new Team({name:"grid",axle:0,reach:.25,top:3.5,worst:3,loops:cells.map(k=>[2.02*col(k),-2.02*line(k),1,1]),
+  pairs:cells.flatMap(k=>[...(col(k)<3?[[k,k+1]]:[]),...(k<12?[[k,k+4]]:[])]),
+  opposite:cells.map(k=>(col(k)+line(k))%2?-1:1),mirror:cells.map(k=>col(k)%2/2),
+  same:[.3891,.0004,.6525,.2966,.0062,.3541,.707,.94,.1533,.7882,.1361,.5489,.7966,.4403,.5419,.0998]}); // checks/grids_phases.csv, side 4
+const isAll=(a,b,s)=>a.every((x,i)=>x===s*b[i]);
+const kindOf=(T,turn)=>Math.abs(sum(turn,x=>x))===T.n?"same":isAll(turn,T.opposite,turn[0])?"opposite":"own";
+/* everybody the other way round is the same film backwards */
+const known=(T,turn)=>{const k=kindOf(T,turn);return k==="own"?null:T[k==="same"?"same":"mirror"].map(x=>x*turn[0])};
+
+/* ---- places for any other pattern: a search in the page. A generator, so that the page stays alive. Always the same result. */
+const TRIES=20000,score=(T,r)=>r.peak===Infinity?99:r.peak+(T.n>4?.25:1)*r.mean; // the grid is judged mainly by its peak, as in the paper
+function* searchFour(T,turn){
+  let best=[];const val=p=>score(T,T.quick(turn,p));
+  for(let a=0;a<30;a++){for(let b=0;b<30;b++)for(let c=0;c<30;c++){const p=[0,8*a,8*b,8*c],v=val(p);if(best.length<20||v<best[best.length-1][1]){best.push([p,v]);best.sort((x,y)=>x[1]-y[1]);best.length=Math.min(best.length,20)}}yield a/30}
+  for(const x of best)for(let step=4;step>=1;step/=2)for(let go=true;go;){go=false;for(let i=1;i<4;i++)for(const s of[-step,step]){const q=x[0].slice();q[i]+=s;const v=val(q);if(v<x[1]-1e-9){x[0]=q;x[1]=v;go=true}}}
+  return best.reduce((x,y)=>y[1]<x[1]?y:x)[0];
+}
+function* searchGrid(T,turn){
+  const r=random(1),n=T.n,tick=p=>p.map(x=>Math.round(x*TICKS)),val=p=>score(T,T.quick(turn,p)),aim={};let done=0;
+  const lined=(a,b)=>{const key=[b-a,turn[a],turn[b]];if(!(key in aim)){const e=T.pairs.findIndex(p=>p.includes(a)&&p.includes(b)),fwd=T.pairs[e][0]===a;let top=0;aim[key]=0;
+    for(let k=0;k<TICKS;k++){const x=fwd?T.ticked(e,turn[a],turn[b],k):T.ticked(e,turn[b],turn[a],-k),s=sum(x,y=>y[1]);if(s>top+1e-6){top=s;aim[key]=k}}}return aim[key]};
+  const starts=[tick(T.mirror),tick(T.same.map((p,k)=>p*turn[k])),tick(T.same.map((p,k)=>turn[k]>0?p:.5-p)),tick(T.same.map((p,k)=>-p*turn[k])),tick(turn.map((t,k)=>t*(line(k)%2?-1:1)>0?.25:.75))];
+  while(starts.length<14)starts.push(turn.map(()=>Math.floor(r()*TICKS)));
+  function* anneal(p,v,N,heat){
+    let best=[p,v];
+    for(let k=0;k<N;k++){
+      const h=heat*Math.pow(.02,k/N),q=p.slice(),a=Math.floor(r()*n),u=r();
+      if(u<.35){const b=T.near[a][Math.floor(r()*T.near[a].length)];q[b]=q[a]+lined(a,b)+Math.round((r()-.5)*(turn[a]===turn[b]?60:8))}
+      else if(u<.75)q[a]+=Math.round((r()-.5)*(r()<.5?6:40));
+      else{const s=Math.round((r()-.5)*(r()<.5?8:60)),c=Math.floor(r()*6),f=r()<.5?col:line;for(let i=0;i<n;i++)if(c<4?f(i)===c:f(i)>c-4)q[i]+=s}
+      const z=val(q);if(z<v||r()<Math.exp((v-z)/h)){p=q;v=z;if(v<best[1]-1e-9)best=[p,v]}
+      if(++done%50===0)yield done/TRIES;
+    }
+    return best;
+  }
+  const pool=[];for(const p of starts)pool.push(yield*anneal(p,val(p),Math.floor(TRIES/2/starts.length),.15));
+  pool.sort((x,y)=>x[1]-y[1]);let best=pool[0];
+  for(const x of pool.slice(0,3)){const z=yield*anneal(x[0],x[1],Math.floor(TRIES/6),.05);if(z[1]<best[1])best=z}
+  return best[0];
+}
+const search=(T,turn)=>(T===FOUR?searchFour:searchGrid)(T,turn);
+const memory=new Map(),keyOf=(T,turn)=>T.name+turn;
+function remember(T,turn,places){const r={places,...T.age(turn,places)};memory.set(keyOf(T,turn),r);return r}
+const recall=(T,turn)=>memory.get(keyOf(T,turn))||(kindOf(T,turn)==="own"?null:remember(T,turn,known(T,turn)));
+function find(T,turn){const had=recall(T,turn);if(had)return had;const it=search(T,turn);let r;do r=it.next();while(!r.done);return remember(T,turn,r.value.map(x=>wrap(x/TICKS)))}
+
+/* ---- the robots that you see: they know nothing but positions */
+const STEP=1/480,HASTE=.4;
+class Drive{
+  constructor(T,turn,places){
+    this.T=T;this.turn=turn.slice();this.p=places.slice();this.shift=places.map(()=>0);this.t=-12;this.saw=[];this.in=[];this.settled=-12;
+    this.I=new Float64Array(T.n*T.n).fill(-12);this.age=0;this.run("same");this.advance(6);this.settled=0;
+  }
+  run(kind){this.kind=kind;this.saw.push([this.t,this.age,kind])}
+  /* turn some robots round on the spot */
+  turnTo(turn,kind){turn.forEach((x,i)=>{if(x!==this.turn[i]){this.turn[i]=x;this.p[i]=-this.p[i]}});this.shift.fill(0);this.there=this.settled=Infinity;this.run(kind)}
+  /* move to these places, up to a common shift, chosen so that the longest way is short */
+  moveTo(places,peak){
+    let best=null;for(let k=0;k<240;k++){const s=places.map((x,i)=>wrap(x+k/240-this.p[i]+.5)-.5),far=Math.max(...s.map(Math.abs));if(!best||far<best.far-1e-9)best={s,far}}
+    this.shift=best.s;this.there=this.t+best.far/HASTE;this.settled=this.there+peak+1;
+  }
+  advance(t){while(this.t+STEP<=t+1e-9)this.step()}
+  step(){
+    const{T,I,p,shift}=this,n=T.n,t=this.t+=STEP;
+    for(let i=0;i<n;i++){const m=Math.min(HASTE*STEP,Math.max(-HASTE*STEP,shift[i]));p[i]+=STEP+m;shift[i]-=m;I[i*n+i]=t}
+    const at=this.xy=p.map((x,i)=>T.at[i](this.turn[i]*x));
+    this.in=T.pairs.filter(([a,b])=>Math.hypot(at[a][0]-at[b][0],at[a][1]-at[b][1])<=T.reach);
+    for(let go=true;go;){go=false;for(const[a,b]of this.in)for(let j=0;j<n;j++){const x=I[a*n+j],y=I[b*n+j];if(x!==y){I[a*n+j]=I[b*n+j]=Math.max(x,y);go=true}}}
+    let m=t;for(let i=0;i<n*n;i++)if(I[i]<m)m=I[i];
+    if(t-m<this.age)this.saw.push([t,t-m,this.kind]);this.age=t-m;
+    while(this.saw.length>2&&this.saw[1][0]<t-14)this.saw.shift();
+  }
+  oldest(i){let m=Infinity;const n=this.T.n;for(let j=0;j<n;j++)m=Math.min(m,this.I[i*n+j]);return this.t-m}
+  at(t){const s=this.saw;let k=s.length-1;while(k>0&&s[k][0]>t)k--;return s[k][1]+t-s[k][0]}
+  /* peak and mean over the last lap, from the saw teeth alone */
+  measured(){const to=this.t,from=to-1;let peak=0,area=0;this.saw.forEach(([t,a],k)=>{const s=Math.max(t,from),e=k+1<this.saw.length?this.saw[k+1][0]:to;if(e>s){const x=a+s-t,y=a+e-t;peak=Math.max(peak,y);area+=(e-s)*(x+y)/2}});return{peak,mean:area}}
+}
+
+/* ---- the panel */
+const Q={T:FOUR,rate:.5,playing:S.playing,job:0,visible:true,yTop:0};
+const teams=new Map(),live=()=>teams.get(Q.T),dec=(x,d=2)=>x===Infinity?"cut":x.toFixed(d).replace(/^0/,""),$$=id=>$("r-"+id);
+const COLOR={same:"same",opposite:"opp",own:"own"},NAME={same:"all the same way",opposite:"opposite turns",own:"your pattern"};
+let art=null;
+function start(T){const turn=Array(T.n).fill(1);teams.set(T,{turn,own:null,drive:new Drive(T,turn,T.same)})}
+/* pattern: list of +1 and -1 */
+function choose(turn){
+  const T=Q.T,V=live(),kind=kindOf(T,turn),job=++Q.job;V.turn=turn.slice();if(kind==="own")V.own=V.turn;
+  V.drive.turnTo(turn,kind);paint();
+  const go=()=>{const r=recall(T,turn);V.drive.moveTo(r.places,r.peak);if(!Q.playing){V.drive.advance(V.drive.settled+3);Q.yTop=0}V.busy=0;report()};
+  if(recall(T,turn))return go();
+  V.busy=.001;report();
+  const it=search(T,turn);
+  (function work(){
+    if(job!==Q.job)return;
+    const end=performance.now()+14;let r;do r=it.next();while(!r.done&&performance.now()<end);
+    if(r.done){remember(T,turn,r.value.map(x=>wrap(x/TICKS)));go()}else{V.busy=r.value||.001;setTimeout(work,0)}
+  })();
+}
+/* leaving a map while its search runs: finish it at once when the map is shown again */
+function show(T){Q.T=T;Q.job++;Q.yTop=0;build();paint();report();const V=live();if(V.busy)choose(V.turn)}
+function turnRound(i){const t=live().turn.slice();t[i]=-t[i];choose(t)}
+function build(){
+  const T=Q.T,box=$$("map"),four=T===FOUR;box.textContent="";
+  const k=four?208:46.5,X=x=>200+k*(x-(four?-.013:3.03)),Y=y=>200-k*(y-(four?-.084:-3.03)),small=four?1:.93; // on the grid the loops are drawn a little smaller than they are, so that one sees the gaps
+  const svg=el("svg",{viewBox:"0 0 400 400",role:"group","aria-label":"Map of the loops. Every robot is a button that turns it round."},box);
+  art={loops:[],dots:[],links:[],X:(i,p)=>X(T.loops[i][0]+small*(p[0]-T.loops[i][0])),Y:(i,p)=>Y(T.loops[i][1]+small*(p[1]-T.loops[i][1]))};
+  T.loops.forEach(([cx,cy,rx,ry],i)=>{
+    const g=el("g",{class:"loop",role:"button",tabindex:0},svg),shape={cx:X(cx),cy:Y(cy),rx:k*rx*small,ry:k*ry*small};
+    el("ellipse",{...shape,class:"ring"},g);const fill=el("ellipse",{...shape,class:"age"},g);el("ellipse",{...shape,class:"path"},g);
+    const heads=[.12,.62].map(u=>[u,el("path",{class:"head"},g)]);
+    txt(g,X(cx),Y(cy)+(four?6:4.5),i+1,{"text-anchor":"middle",class:four?"big":""});
+    g.addEventListener("click",()=>turnRound(i));
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();turnRound(i)}});
+    art.loops.push({g,fill,heads});
+  });
+  const top=el("g",{"pointer-events":"none"},svg);
+  art.links=T.pairs.map(()=>el("path",{class:"link"},top));
+  art.dots=T.loops.map(()=>el("circle",{r:four?7:5,class:"dot"},top));
+}
+/* everything that changes with the pattern */
+function paint(){
+  const T=Q.T,V=live(),kind=kindOf(T,V.turn),size=T===FOUR?9:6.5;
+  $$("map").dataset.kind=COLOR[kind];
+  art.loops.forEach(({g,heads},i)=>{
+    const s=V.turn[i];g.setAttribute("aria-label",`Robot ${i+1}, turns ${s>0?"anticlockwise":"clockwise"}. Turn it round.`);
+    for(const[u,h]of heads){const a=T.at[i](u),b=T.at[i](u+.002*s),x=art.X(i,a),y=art.Y(i,a),w=Math.atan2(art.Y(i,b)-y,art.X(i,b)-x);
+      const pt=(d,e)=>`${(x+d*Math.cos(w)-e*Math.sin(w)).toFixed(1)} ${(y+d*Math.sin(w)+e*Math.cos(w)).toFixed(1)}`;h.setAttribute("d",`M${pt(size,0)}L${pt(-size*.8,size*.85)}L${pt(-size*.8,-size*.85)}Z`)}
+  });
+  for(const[id,on]of[["four",T===FOUR],["grid",T===GRID],["same",kind==="same"],["opp",kind==="opposite"]])$$(id).setAttribute("aria-pressed",on);
+}
+const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function report(){
+  const T=Q.T,V=live(),kind=kindOf(T,V.turn),A=recall(T,T.loops.map(()=>1)),B=recall(T,T.opposite),C=recall(T,V.turn),own=V.own&&recall(T,V.own),four=T===FOUR;
+  const put=(id,r)=>{$$(id+"-mean").textContent=r?dec(r.mean):"\u2013";$$(id+"-peak").textContent=r?dec(r.peak):"\u2013"};
+  put("same",A);put("opp",B);put("own",kind==="own"?C:own);
+  for(const[id,k]of[["same","same"],["opp","opposite"],["own","own"]])$$("row-"+id).className=k===kind?"now":"";
+  const say=(x,y)=>{const e=$$("verdict");e.textContent=x+" ";const s=document.createElement("span");s.textContent=y||"";e.append(s)};
+  const less=(a,b)=>Math.round(100*(1-a/b)),both=r=>`${dec(r.mean)} laps old on average, ${dec(r.peak)} at worst.`;
+  if(!C)return say("Looking for good places on the loops \u2026");
+  if(kind==="same")return say(`All turn the same way: the oldest news is ${both(C)}`,four?"Now turn robots 2 and 4 round.":"Now let neighbours turn opposite ways.");
+  if(kind==="opposite")return say(`${four?"Two robots turned round":"Neighbours turn opposite ways"}: the oldest news is ${dec(C.mean)} instead of ${dec(A.mean)} laps old on average, ${dec(C.peak)} instead of ${dec(A.peak)} at worst.`,"Same speeds.");
+  /* name the pattern by the few robots in which it differs from a named one */
+  let who="Your pattern",few=5;
+  for(const[base,name]of[[T.loops.map(()=>1),"All the same way"],[T.opposite,"Opposite turns"]])for(const s of[1,-1]){const odd=base.flatMap((x,i)=>V.turn[i]===s*x?[]:[i+1]);if(odd.length<few){few=odd.length;who=`${name} except robot${odd.length>1?"s":""} ${list(odd)}`}}
+  say(`${who}: the oldest news is ${both(C)}`,C.peak<=B.peak+.004?"":`Opposite turns: ${dec(B.mean)} and ${dec(B.peak)}.`);
+}
+/* settled at the latest a few laps after all are in their places; sooner if the last whole lap shows the final values */
+function settle(V){const D=V.drive,R=recall(Q.T,V.turn);if(R&&D.t<D.settled&&D.t>D.there+1){const m=D.measured();if(Math.abs(m.peak-R.peak)<.008&&Math.abs(m.mean-R.mean)<.008)D.settled=D.t-1}}
+function status(){const V=live(),D=V.drive;settle(V);return V.busy?`looking for places, ${Math.round(100*V.busy)}%`:D.shift.some(x=>Math.abs(x)>1e-9)?"moving to the new places":D.t<D.settled?"settling":"settled"}
+/* the live curve: the last laps, one colour per pattern */
+function curve(){
+  const V=live(),D=V.drive,c=$$("curve"),W=c.parentNode.clientWidth,phone=innerWidth<=760,H=phone?190:230,k=Math.min(3,devicePixelRatio||1);if(W<60)return;
+  if(c.width!==Math.round(W*k)||c.height!==Math.round(H*k)){c.width=Math.round(W*k);c.height=Math.round(H*k);c.style.height=H+"px"}
+  const g=c.getContext("2d"),span=phone?4:6,x1=30,x2=W-72,y1=22,y2=H-36,t1=D.t,t0=t1-span;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);
+  const seen=D.saw.map((s,i)=>[...s,i+1<D.saw.length?D.saw[i+1][0]:t1]).filter(s=>s[3]>t0);
+  let need=Q.T.top;for(const[t,a,,e]of seen)need=Math.max(need,1.06*(a+e-t));Q.yTop=Q.yTop?Q.yTop+(need-Q.yTop)*.12:need;
+  const X=t=>x1+(t-t0)/span*(x2-x1),Y=a=>y2-a/Q.yTop*(y2-y1);
+  g.font='12px system-ui,-apple-system,"Segoe UI",sans-serif';g.lineWidth=1;g.textBaseline="middle";
+  for(const a of nice(Q.yTop,Q.T===FOUR?3:4)){g.strokeStyle=a?ink.grid:ink.axis;g.beginPath();g.moveTo(x1,Math.round(Y(a))+.5);g.lineTo(x2,Math.round(Y(a))+.5);g.stroke();g.fillStyle=ink.ink2;g.textAlign="right";g.fillText(String(a).replace(/^0\./,"."),x1-7,Y(a))}
+  g.textAlign="center";for(let t=Math.ceil(t0);t<=t1;t++)g.fillText(t,X(t),y2+13);g.fillText("laps driven",(x1+x2)/2,H-7);
+  g.save();g.beginPath();g.rect(x1,0,x2-x1+1.5,y2+1);g.clip();g.lineWidth=2;g.lineJoin="round";g.lineCap="round";
+  let prev=null,from=0;const names=[];
+  for(const[t,a,kind,e]of seen){
+    g.strokeStyle=ink[COLOR[kind]];g.beginPath();if(prev!==null){g.moveTo(X(t),Y(prev));g.lineTo(X(t),Y(a))}else g.moveTo(X(t),Y(a));g.lineTo(X(e),Y(a+e-t));g.stroke();prev=a+e-t;
+    const last=names[names.length-1];if(!last||last[0]!==kind)names.push([kind,Math.max(t,t0),e]);else last[2]=e;
+  }
+  g.restore();
+  const st=status(),R=recall(Q.T,V.turn),ok=R&&D.t>=D.settled;
+  if(ok){g.strokeStyle=ink.ink2;g.lineWidth=1.5;g.setLineDash([6,4]);g.beginPath();g.moveTo(X(Math.max(t0,D.settled)),Y(R.mean));g.lineTo(x2,Y(R.mean));g.stroke();g.setLineDash([]);
+    g.textAlign="left";g.fillStyle=ink.ink;let a=Y(R.peak),b=Y(R.mean);if(b-a<15){const m=(a+b)/2;a=m-7.5;b=m+7.5}g.fillText("peak "+dec(R.peak),x2+8,a);g.fillText("mean "+dec(R.mean),x2+8,b)}
+  /* name every pattern above its part of the curve */
+  g.textAlign="left";g.fillStyle=ink.ink2;
+  names.forEach(([kind,a,b],i)=>{const x=X(a),w=g.measureText(NAME[kind]).width;if(i){g.strokeStyle=ink.axis;g.lineWidth=1;g.beginPath();g.moveTo(Math.round(x)+.5,4);g.lineTo(Math.round(x)+.5,y2);g.stroke()}if(X(b)-x>w+8||i===names.length-1&&x+w+4<W)g.fillText(NAME[kind],x+(i?5:0),10)});
+  const e=$$("status");if(e.textContent!==st)e.textContent=st;
+  const tip=$$("tip");
+  if(Q.point==null)tip.style.display="none";
+  else{const x=Math.min(x2,Math.max(x1,Q.point)),t=t0+(x-x1)/(x2-x1)*span,a=D.at(t);g.strokeStyle=ink.ink2;g.lineWidth=1;g.beginPath();g.moveTo(x,y1);g.lineTo(x,y2);g.stroke();g.fillStyle=ink.ink;g.beginPath();g.arc(x,Y(a),4,0,TAU);g.fill();
+    tip.style.display="block";tip.textContent=`${dec(a)} laps old`;tip.style.left=Math.max(0,x+12+tip.offsetWidth>W?x-12-tip.offsetWidth:x+12)+"px";tip.style.top=y1+"px"}
+}
+function frameNow(){
+  const D=live().drive,T=Q.T;if(!D.xy)return;
+  D.xy.forEach((p,i)=>{const x=art.X(i,p),y=art.Y(i,p);art.dots[i].setAttribute("cx",x);art.dots[i].setAttribute("cy",y);art.loops[i].fill.style.opacity=Math.min(1,D.oldest(i)/T.worst)*.5});
+  T.pairs.forEach((p,e)=>{const on=D.in.includes(p),[a,b]=p,q=art.links[e];q.style.display=on?"":"none";if(on)q.setAttribute("d",`M${art.X(a,D.xy[a])} ${art.Y(a,D.xy[a])}L${art.X(b,D.xy[b])} ${art.Y(b,D.xy[b])}`)});
+  curve();
+}
+function tick(dt){if(!Q.visible)return;if(Q.playing){Q.due=(Q.due||0)+dt*Q.rate;const D=live().drive,k=Math.floor(Q.due/STEP);for(let i=0;i<k;i++)D.step();Q.due-=k*STEP}frameNow()}
+function init(){
+  start(FOUR);start(GRID);build();paint();report();
+  on("r-four","click",()=>show(FOUR));on("r-grid","click",()=>show(GRID));
+  on("r-same","click",()=>choose(Q.T.loops.map(()=>1)));on("r-opp","click",()=>choose(Q.T.opposite));
+  const play=()=>{$$("play").textContent=Q.playing?"Pause":"Play"};play();on("r-play","click",()=>{Q.playing=!Q.playing;play()});
+  on("r-rate","input",e=>{Q.rate=e.target.value/100});
+  const c=$$("curve");c.addEventListener("pointermove",e=>{Q.point=e.clientX-c.getBoundingClientRect().left});for(const x of["pointerleave","pointercancel"])c.addEventListener(x,()=>{Q.point=null});
+}
+
+/* ---- self-test: a second program that shares nothing with the one above but the numbers in FOUR and GRID. Phases come from the length of
+   the curve that the outer wheel draws; every pair of robots is compared at every instant; news is kept as one date per ordered pair. */
+function replay(T,turn,places,steps=3000,laps=9){
+  const n=T.n,N=20000,road=T.loops.map(([cx,cy,rx,ry])=>{
+    const pts=[],len=new Float64Array(N+1);let px=0,py=0;
+    for(let k=0;k<=N;k++){const a=2*Math.PI*k/N,c=Math.cos(a),s=Math.sin(a),h=Math.sqrt(ry*ry*c*c+rx*rx*s*s),wx=rx*c+T.axle/2*ry*c/h,wy=ry*s+T.axle/2*rx*s/h;pts.push([cx+rx*c,cy+ry*s]);if(k)len[k]=len[k-1]+Math.sqrt((wx-px)**2+(wy-py)**2);px=wx;py=wy}
+    const at=[];for(let q=0;q<steps;q++){let lo=0,hi=N;while(hi-lo>1){const c=(lo+hi)>>1;len[c]<=len[N]*q/steps?lo=c:hi=c}at.push(pts[lo])}return at});
+  const go=places.map((p,i)=>Math.round(p*steps)),date={};for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j)date[i+">"+j]=-99;
+  const names=[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>i+">"+j)),D=names.map(r=>r.map(()=>-99));let peak=0,total=0;
+  for(let q=0;q<laps*steps;q++){
+    const t=q/steps,p=road.map((r,i)=>r[(((turn[i]*(go[i]+q))%steps)+steps)%steps]),talk=[];
+    const age=()=>{let a=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j)a=Math.max(a,t-D[i][j]);return a};
+    if(q>=(laps-1)*steps)peak=Math.max(peak,age());
+    for(let i=0;i<n;i++)for(let j=0;j<i;j++){const dx=p[i][0]-p[j][0],dy=p[i][1]-p[j][1];if(dx*dx+dy*dy<=T.reach*T.reach)talk.push([i,j])}
+    for(let again=0;again<talk.length;again++)for(const[i,j]of talk){D[i][j]=D[j][i]=t;for(let k=0;k<n;k++)if(k!==i&&k!==j)D[i][k]=D[j][k]=Math.max(D[i][k],D[j][k])}
+    if(q>=(laps-1)*steps)total+=age()/steps;
+  }
+  return{peak,mean:total};
+}
+function selfTest(check){
+  let count=0,gap=0,seen=0,shown=0;const near=(a,b,d,what)=>check(Math.abs(a-b)<=d,`${what}: ${a.toFixed(4)}, expected ${b.toFixed(4)}`);
+  const patterns=[...Array(16).keys()].map(c=>[FOUR,[0,1,2,3].map(i=>c>>i&1?-1:1)]),r=random(5),flip=(t,...w)=>t.map((x,i)=>w.includes(i)?-x:x),ones=cells.map(()=>1),X=GRID.opposite;
+  for(const t of[ones,flip(ones,...cells),X,flip(X,...cells),flip(X,0),flip(X,1),flip(X,5),flip(X,2,8,15),flip(ones,6),ones.map(()=>r()<.5?1:-1)])patterns.push([GRID,t]);
+  let D=null;
+  for(const[T,turn]of patterns){
+    const a=find(T,turn),b=replay(T,turn,a.places),name=`${T.name} ${turn.map(x=>x>0?"+":"-").join("")}`;count++;
+    for(const k of["peak","mean"]){gap=Math.max(gap,Math.abs(a[k]-b[k]));near(a[k],b[k],.0015,name+" replay "+k)}
+    /* the robots on the screen: turn round from the pattern before, move, settle */
+    if(!D||D.T!==T)D=new Drive(T,T.loops.map(()=>1),T.same);
+    D.turnTo(turn,"own");D.moveTo(a.places,a.peak);D.advance(D.settled+1);const m=D.measured();shown++;
+    for(const k of["peak","mean"]){seen=Math.max(seen,Math.abs(a[k]-m[k]));near(m[k],a[k],.008,name+" on screen "+k)}
+  }
+  for(const[T,turn]of patterns)if(T===FOUR&&kindOf(T,turn)==="own"){const a=recall(T,turn);check(a.mean>.795&&a.mean<.875&&a.peak>1.045&&a.peak<1.125,`other directions on four loops: ${a.mean} ${a.peak}, docs/STATEMENTS.md S18 has .80 to .87 and 1.05 to 1.12`)}
+  const S4=recall(FOUR,[1,1,1,1]),O4=recall(FOUR,FOUR.opposite),SG=recall(GRID,ones),OG=recall(GRID,X);
+  near(S4.mean,1.03,.01,"paper, four loops, same way, mean");near(S4.peak,1.18,.01,"paper, four loops, same way, peak");near(O4.mean,.55,.01,"paper, four loops, turned, mean");near(O4.peak,.85,.01,"paper, four loops, turned, peak");
+  near(SG.peak,2.84,.005,"paper, 4 x 4, same way");near(OG.peak,2-Math.acos((2.02-.25)/2)/Math.PI,1e-6,"4 x 4, opposite turns, proved value");
+  return`which way round: ${count} patterns played again by a second program from positions, largest gap ${gap.toFixed(4)} laps; on screen ${seen.toFixed(4)} laps\n         four loops, mean ${S4.mean.toFixed(3)} and ${O4.mean.toFixed(3)}, peak ${S4.peak.toFixed(3)} and ${O4.peak.toFixed(3)} (paper, simulator with noise: 1.03 and .55, 1.18 and .85)\n         4 x 4 grid, peak ${SG.peak.toFixed(3)} and ${OG.peak.toFixed(3)} (paper: 2.84 and 1.85)`;
+}
+return{init,tick,selfTest,Q,find,replay,FOUR,GRID,choose,live,teams};
+})();
+
+/* ================= run ================= */
+let before=0,shown=true;
+function tick(now){
+  const dt=Math.min(.05,(now-before)/1000);before=now;
+  Round.tick(dt);
+  if(shown){if(S.playing){S.t+=dt*S.rate;view.A.player.advance(S.t);view.B.player.advance(S.t)}
+  draw("A",S.t,dt);draw("B",S.t,dt);view.place()}
+  requestAnimationFrame(tick);
+}
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on("n","input",e=>{S.n=+e.target.value;rebuild("team")});
+on("lo","input",e=>{S.lo=e.target.value/100;rebuild("team")});
+on("paper","click",()=>{S.n=11;rebuild("team")});
+on("seed","click",()=>{S.seed++;rebuild("team")});
+on("K","input",e=>{S.K=+e.target.value;rebuild("K")});
+on("v","input",e=>{S.match=false;S.v=e.target.value/100;rebuild("v")});
+on("match","change",e=>{S.match=e.target.checked;if(!S.match)S.v=1;rebuild("v")});
+on("rate","input",e=>{S.rate=e.target.value/10;labels()});
+on("play","click",()=>{S.playing=!S.playing;labels()});
+on("eps","change",e=>{S.eps=+e.target.value;computeScale();drawScale()});
+const dark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+const themed=()=>{readInk();$("theme").textContent=dark()?"Light":"Dark"};
+on("theme","click",()=>{document.documentElement.dataset.theme=dark()?"light":"dark";themed()});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themed);
+/* redraw whenever the page gets a new width, also when it is first laid out late */
+let width=-1;const refit=()=>{const x=$("plane").clientWidth;if(x&&x!==width){width=x;layout();drawPlane();if(view.scale)drawScale()}};
+setup("A");setup("B");themed();Round.init();rebuild("team");new ResizeObserver(refit).observe($("plane"));requestAnimationFrame(t=>{before=t;tick(t)});
+/* a panel rests while it is off the screen */
+if("IntersectionObserver"in window){const io=new IntersectionObserver(L=>L.forEach(e=>{if(e.target.id==="round")Round.Q.visible=e.isIntersecting;else shown=e.isIntersecting}));io.observe($("round"));io.observe($("waves"))}
+
+/* ================= self-test: open with ?test ================= */
+function selfTest(){
+  const out=[];let bad=0,plays=0,waves=0,equal=0,sooner11=0,worst={peak:0,dev:0};
+  const check=(ok,what)=>{if(!ok){bad++;if(bad<30)out.push("FAIL  "+what)}};
+  const play=(plan,name)=>{
+    const n=plan.w.length,P=new Player(plan,37.3+plays%7);P.advance(P.t+2*plan.period+1);plays++;
+    const a=P.peak(),d=P.dev();
+    if(plan.kind==="common"){worst.peak=Math.max(worst.peak,Math.abs(a-plan.peak));check(Math.abs(a-plan.peak)<1e-6,`${name}: oldest news played ${a} predicted ${plan.peak}`)}
+    else{check(a<=plan.peak+1e-6,`${name}: oldest news played ${a} above the promise ${plan.peak}`);waves++;if(a>plan.peak-1e-6)equal++;else if(n>=11)sooner11++}
+    {worst.dev=Math.max(worst.dev,Math.abs(d-plan.dev));check(Math.abs(d-plan.dev)<1e-6,`${name}: deviation played ${d} predicted ${plan.dev}`)}
+    check(a>=n/2-1e-6,`${name}: below the least possible`);
+    const l=provedLeast(plan.w,a+1e-9);check(l===null||d>=l-1e-6,`${name}: below the proved least deviation`);
+    check(P.fast<=1+1e-6&&P.slow>0,`${name}: speed limits ${P.slow} ${P.fast}`);
+    return[a,d];
+  };
+  for(const n of[5,6,11,24,37,60])for(const lo of[.1,.25,.6])for(const seed of[1,2,3]){
+    const w=makeTeam(n,lo,seed);
+    for(const K of[1,2,3,4,7,12]){
+      const p=wavePlan(w,K);play(p,`waves n=${n} slowest=${lo} team=${seed} K=${K}`);
+      check(p.dev<=3*n/K+1e-9,"above 3nW/K");
+      if(K===1)check(Math.abs(p.dev-commonDeviation(w,1))<1e-9,"K=1 is not max-consensus");
+    }
+    for(const v of[1,.8,.55,bestCommonSpeed(w,n/2+3)])play(commonPlan(w,v),`max-consensus n=${n} slowest=${lo} team=${seed} speed=${v}`);
+  }
+  for(const seed of[1,2])for(const eps of[.05,.1,.2,.5])for(const n of[50,500,5000]){const w=makeTeam(n,.25,seed),b=bestWave(w,1+Math.floor(eps*n/2+1e-9),64);check(b.dev<=6/eps,`6/eps broken at n=${n}`)}
+  for(const id of["A","B"]){const V=view[id].player;check(Math.abs(V.peak()-V.plan.peak)<1e-6&&Math.abs(V.dev()-V.plan.dev)<1e-6,"panel "+id+" on screen")}
+  const round=Round.selfTest(check);
+  out.unshift(`${bad?"FAILED "+bad:"PASSED"}   ${plays} teams played from positions; largest gap to the formula: deviation ${worst.dev.toExponential(1)}, oldest news of max-consensus ${worst.peak.toExponential(1)} laps\n         waves: oldest news never above n/2 + K - 1; equal to it in ${equal} of ${waves}, sooner by chance meetings in the rest (${sooner11} of them with 11 or more robots)`,"         "+round);
+  return{bad,plays,worst,text:out.join("\n")};
+}
+if(/[?&]test\b/.test(location.search)){const p=$("test");p.hidden=false;p.textContent="Testing \u2026";document.querySelector("header").after(p);setTimeout(()=>{const r=selfTest();window.selfTestResult=r;p.textContent=r.text},300)}
+</script>
+</body>
+</html>

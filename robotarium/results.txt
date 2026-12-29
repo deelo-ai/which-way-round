@@ -1,0 +1,102 @@
+
+Chain of eight loops, 12 random draws, 780 s each.  Least deviation any common rate can have: 6.0 +- 1.8
+
+  undisturbed
+  method                          in touch news age, s    peak age, s    deviation    first heard s  meetings
+  waves                           12/12    73.9 +- 7.2    88.2 +- 9.2    4.5 +- 0.9   81.8 +- 14.4   273
+  waves, calm setting             12/12    87.4 +- 11.3   113.6 +- 14.2  2.3 +- 0.4   95.0 +- 21.4   210
+  max-consensus as published      10/12    54.5 +- 3.8    61.4 +- 4.2    11.2 +- 2.6  193.6 +- 75.7  361
+  average-consensus as published   2/12    79.5 +- 3.5    91.2 +- 7.3    5.9 +- 1.8   382.1 +- 165.9 209
+  max-consensus, best phases      12/12    46.9 +- 3.4    53.7 +- 3.9    11.2 +- 2.6  60.4 +- 5.8    394
+  slowed to waves, mean           12/12    67.3 +- 11.6   77.2 +- 13.3   6.0 +- 1.8   75.7 +- 10.5   284
+  slowed to waves, peak           12/12    67.8 +- 12.3   77.8 +- 14.1   6.0 +- 1.8   76.8 +- 11.8   282
+  slowed to calm waves, mean      12/12    69.6 +- 14.7   79.8 +- 16.9   6.0 +- 1.8   78.1 +- 12.5   278
+  slowed to calm waves, peak      12/12    69.6 +- 14.7   79.8 +- 16.9   6.0 +- 1.8   78.1 +- 12.5   278
+    waves               against max-consensus as published  news age x 1.37 (1.11 to 1.50), peak x 1.45 (1.18 to 1.62), deviation x 0.42 (0.25 to 0.64); gentler in 12, fresher in 2 of 12
+    waves               against max-consensus, best phases  news age x 1.58 (1.38 to 1.82), peak x 1.64 (1.43 to 1.95), deviation x 0.42 (0.25 to 0.64); gentler in 12, fresher in 0 of 12
+    waves               against slowed to waves, mean       news age x 1.11 (1.00 to 1.33), peak x 1.16 (1.03 to 1.39), deviation x 0.79 (0.51 to 1.03); gentler in 10, fresher in 0 of 12
+    waves               against slowed to waves, peak       news age x 1.11 (0.97 to 1.33), peak x 1.15 (1.00 to 1.39), deviation x 0.79 (0.52 to 1.03); gentler in 10, fresher in 3 of 12
+    waves               deviate at least 1 % less than any common rate could: 10 of 12 draws
+    waves, calm setting against max-consensus as published  news age x 1.61 (1.15 to 1.82), peak x 1.86 (1.36 to 2.09), deviation x 0.21 (0.14 to 0.30); gentler in 12, fresher in 2 of 12
+    waves, calm setting against max-consensus, best phases  news age x 1.86 (1.49 to 2.21), peak x 2.12 (1.71 to 2.53), deviation x 0.21 (0.14 to 0.30); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, mean  news age x 1.28 (1.06 to 1.59), peak x 1.45 (1.18 to 1.82), deviation x 0.41 (0.28 to 0.68); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, peak  news age x 1.28 (1.06 to 1.59), peak x 1.45 (1.18 to 1.82), deviation x 0.41 (0.28 to 0.68); gentler in 12, fresher in 0 of 12
+    waves, calm setting deviate at least 1 % less than any common rate could: 12 of 12 draws
+
+  pose noise, wheel speed error and delay
+  method                          in touch news age, s    peak age, s    deviation    first heard s  meetings
+  waves                           12/12    73.9 +- 7.2    88.2 +- 9.2    4.6 +- 0.9   82.6 +- 14.1   273
+  waves, calm setting             12/12    87.4 +- 11.4   113.6 +- 14.2  2.4 +- 0.4   95.0 +- 21.4   210
+  max-consensus as published       8/12    67.8 +- 29.1   88.5 +- 54.6   11.2 +- 2.6  281.0 +- 136.5 343
+  average-consensus as published   0/12    -              -              5.9 +- 1.8   445.2 +- 188.2 202
+  max-consensus, best phases      12/12    46.9 +- 3.4    53.7 +- 3.9    11.2 +- 2.6  60.4 +- 5.8    394
+  slowed to waves, mean           12/12    67.4 +- 11.6   77.2 +- 13.3   6.1 +- 1.8   75.7 +- 10.5   284
+  slowed to waves, peak           12/12    67.9 +- 12.3   77.8 +- 14.1   6.0 +- 1.8   76.8 +- 11.8   282
+  slowed to calm waves, mean      12/12    69.7 +- 14.7   79.8 +- 16.8   6.0 +- 1.8   78.1 +- 12.5   278
+  slowed to calm waves, peak      12/12    69.7 +- 14.7   79.8 +- 16.8   6.0 +- 1.8   78.1 +- 12.5   278
+    waves               against max-consensus as published  news age x 1.21 (0.60 to 1.50), peak x 1.20 (0.43 to 1.59), deviation x 0.43 (0.26 to 0.64); gentler in 12, fresher in 5 of 12
+    waves               against max-consensus, best phases  news age x 1.58 (1.38 to 1.82), peak x 1.64 (1.43 to 1.95), deviation x 0.43 (0.26 to 0.64); gentler in 12, fresher in 0 of 12
+    waves               against slowed to waves, mean       news age x 1.11 (1.00 to 1.33), peak x 1.16 (1.03 to 1.39), deviation x 0.79 (0.52 to 1.03); gentler in 10, fresher in 0 of 12
+    waves               against slowed to waves, peak       news age x 1.11 (0.97 to 1.33), peak x 1.15 (1.00 to 1.39), deviation x 0.79 (0.53 to 1.03); gentler in 10, fresher in 3 of 12
+    waves               deviate at least 1 % less than any common rate could: 9 of 12 draws
+    waves, calm setting against max-consensus as published  news age x 1.44 (0.68 to 1.82), peak x 1.54 (0.56 to 2.07), deviation x 0.22 (0.15 to 0.30); gentler in 12, fresher in 5 of 12
+    waves, calm setting against max-consensus, best phases  news age x 1.86 (1.49 to 2.21), peak x 2.11 (1.71 to 2.53), deviation x 0.22 (0.15 to 0.30); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, mean  news age x 1.28 (1.06 to 1.59), peak x 1.45 (1.18 to 1.82), deviation x 0.42 (0.28 to 0.68); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, peak  news age x 1.28 (1.06 to 1.59), peak x 1.45 (1.18 to 1.82), deviation x 0.42 (0.28 to 0.68); gentler in 12, fresher in 0 of 12
+    waves, calm setting deviate at least 1 % less than any common rate could: 12 of 12 draws
+
+Four loops as in Fig. 9, 12 random draws, 780 s each.  Least deviation any common rate can have: 2.9 +- 0.9
+
+  undisturbed
+  method                          in touch news age, s    peak age, s    deviation    first heard s  meetings
+  waves                           12/12    20.5 +- 3.9    27.1 +- 5.7    2.7 +- 1.1   30.1 +- 4.9    125
+  waves, calm setting             12/12    27.9 +- 5.2    38.0 +- 6.9    1.4 +- 0.6   37.1 +- 8.3    95
+  max-consensus as published      12/12    27.0 +- 6.4    33.8 +- 8.7    4.6 +- 1.3   67.1 +- 20.7   144
+  average-consensus as published  11/12    36.0 +- 10.9   44.2 +- 15.2   3.0 +- 0.9   85.4 +- 26.1   99
+  max-consensus, best phases      12/12    18.2 +- 3.5    20.7 +- 4.0    4.6 +- 1.3   30.5 +- 4.6    180
+  slowed to waves, mean           12/12    20.6 +- 3.7    23.4 +- 4.2    3.8 +- 0.9   32.2 +- 4.5    159
+  slowed to waves, peak           12/12    23.3 +- 5.1    26.5 +- 5.8    3.2 +- 0.8   33.7 +- 4.1    143
+  slowed to calm waves, mean      12/12    24.1 +- 6.2    27.4 +- 7.0    3.1 +- 0.9   33.9 +- 4.7    140
+  slowed to calm waves, peak      12/12    27.2 +- 6.7    31.0 +- 7.6    3.0 +- 0.9   35.0 +- 4.8    124
+    waves               against max-consensus as published  news age x 0.79 (0.54 to 1.24), peak x 0.85 (0.58 to 1.25), deviation x 0.60 (0.16 to 0.91); gentler in 12, fresher in 9 of 12
+    waves               against max-consensus, best phases  news age x 1.14 (0.91 to 1.54), peak x 1.32 (1.09 to 1.82), deviation x 0.60 (0.16 to 0.91); gentler in 12, fresher in 3 of 12
+    waves               against slowed to waves, mean       news age x 0.99 (0.91 to 1.04), peak x 1.15 (1.05 to 1.23), deviation x 0.71 (0.24 to 1.00); gentler in 9, fresher in 3 of 12
+    waves               against slowed to waves, peak       news age x 0.89 (0.81 to 1.02), peak x 1.02 (1.00 to 1.13), deviation x 0.83 (0.32 to 1.00); gentler in 6, fresher in 10 of 12
+    waves               deviate at least 1 % less than any common rate could: 2 of 12 draws
+    waves, calm setting against max-consensus as published  news age x 1.08 (0.83 to 1.67), peak x 1.19 (0.88 to 1.81), deviation x 0.33 (0.13 to 0.81); gentler in 12, fresher in 7 of 12
+    waves, calm setting against max-consensus, best phases  news age x 1.54 (1.40 to 1.81), peak x 1.84 (1.69 to 2.15), deviation x 0.33 (0.13 to 0.81); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, mean  news age x 1.18 (1.00 to 1.38), peak x 1.41 (1.20 to 1.62), deviation x 0.50 (0.16 to 0.89); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, peak  news age x 1.06 (0.78 to 1.38), peak x 1.27 (1.00 to 1.57), deviation x 0.52 (0.16 to 0.89); gentler in 12, fresher in 6 of 12
+    waves, calm setting deviate at least 1 % less than any common rate could: 12 of 12 draws
+
+  pose noise, wheel speed error and delay
+  method                          in touch news age, s    peak age, s    deviation    first heard s  meetings
+  waves                           12/12    20.6 +- 3.9    27.2 +- 5.6    2.7 +- 1.1   30.1 +- 4.9    125
+  waves, calm setting             12/12    27.9 +- 5.2    38.1 +- 6.9    1.4 +- 0.6   37.1 +- 8.3    94
+  max-consensus as published      12/12    26.6 +- 6.2    33.4 +- 8.7    4.7 +- 1.3   63.8 +- 21.4   144
+  average-consensus as published  11/12    35.3 +- 11.6   43.8 +- 18.0   3.0 +- 0.9   83.9 +- 27.1   99
+  max-consensus, best phases      12/12    18.2 +- 3.5    20.7 +- 4.0    4.7 +- 1.3   30.5 +- 4.6    180
+  slowed to waves, mean           12/12    20.6 +- 3.6    23.5 +- 4.2    3.8 +- 0.9   32.2 +- 4.5    159
+  slowed to waves, peak           12/12    23.3 +- 5.1    26.6 +- 5.8    3.2 +- 0.8   33.7 +- 4.2    143
+  slowed to calm waves, mean      12/12    24.1 +- 6.2    27.5 +- 7.0    3.1 +- 0.9   33.9 +- 4.7    140
+  slowed to calm waves, peak      12/12    27.2 +- 6.7    31.0 +- 7.6    3.0 +- 0.9   35.1 +- 4.8    124
+    waves               against max-consensus as published  news age x 0.82 (0.54 to 1.51), peak x 0.88 (0.57 to 1.74), deviation x 0.60 (0.17 to 0.90); gentler in 12, fresher in 8 of 12
+    waves               against max-consensus, best phases  news age x 1.14 (0.91 to 1.54), peak x 1.32 (1.09 to 1.81), deviation x 0.60 (0.17 to 0.90); gentler in 12, fresher in 2 of 12
+    waves               against slowed to waves, mean       news age x 1.00 (0.91 to 1.04), peak x 1.15 (1.05 to 1.23), deviation x 0.71 (0.25 to 1.00); gentler in 9, fresher in 2 of 12
+    waves               against slowed to waves, peak       news age x 0.89 (0.81 to 1.02), peak x 1.03 (1.00 to 1.13), deviation x 0.83 (0.33 to 1.00); gentler in 6, fresher in 10 of 12
+    waves               deviate at least 1 % less than any common rate could: 2 of 12 draws
+    waves, calm setting against max-consensus as published  news age x 1.11 (0.80 to 1.77), peak x 1.22 (0.88 to 2.06), deviation x 0.34 (0.13 to 0.81); gentler in 12, fresher in 7 of 12
+    waves, calm setting against max-consensus, best phases  news age x 1.54 (1.40 to 1.81), peak x 1.84 (1.69 to 2.15), deviation x 0.34 (0.13 to 0.81); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, mean  news age x 1.18 (1.00 to 1.38), peak x 1.41 (1.20 to 1.62), deviation x 0.51 (0.16 to 0.89); gentler in 12, fresher in 0 of 12
+    waves, calm setting against slowed to calm waves, peak  news age x 1.06 (0.78 to 1.38), peak x 1.26 (1.00 to 1.57), deviation x 0.53 (0.16 to 0.89); gentler in 12, fresher in 6 of 12
+    waves, calm setting deviate at least 1 % less than any common rate could: 12 of 12 draws
+
+Safety and execution
+  undisturbed: 171 runs; simulator errors: too close 0, outside 0, wheels too fast 0; steps with barrier certificate 0
+    smallest distance of robot centres 0.204 m, of the points the simulator tests 0.203 m (limit 0.135 m)
+    beside the loop, after 5 s: largest 24.1 mm, rms of the worst run 0.9 mm; early or late along the loop: 3.8 mm, rms 0.3 mm
+    planned meetings of the waves kept: 8987 of 8987
+  disturbed: 171 runs; simulator errors: too close 0, outside 0, wheels too fast 0; steps with barrier certificate 0
+    smallest distance of robot centres 0.202 m, of the points the simulator tests 0.201 m (limit 0.135 m)
+    beside the loop, after 5 s: largest 22.2 mm, rms of the worst run 7.0 mm; early or late along the loop: 23.5 mm, rms 5.6 mm
+    planned meetings of the waves kept: 8987 of 8987

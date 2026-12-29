@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expresswaves"
+version = "0.1.0"
+description = "Timetables for robots on closed loops that exchange news only when they meet"
+readme = "docs/PLANNER.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Dylan Lowry" }]
+dependencies = ["numpy>=1.22", "scipy>=1.9"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+expresswaves = "expresswaves.cli:main"
+
+[tool.setuptools]
+packages = ["expresswaves"]      # the planner alone; the methods without a leader are a package of their own, in online/
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

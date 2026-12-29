@@ -1,0 +1,26 @@
+Runs of 780 s in the official simulator, each after the arena's own start-up drive; two layouts, four draws, three methods.  Simulation only.
+
+chain8 draw 0 waves   start-up 40 s, total 820 s | news age  95.5 s, deviation  1.88 laps/min | planned meetings kept 196 of 196 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+chain8 draw 0 max     start-up 40 s, total 820 s | news age  56.5 s, deviation  8.39 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+chain8 draw 0 slowed  start-up 40 s, total 820 s | news age  63.5 s, deviation  4.27 laps/min | planned meetings kept 282 of 282 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+chain8 draw 1 waves   start-up 41 s, total 821 s | news age 103.4 s, deviation  2.41 laps/min | planned meetings kept 122 of 122 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.221 m
+chain8 draw 1 max     start-up 41 s, total 821 s | news age  57.0 s, deviation 14.18 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.221 m
+chain8 draw 1 slowed  start-up 41 s, total 821 s | news age  98.0 s, deviation  6.52 laps/min | planned meetings kept 186 of 186 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+chain8 draw 2 waves   start-up 23 s, total 803 s | news age  95.1 s, deviation  1.89 laps/min | planned meetings kept 158 of 158 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+chain8 draw 2 max     start-up 23 s, total 803 s | news age  60.5 s, deviation  9.85 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.232 m
+chain8 draw 2 slowed  start-up 23 s, total 803 s | news age  74.6 s, deviation  3.63 laps/min | planned meetings kept 242 of 242 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+chain8 draw 3 waves   start-up 29 s, total 809 s | news age  80.9 s, deviation  2.07 laps/min | planned meetings kept 209 of 209 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+chain8 draw 3 max     start-up 29 s, total 809 s | news age  58.7 s, deviation  6.79 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.228 m
+chain8 draw 3 slowed  start-up 29 s, total 809 s | news age  65.3 s, deviation  4.93 laps/min | planned meetings kept 277 of 277 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+fig9   draw 0 waves   start-up 32 s, total 812 s | news age  27.7 s, deviation  1.78 laps/min | planned meetings kept 83 of 83 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.242 m
+fig9   draw 0 max     start-up 32 s, total 812 s | news age  19.2 s, deviation  3.51 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.223 m
+fig9   draw 0 slowed  start-up 32 s, total 812 s | news age  23.3 s, deviation  2.25 laps/min | planned meetings kept 134 of 134 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+fig9   draw 1 waves   start-up 22 s, total 802 s | news age  29.6 s, deviation  1.19 laps/min | planned meetings kept 133 of 133 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.216 m
+fig9   draw 1 max     start-up 22 s, total 802 s | news age  17.6 s, deviation  4.89 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.221 m
+fig9   draw 1 slowed  start-up 22 s, total 802 s | news age  21.4 s, deviation  3.53 laps/min | planned meetings kept 148 of 148 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.221 m
+fig9   draw 2 waves   start-up 23 s, total 803 s | news age  22.5 s, deviation  0.93 laps/min | planned meetings kept 100 of 100 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.222 m
+fig9   draw 2 max     start-up 23 s, total 803 s | news age  27.0 s, deviation  6.37 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m
+fig9   draw 2 slowed  start-up 23 s, total 803 s | news age  22.5 s, deviation  3.99 laps/min | planned meetings kept 141 of 141 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.221 m
+fig9   draw 3 waves   start-up 21 s, total 801 s | news age  26.6 s, deviation  1.44 laps/min | planned meetings kept 145 of 145 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.221 m
+fig9   draw 3 max     start-up 21 s, total 801 s | news age  27.0 s, deviation  5.14 laps/min | planned meetings kept 0 of 0 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.228 m
+fig9   draw 3 slowed  start-up 21 s, total 801 s | news age  19.6 s, deviation  3.67 laps/min | planned meetings kept 159 of 159 | simulator errors 0 0 0, barrier steps 0, smallest distance 0.220 m

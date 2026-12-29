@@ -1,0 +1,563 @@
+panel,what,robot_or_edge,start,end,speed,preferred_speed
+One slowed common speed,speed,1,-2,14.5,0.615385,0.608784
+One slowed common speed,speed,2,-2,14.5,0.615385,0.406487
+One slowed common speed,speed,3,-2,14.5,0.615385,0.383854
+One slowed common speed,speed,4,-2,14.5,0.615385,0.607714
+One slowed common speed,speed,5,-2,14.5,0.615385,0.783452
+One slowed common speed,speed,6,-2,14.5,0.615385,0.650098
+One slowed common speed,speed,7,-2,14.5,0.615385,0.953183
+One slowed common speed,speed,8,-2,14.5,0.615385,0.331319
+One slowed common speed,speed,9,-2,14.5,0.615385,0.443014
+One slowed common speed,speed,10,-2,14.5,0.615385,0.513577
+One slowed common speed,speed,11,-2,14.5,0.615385,0.926409
+One slowed common speed,speed,12,-2,14.5,0.615385,0.750712
+One slowed common speed,speed,13,-2,14.5,0.615385,0.384785
+One slowed common speed,speed,14,-2,14.5,0.615385,0.472148
+One slowed common speed,speed,15,-2,14.5,0.615385,0.975199
+One slowed common speed,speed,16,-2,14.5,0.615385,1
+One slowed common speed,news down,15,-1.625,-1.625,,
+One slowed common speed,news down,13,-1.625,-1.625,,
+One slowed common speed,news down,14,-0.8125,-0.8125,,
+One slowed common speed,news down,15,0,0,,
+One slowed common speed,news down,11,-1.625,-1.625,,
+One slowed common speed,news down,12,-0.8125,-0.8125,,
+One slowed common speed,news down,13,0,0,,
+One slowed common speed,news down,14,0.8125,0.8125,,
+One slowed common speed,news down,15,1.625,1.625,,
+One slowed common speed,news down,9,-1.625,-1.625,,
+One slowed common speed,news down,10,-0.8125,-0.8125,,
+One slowed common speed,news down,11,0,0,,
+One slowed common speed,news down,12,0.8125,0.8125,,
+One slowed common speed,news down,13,1.625,1.625,,
+One slowed common speed,news down,14,2.4375,2.4375,,
+One slowed common speed,news down,15,3.25,3.25,,
+One slowed common speed,news down,7,-1.625,-1.625,,
+One slowed common speed,news down,8,-0.8125,-0.8125,,
+One slowed common speed,news down,9,0,0,,
+One slowed common speed,news down,10,0.8125,0.8125,,
+One slowed common speed,news down,11,1.625,1.625,,
+One slowed common speed,news down,12,2.4375,2.4375,,
+One slowed common speed,news down,13,3.25,3.25,,
+One slowed common speed,news down,14,4.0625,4.0625,,
+One slowed common speed,news down,15,4.875,4.875,,
+One slowed common speed,news down,5,-1.625,-1.625,,
+One slowed common speed,news down,6,-0.8125,-0.8125,,
+One slowed common speed,news down,7,0,0,,
+One slowed common speed,news down,8,0.8125,0.8125,,
+One slowed common speed,news down,9,1.625,1.625,,
+One slowed common speed,news down,10,2.4375,2.4375,,
+One slowed common speed,news down,11,3.25,3.25,,
+One slowed common speed,news down,12,4.0625,4.0625,,
+One slowed common speed,news down,13,4.875,4.875,,
+One slowed common speed,news down,14,5.6875,5.6875,,
+One slowed common speed,news down,15,6.5,6.5,,
+One slowed common speed,news down,3,-1.625,-1.625,,
+One slowed common speed,news down,4,-0.8125,-0.8125,,
+One slowed common speed,news down,5,0,0,,
+One slowed common speed,news down,6,0.8125,0.8125,,
+One slowed common speed,news down,7,1.625,1.625,,
+One slowed common speed,news down,8,2.4375,2.4375,,
+One slowed common speed,news down,9,3.25,3.25,,
+One slowed common speed,news down,10,4.0625,4.0625,,
+One slowed common speed,news down,11,4.875,4.875,,
+One slowed common speed,news down,12,5.6875,5.6875,,
+One slowed common speed,news down,13,6.5,6.5,,
+One slowed common speed,news down,14,7.3125,7.3125,,
+One slowed common speed,news down,15,8.125,8.125,,
+One slowed common speed,news down,1,-1.625,-1.625,,
+One slowed common speed,news down,2,-0.8125,-0.8125,,
+One slowed common speed,news down,3,0,0,,
+One slowed common speed,news down,4,0.8125,0.8125,,
+One slowed common speed,news down,5,1.625,1.625,,
+One slowed common speed,news down,6,2.4375,2.4375,,
+One slowed common speed,news down,7,3.25,3.25,,
+One slowed common speed,news down,8,4.0625,4.0625,,
+One slowed common speed,news down,9,4.875,4.875,,
+One slowed common speed,news down,10,5.6875,5.6875,,
+One slowed common speed,news down,11,6.5,6.5,,
+One slowed common speed,news down,12,7.3125,7.3125,,
+One slowed common speed,news down,13,8.125,8.125,,
+One slowed common speed,news down,14,8.9375,8.9375,,
+One slowed common speed,news down,15,9.75,9.75,,
+One slowed common speed,news down,1,0,0,,
+One slowed common speed,news down,2,0.8125,0.8125,,
+One slowed common speed,news down,3,1.625,1.625,,
+One slowed common speed,news down,4,2.4375,2.4375,,
+One slowed common speed,news down,5,3.25,3.25,,
+One slowed common speed,news down,6,4.0625,4.0625,,
+One slowed common speed,news down,7,4.875,4.875,,
+One slowed common speed,news down,8,5.6875,5.6875,,
+One slowed common speed,news down,9,6.5,6.5,,
+One slowed common speed,news down,10,7.3125,7.3125,,
+One slowed common speed,news down,11,8.125,8.125,,
+One slowed common speed,news down,12,8.9375,8.9375,,
+One slowed common speed,news down,13,9.75,9.75,,
+One slowed common speed,news down,14,10.5625,10.5625,,
+One slowed common speed,news down,15,11.375,11.375,,
+One slowed common speed,news down,1,1.625,1.625,,
+One slowed common speed,news down,2,2.4375,2.4375,,
+One slowed common speed,news down,3,3.25,3.25,,
+One slowed common speed,news down,4,4.0625,4.0625,,
+One slowed common speed,news down,5,4.875,4.875,,
+One slowed common speed,news down,6,5.6875,5.6875,,
+One slowed common speed,news down,7,6.5,6.5,,
+One slowed common speed,news down,8,7.3125,7.3125,,
+One slowed common speed,news down,9,8.125,8.125,,
+One slowed common speed,news down,10,8.9375,8.9375,,
+One slowed common speed,news down,11,9.75,9.75,,
+One slowed common speed,news down,12,10.5625,10.5625,,
+One slowed common speed,news down,13,11.375,11.375,,
+One slowed common speed,news down,14,12.1875,12.1875,,
+One slowed common speed,news down,15,13,13,,
+One slowed common speed,news down,1,3.25,3.25,,
+One slowed common speed,news down,2,4.0625,4.0625,,
+One slowed common speed,news down,3,4.875,4.875,,
+One slowed common speed,news down,4,5.6875,5.6875,,
+One slowed common speed,news down,5,6.5,6.5,,
+One slowed common speed,news down,6,7.3125,7.3125,,
+One slowed common speed,news down,7,8.125,8.125,,
+One slowed common speed,news down,8,8.9375,8.9375,,
+One slowed common speed,news down,9,9.75,9.75,,
+One slowed common speed,news down,10,10.5625,10.5625,,
+One slowed common speed,news down,11,11.375,11.375,,
+One slowed common speed,news down,12,12.1875,12.1875,,
+One slowed common speed,news down,13,13,13,,
+One slowed common speed,news down,14,13.8125,13.8125,,
+One slowed common speed,news down,1,4.875,4.875,,
+One slowed common speed,news down,2,5.6875,5.6875,,
+One slowed common speed,news down,3,6.5,6.5,,
+One slowed common speed,news down,4,7.3125,7.3125,,
+One slowed common speed,news down,5,8.125,8.125,,
+One slowed common speed,news down,6,8.9375,8.9375,,
+One slowed common speed,news down,7,9.75,9.75,,
+One slowed common speed,news down,8,10.5625,10.5625,,
+One slowed common speed,news down,9,11.375,11.375,,
+One slowed common speed,news down,10,12.1875,12.1875,,
+One slowed common speed,news down,11,13,13,,
+One slowed common speed,news down,12,13.8125,13.8125,,
+One slowed common speed,news down,1,6.5,6.5,,
+One slowed common speed,news down,2,7.3125,7.3125,,
+One slowed common speed,news down,3,8.125,8.125,,
+One slowed common speed,news down,4,8.9375,8.9375,,
+One slowed common speed,news down,5,9.75,9.75,,
+One slowed common speed,news down,6,10.5625,10.5625,,
+One slowed common speed,news down,7,11.375,11.375,,
+One slowed common speed,news down,8,12.1875,12.1875,,
+One slowed common speed,news down,9,13,13,,
+One slowed common speed,news down,10,13.8125,13.8125,,
+One slowed common speed,news down,1,8.125,8.125,,
+One slowed common speed,news down,2,8.9375,8.9375,,
+One slowed common speed,news down,3,9.75,9.75,,
+One slowed common speed,news down,4,10.5625,10.5625,,
+One slowed common speed,news down,5,11.375,11.375,,
+One slowed common speed,news down,6,12.1875,12.1875,,
+One slowed common speed,news down,7,13,13,,
+One slowed common speed,news down,8,13.8125,13.8125,,
+One slowed common speed,news down,1,9.75,9.75,,
+One slowed common speed,news down,2,10.5625,10.5625,,
+One slowed common speed,news down,3,11.375,11.375,,
+One slowed common speed,news down,4,12.1875,12.1875,,
+One slowed common speed,news down,5,13,13,,
+One slowed common speed,news down,6,13.8125,13.8125,,
+One slowed common speed,news down,1,11.375,11.375,,
+One slowed common speed,news down,2,12.1875,12.1875,,
+One slowed common speed,news down,3,13,13,,
+One slowed common speed,news down,4,13.8125,13.8125,,
+One slowed common speed,news down,1,13,13,,
+One slowed common speed,news down,2,13.8125,13.8125,,
+One slowed common speed,news up,1,-1.625,-1.625,,
+One slowed common speed,news up,1,0,0,,
+One slowed common speed,news up,2,-0.8125,-0.8125,,
+One slowed common speed,news up,3,-1.625,-1.625,,
+One slowed common speed,news up,1,1.625,1.625,,
+One slowed common speed,news up,2,0.8125,0.8125,,
+One slowed common speed,news up,3,0,0,,
+One slowed common speed,news up,4,-0.8125,-0.8125,,
+One slowed common speed,news up,5,-1.625,-1.625,,
+One slowed common speed,news up,1,3.25,3.25,,
+One slowed common speed,news up,2,2.4375,2.4375,,
+One slowed common speed,news up,3,1.625,1.625,,
+One slowed common speed,news up,4,0.8125,0.8125,,
+One slowed common speed,news up,5,0,0,,
+One slowed common speed,news up,6,-0.8125,-0.8125,,
+One slowed common speed,news up,7,-1.625,-1.625,,
+One slowed common speed,news up,1,4.875,4.875,,
+One slowed common speed,news up,2,4.0625,4.0625,,
+One slowed common speed,news up,3,3.25,3.25,,
+One slowed common speed,news up,4,2.4375,2.4375,,
+One slowed common speed,news up,5,1.625,1.625,,
+One slowed common speed,news up,6,0.8125,0.8125,,
+One slowed common speed,news up,7,0,0,,
+One slowed common speed,news up,8,-0.8125,-0.8125,,
+One slowed common speed,news up,9,-1.625,-1.625,,
+One slowed common speed,news up,1,6.5,6.5,,
+One slowed common speed,news up,2,5.6875,5.6875,,
+One slowed common speed,news up,3,4.875,4.875,,
+One slowed common speed,news up,4,4.0625,4.0625,,
+One slowed common speed,news up,5,3.25,3.25,,
+One slowed common speed,news up,6,2.4375,2.4375,,
+One slowed common speed,news up,7,1.625,1.625,,
+One slowed common speed,news up,8,0.8125,0.8125,,
+One slowed common speed,news up,9,0,0,,
+One slowed common speed,news up,10,-0.8125,-0.8125,,
+One slowed common speed,news up,11,-1.625,-1.625,,
+One slowed common speed,news up,1,8.125,8.125,,
+One slowed common speed,news up,2,7.3125,7.3125,,
+One slowed common speed,news up,3,6.5,6.5,,
+One slowed common speed,news up,4,5.6875,5.6875,,
+One slowed common speed,news up,5,4.875,4.875,,
+One slowed common speed,news up,6,4.0625,4.0625,,
+One slowed common speed,news up,7,3.25,3.25,,
+One slowed common speed,news up,8,2.4375,2.4375,,
+One slowed common speed,news up,9,1.625,1.625,,
+One slowed common speed,news up,10,0.8125,0.8125,,
+One slowed common speed,news up,11,0,0,,
+One slowed common speed,news up,12,-0.8125,-0.8125,,
+One slowed common speed,news up,13,-1.625,-1.625,,
+One slowed common speed,news up,1,9.75,9.75,,
+One slowed common speed,news up,2,8.9375,8.9375,,
+One slowed common speed,news up,3,8.125,8.125,,
+One slowed common speed,news up,4,7.3125,7.3125,,
+One slowed common speed,news up,5,6.5,6.5,,
+One slowed common speed,news up,6,5.6875,5.6875,,
+One slowed common speed,news up,7,4.875,4.875,,
+One slowed common speed,news up,8,4.0625,4.0625,,
+One slowed common speed,news up,9,3.25,3.25,,
+One slowed common speed,news up,10,2.4375,2.4375,,
+One slowed common speed,news up,11,1.625,1.625,,
+One slowed common speed,news up,12,0.8125,0.8125,,
+One slowed common speed,news up,13,0,0,,
+One slowed common speed,news up,14,-0.8125,-0.8125,,
+One slowed common speed,news up,15,-1.625,-1.625,,
+One slowed common speed,news up,1,11.375,11.375,,
+One slowed common speed,news up,2,10.5625,10.5625,,
+One slowed common speed,news up,3,9.75,9.75,,
+One slowed common speed,news up,4,8.9375,8.9375,,
+One slowed common speed,news up,5,8.125,8.125,,
+One slowed common speed,news up,6,7.3125,7.3125,,
+One slowed common speed,news up,7,6.5,6.5,,
+One slowed common speed,news up,8,5.6875,5.6875,,
+One slowed common speed,news up,9,4.875,4.875,,
+One slowed common speed,news up,10,4.0625,4.0625,,
+One slowed common speed,news up,11,3.25,3.25,,
+One slowed common speed,news up,12,2.4375,2.4375,,
+One slowed common speed,news up,13,1.625,1.625,,
+One slowed common speed,news up,14,0.8125,0.8125,,
+One slowed common speed,news up,15,0,0,,
+One slowed common speed,news up,1,13,13,,
+One slowed common speed,news up,2,12.1875,12.1875,,
+One slowed common speed,news up,3,11.375,11.375,,
+One slowed common speed,news up,4,10.5625,10.5625,,
+One slowed common speed,news up,5,9.75,9.75,,
+One slowed common speed,news up,6,8.9375,8.9375,,
+One slowed common speed,news up,7,8.125,8.125,,
+One slowed common speed,news up,8,7.3125,7.3125,,
+One slowed common speed,news up,9,6.5,6.5,,
+One slowed common speed,news up,10,5.6875,5.6875,,
+One slowed common speed,news up,11,4.875,4.875,,
+One slowed common speed,news up,12,4.0625,4.0625,,
+One slowed common speed,news up,13,3.25,3.25,,
+One slowed common speed,news up,14,2.4375,2.4375,,
+One slowed common speed,news up,15,1.625,1.625,,
+One slowed common speed,news up,2,13.8125,13.8125,,
+One slowed common speed,news up,3,13,13,,
+One slowed common speed,news up,4,12.1875,12.1875,,
+One slowed common speed,news up,5,11.375,11.375,,
+One slowed common speed,news up,6,10.5625,10.5625,,
+One slowed common speed,news up,7,9.75,9.75,,
+One slowed common speed,news up,8,8.9375,8.9375,,
+One slowed common speed,news up,9,8.125,8.125,,
+One slowed common speed,news up,10,7.3125,7.3125,,
+One slowed common speed,news up,11,6.5,6.5,,
+One slowed common speed,news up,12,5.6875,5.6875,,
+One slowed common speed,news up,13,4.875,4.875,,
+One slowed common speed,news up,14,4.0625,4.0625,,
+One slowed common speed,news up,15,3.25,3.25,,
+One slowed common speed,news up,4,13.8125,13.8125,,
+One slowed common speed,news up,5,13,13,,
+One slowed common speed,news up,6,12.1875,12.1875,,
+One slowed common speed,news up,7,11.375,11.375,,
+One slowed common speed,news up,8,10.5625,10.5625,,
+One slowed common speed,news up,9,9.75,9.75,,
+One slowed common speed,news up,10,8.9375,8.9375,,
+One slowed common speed,news up,11,8.125,8.125,,
+One slowed common speed,news up,12,7.3125,7.3125,,
+One slowed common speed,news up,13,6.5,6.5,,
+One slowed common speed,news up,14,5.6875,5.6875,,
+One slowed common speed,news up,15,4.875,4.875,,
+One slowed common speed,news up,6,13.8125,13.8125,,
+One slowed common speed,news up,7,13,13,,
+One slowed common speed,news up,8,12.1875,12.1875,,
+One slowed common speed,news up,9,11.375,11.375,,
+One slowed common speed,news up,10,10.5625,10.5625,,
+One slowed common speed,news up,11,9.75,9.75,,
+One slowed common speed,news up,12,8.9375,8.9375,,
+One slowed common speed,news up,13,8.125,8.125,,
+One slowed common speed,news up,14,7.3125,7.3125,,
+One slowed common speed,news up,15,6.5,6.5,,
+One slowed common speed,news up,8,13.8125,13.8125,,
+One slowed common speed,news up,9,13,13,,
+One slowed common speed,news up,10,12.1875,12.1875,,
+One slowed common speed,news up,11,11.375,11.375,,
+One slowed common speed,news up,12,10.5625,10.5625,,
+One slowed common speed,news up,13,9.75,9.75,,
+One slowed common speed,news up,14,8.9375,8.9375,,
+One slowed common speed,news up,15,8.125,8.125,,
+One slowed common speed,news up,10,13.8125,13.8125,,
+One slowed common speed,news up,11,13,13,,
+One slowed common speed,news up,12,12.1875,12.1875,,
+One slowed common speed,news up,13,11.375,11.375,,
+One slowed common speed,news up,14,10.5625,10.5625,,
+One slowed common speed,news up,15,9.75,9.75,,
+One slowed common speed,news up,12,13.8125,13.8125,,
+One slowed common speed,news up,13,13,13,,
+One slowed common speed,news up,14,12.1875,12.1875,,
+One slowed common speed,news up,15,11.375,11.375,,
+One slowed common speed,news up,14,13.8125,13.8125,,
+One slowed common speed,news up,15,13,13,,
+Express waves,speed,1,-2,0,0.666667,0.608784
+Express waves,speed,1,0,3,0.666667,0.608784
+Express waves,speed,1,3,6,0.666667,0.608784
+Express waves,speed,1,6,9,0.666667,0.608784
+Express waves,speed,1,9,12,0.666667,0.608784
+Express waves,speed,1,12,14.5,0.666667,0.608784
+Express waves,speed,2,-2,0,0.333333,0.406487
+Express waves,speed,2,0,0.5,1,0.406487
+Express waves,speed,2,0.5,2.5,0.5,0.406487
+Express waves,speed,2,2.5,3,1,0.406487
+Express waves,speed,2,3,6,0.333333,0.406487
+Express waves,speed,2,6,6.5,1,0.406487
+Express waves,speed,2,6.5,8.5,0.5,0.406487
+Express waves,speed,2,8.5,9,1,0.406487
+Express waves,speed,2,9,12,0.333333,0.406487
+Express waves,speed,2,12,12.5,1,0.406487
+Express waves,speed,2,12.5,14.5,0.5,0.406487
+Express waves,speed,3,-2,0.5,0.5,0.383854
+Express waves,speed,3,0.5,1,1,0.383854
+Express waves,speed,3,1,2,1,0.383854
+Express waves,speed,3,2,2.5,1,0.383854
+Express waves,speed,3,2.5,6.5,0.5,0.383854
+Express waves,speed,3,6.5,7,1,0.383854
+Express waves,speed,3,7,8,1,0.383854
+Express waves,speed,3,8,8.5,1,0.383854
+Express waves,speed,3,8.5,12.5,0.5,0.383854
+Express waves,speed,3,12.5,13,1,0.383854
+Express waves,speed,3,13,14,1,0.383854
+Express waves,speed,3,14,14.5,1,0.383854
+Express waves,speed,4,-2,1,0.6,0.607714
+Express waves,speed,4,1,1.5,1,0.607714
+Express waves,speed,4,1.5,2,1,0.607714
+Express waves,speed,4,2,7,0.6,0.607714
+Express waves,speed,4,7,7.5,1,0.607714
+Express waves,speed,4,7.5,8,1,0.607714
+Express waves,speed,4,8,13,0.6,0.607714
+Express waves,speed,4,13,13.5,1,0.607714
+Express waves,speed,4,13.5,14,1,0.607714
+Express waves,speed,4,14,14.5,0.6,0.607714
+Express waves,speed,5,-2,1,0.8,0.783452
+Express waves,speed,5,1,1.5,1,0.783452
+Express waves,speed,5,1.5,2,1,0.783452
+Express waves,speed,5,2,7,0.8,0.783452
+Express waves,speed,5,7,7.5,1,0.783452
+Express waves,speed,5,7.5,8,1,0.783452
+Express waves,speed,5,8,13,0.8,0.783452
+Express waves,speed,5,13,13.5,1,0.783452
+Express waves,speed,5,13.5,14,1,0.783452
+Express waves,speed,5,14,14.5,0.8,0.783452
+Express waves,speed,6,-2,0.5,0.75,0.650098
+Express waves,speed,6,0.5,1,1,0.650098
+Express waves,speed,6,1,2,1,0.650098
+Express waves,speed,6,2,2.5,1,0.650098
+Express waves,speed,6,2.5,6.5,0.75,0.650098
+Express waves,speed,6,6.5,7,1,0.650098
+Express waves,speed,6,7,8,1,0.650098
+Express waves,speed,6,8,8.5,1,0.650098
+Express waves,speed,6,8.5,12.5,0.75,0.650098
+Express waves,speed,6,12.5,13,1,0.650098
+Express waves,speed,6,13,14,1,0.650098
+Express waves,speed,6,14,14.5,1,0.650098
+Express waves,speed,7,-2,0,1,0.953183
+Express waves,speed,7,0,0.5,1,0.953183
+Express waves,speed,7,0.5,2.5,1,0.953183
+Express waves,speed,7,2.5,3,1,0.953183
+Express waves,speed,7,3,6,1,0.953183
+Express waves,speed,7,6,6.5,1,0.953183
+Express waves,speed,7,6.5,8.5,1,0.953183
+Express waves,speed,7,8.5,9,1,0.953183
+Express waves,speed,7,9,12,1,0.953183
+Express waves,speed,7,12,12.5,1,0.953183
+Express waves,speed,7,12.5,14.5,1,0.953183
+Express waves,speed,8,-2,-0.5,0.5,0.331319
+Express waves,speed,8,-0.5,0,1,0.331319
+Express waves,speed,8,0,3,0.333333,0.331319
+Express waves,speed,8,3,3.5,1,0.331319
+Express waves,speed,8,3.5,5.5,0.5,0.331319
+Express waves,speed,8,5.5,6,1,0.331319
+Express waves,speed,8,6,9,0.333333,0.331319
+Express waves,speed,8,9,9.5,1,0.331319
+Express waves,speed,8,9.5,11.5,0.5,0.331319
+Express waves,speed,8,11.5,12,1,0.331319
+Express waves,speed,8,12,14.5,0.333333,0.331319
+Express waves,speed,9,-2,-1,1,0.443014
+Express waves,speed,9,-1,-0.5,1,0.443014
+Express waves,speed,9,-0.5,3.5,0.5,0.443014
+Express waves,speed,9,3.5,4,1,0.443014
+Express waves,speed,9,4,5,1,0.443014
+Express waves,speed,9,5,5.5,1,0.443014
+Express waves,speed,9,5.5,9.5,0.5,0.443014
+Express waves,speed,9,9.5,10,1,0.443014
+Express waves,speed,9,10,11,1,0.443014
+Express waves,speed,9,11,11.5,1,0.443014
+Express waves,speed,9,11.5,14.5,0.5,0.443014
+Express waves,speed,10,-2,-1,1,0.513577
+Express waves,speed,10,-1,4,0.6,0.513577
+Express waves,speed,10,4,5,1,0.513577
+Express waves,speed,10,5,10,0.6,0.513577
+Express waves,speed,10,10,11,1,0.513577
+Express waves,speed,10,11,14.5,0.6,0.513577
+Express waves,speed,11,-2,-1.5,1,0.926409
+Express waves,speed,11,-1.5,-1,1,0.926409
+Express waves,speed,11,-1,4,1,0.926409
+Express waves,speed,11,4,4.5,1,0.926409
+Express waves,speed,11,4.5,5,1,0.926409
+Express waves,speed,11,5,10,1,0.926409
+Express waves,speed,11,10,10.5,1,0.926409
+Express waves,speed,11,10.5,11,1,0.926409
+Express waves,speed,11,11,14.5,1,0.926409
+Express waves,speed,12,-2,-1,1,0.750712
+Express waves,speed,12,-1,-0.5,1,0.750712
+Express waves,speed,12,-0.5,3.5,0.75,0.750712
+Express waves,speed,12,3.5,4,1,0.750712
+Express waves,speed,12,4,5,1,0.750712
+Express waves,speed,12,5,5.5,1,0.750712
+Express waves,speed,12,5.5,9.5,0.75,0.750712
+Express waves,speed,12,9.5,10,1,0.750712
+Express waves,speed,12,10,11,1,0.750712
+Express waves,speed,12,11,11.5,1,0.750712
+Express waves,speed,12,11.5,14.5,0.75,0.750712
+Express waves,speed,13,-2,-0.5,0.5,0.384785
+Express waves,speed,13,-0.5,0,1,0.384785
+Express waves,speed,13,0,3,0.333333,0.384785
+Express waves,speed,13,3,3.5,1,0.384785
+Express waves,speed,13,3.5,5.5,0.5,0.384785
+Express waves,speed,13,5.5,6,1,0.384785
+Express waves,speed,13,6,9,0.333333,0.384785
+Express waves,speed,13,9,9.5,1,0.384785
+Express waves,speed,13,9.5,11.5,0.5,0.384785
+Express waves,speed,13,11.5,12,1,0.384785
+Express waves,speed,13,12,14.5,0.333333,0.384785
+Express waves,speed,14,-2,0,0.333333,0.472148
+Express waves,speed,14,0,0.5,1,0.472148
+Express waves,speed,14,0.5,2.5,0.5,0.472148
+Express waves,speed,14,2.5,3,1,0.472148
+Express waves,speed,14,3,6,0.333333,0.472148
+Express waves,speed,14,6,6.5,1,0.472148
+Express waves,speed,14,6.5,8.5,0.5,0.472148
+Express waves,speed,14,8.5,9,1,0.472148
+Express waves,speed,14,9,12,0.333333,0.472148
+Express waves,speed,14,12,12.5,1,0.472148
+Express waves,speed,14,12.5,14.5,0.5,0.472148
+Express waves,speed,15,-2,0.5,1,0.975199
+Express waves,speed,15,0.5,1,1,0.975199
+Express waves,speed,15,1,2,1,0.975199
+Express waves,speed,15,2,2.5,1,0.975199
+Express waves,speed,15,2.5,6.5,1,0.975199
+Express waves,speed,15,6.5,7,1,0.975199
+Express waves,speed,15,7,8,1,0.975199
+Express waves,speed,15,8,8.5,1,0.975199
+Express waves,speed,15,8.5,12.5,1,0.975199
+Express waves,speed,15,12.5,13,1,0.975199
+Express waves,speed,15,13,14,1,0.975199
+Express waves,speed,15,14,14.5,1,0.975199
+Express waves,speed,16,-2,1,1,1
+Express waves,speed,16,1,2,1,1
+Express waves,speed,16,2,7,1,1
+Express waves,speed,16,7,8,1,1
+Express waves,speed,16,8,13,1,1
+Express waves,speed,16,13,14,1,1
+Express waves,speed,16,14,14.5,1,1
+Express waves,news down,9,-2,-2,,
+Express waves,news down,10,-1.5,-1.5,,
+Express waves,news down,11,-1,-1,,
+Express waves,news down,12,-0.5,-0.5,,
+Express waves,news down,13,0,0,,
+Express waves,news down,14,0.5,0.5,,
+Express waves,news down,15,1,1,,
+Express waves,news down,1,0,0,,
+Express waves,news down,2,0.5,0.5,,
+Express waves,news down,3,1,1,,
+Express waves,news down,4,1.5,1.5,,
+Express waves,news down,5,2,2,,
+Express waves,news down,6,2.5,2.5,,
+Express waves,news down,7,3,3,,
+Express waves,news down,8,3.5,3.5,,
+Express waves,news down,9,4,4,,
+Express waves,news down,10,4.5,4.5,,
+Express waves,news down,11,5,5,,
+Express waves,news down,12,5.5,5.5,,
+Express waves,news down,13,6,6,,
+Express waves,news down,14,6.5,6.5,,
+Express waves,news down,15,7,7,,
+Express waves,news down,1,6,6,,
+Express waves,news down,2,6.5,6.5,,
+Express waves,news down,3,7,7,,
+Express waves,news down,4,7.5,7.5,,
+Express waves,news down,5,8,8,,
+Express waves,news down,6,8.5,8.5,,
+Express waves,news down,7,9,9,,
+Express waves,news down,8,9.5,9.5,,
+Express waves,news down,9,10,10,,
+Express waves,news down,10,10.5,10.5,,
+Express waves,news down,11,11,11,,
+Express waves,news down,12,11.5,11.5,,
+Express waves,news down,13,12,12,,
+Express waves,news down,14,12.5,12.5,,
+Express waves,news down,15,13,13,,
+Express waves,news down,1,12,12,,
+Express waves,news down,2,12.5,12.5,,
+Express waves,news down,3,13,13,,
+Express waves,news down,4,13.5,13.5,,
+Express waves,news down,5,14,14,,
+Express waves,news down,6,14.5,14.5,,
+Express waves,news up,1,3,3,,
+Express waves,news up,2,2.5,2.5,,
+Express waves,news up,3,2,2,,
+Express waves,news up,4,1.5,1.5,,
+Express waves,news up,5,1,1,,
+Express waves,news up,6,0.5,0.5,,
+Express waves,news up,7,0,0,,
+Express waves,news up,8,-0.5,-0.5,,
+Express waves,news up,9,-1,-1,,
+Express waves,news up,10,-1.5,-1.5,,
+Express waves,news up,11,-2,-2,,
+Express waves,news up,1,9,9,,
+Express waves,news up,2,8.5,8.5,,
+Express waves,news up,3,8,8,,
+Express waves,news up,4,7.5,7.5,,
+Express waves,news up,5,7,7,,
+Express waves,news up,6,6.5,6.5,,
+Express waves,news up,7,6,6,,
+Express waves,news up,8,5.5,5.5,,
+Express waves,news up,9,5,5,,
+Express waves,news up,10,4.5,4.5,,
+Express waves,news up,11,4,4,,
+Express waves,news up,12,3.5,3.5,,
+Express waves,news up,13,3,3,,
+Express waves,news up,14,2.5,2.5,,
+Express waves,news up,15,2,2,,
+Express waves,news up,2,14.5,14.5,,
+Express waves,news up,3,14,14,,
+Express waves,news up,4,13.5,13.5,,
+Express waves,news up,5,13,13,,
+Express waves,news up,6,12.5,12.5,,
+Express waves,news up,7,12,12,,
+Express waves,news up,8,11.5,11.5,,
+Express waves,news up,9,11,11,,
+Express waves,news up,10,10.5,10.5,,
+Express waves,news up,11,10,10,,
+Express waves,news up,12,9.5,9.5,,
+Express waves,news up,13,9,9,,
+Express waves,news up,14,8.5,8.5,,
+Express waves,news up,15,8,8,,
+Express waves,news up,14,14.5,14.5,,
+Express waves,news up,15,14,14,,
