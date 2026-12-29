@@ -1,248 +1,248 @@
-# Robotarium scripts
+# Robotarium Simulation & Upload Scripts
 
-Three experiments in the official simulator of the Robotarium, a robot laboratory that can be used remotely, with its wheels, speed limits, arena and collision checks. Each script is one file, ready to upload to the Robotarium.
+This folder contains three self-contained experiments built for the official Robotarium simulator (a remotely accessible multi-robot testbed), incorporating its unicycle dynamics, wheel-speed limits, arena boundaries, and safety barrier certificates. Each experiment lives in a single standalone `.py` file ready for upload.
 
-**Everything here is simulation. Nothing has run on real robots, and nothing was submitted.**
+**Important:** Every result reported here is from simulation — nothing has been submitted to or run on physical Robotarium hardware.
 
-| file | what it drives | main result |
+| Script | Experiment | Main simulated result |
 |---|---|---|
-| [`four_loops.py`](four_loops.py) | four loops as in Fig. 9 of J. Cha and D. A. Shell (IROS 2026): all robots turn the same way, or two are turned round | [news .53 times as old in the mean, at the same speeds](#four-loops-turn-two-robots-round-and-the-news-gets-fresher-at-the-same-speeds) |
-| [`two_loops.py`](two_loops.py) | the two crossing loops of their Fig. 4, one robot turned round or not | [.55 times as old in the mean, at the same speeds](#two-crossing-loops-the-same-on-fig-4) |
-| [`express_wave_robotarium.py`](express_wave_robotarium.py) | express waves with eight robots on a chain of loops, or four robots | [.41 times the deviation, with older news](#eight-robots-in-a-row-express-waves) |
+| [`four_loops.py`](four_loops.py) | Four loops fitted to Fig. 9 of Cha and Shell (IROS 2026), comparing same-direction motion against reversing robots 2 and 4 | [Mean staleness reduced to 0.53× at identical lap speeds](#four-loops-reversing-two-robots-cuts-staleness-at-the-same-speeds) |
+| [`two_loops.py`](two_loops.py) | Two crossing loops from Fig. 4, comparing same-direction vs. reversing one robot | [Mean staleness reduced to 0.55× at identical lap speeds](#two-crossing-loops-the-same-effect-on-fig-4) |
+| [`express_wave_robotarium.py`](express_wave_robotarium.py) | Express waves on an 8-robot chain (or 4-loop layout) | [Deviation reduced to 0.41× with higher staleness](#eight-robots-in-a-row-express-waves) |
 
-**If you want to run one thing on the real Robotarium, run `four_loops.py`.** The recipe comes first.
+**Recommended starting point for hardware:** If you plan to test one script on the physical Robotarium, start with `four_loops.py`. Step-by-step instructions follow below.
 
-## Four loops: turn two robots round, and the news gets fresher at the same speeds
+## Four Loops: Reversing Two Robots Cuts Staleness at the Same Speeds
 
 ![Two teams on the four loops, and the age of the oldest news](../paper/figures/fig1_four_loops.png)
 
-Everybody drives at the fastest preferred lap rate, as with max-consensus. The only change is that robots 2 and 4 circle clockwise, and that the robots take the places on their loops that suit this. Our loops are ellipses fitted to a photograph, and our talking range of .30 m is an assumption. **So put in your own first.**
+All four robots cruise at the team's fastest preferred lap rate (just as in max-consensus). The only modification is that robots 2 and 4 travel clockwise instead of counter-clockwise, and all four start at coordinated phases suited to those directions. Because our ellipses were fitted to a photograph and our 0.30 m communication range is an estimate, **substitute your own loops and range first**.
 
-### With your own loops and range
+### With Your Own Loops and Range
 
-**1. Install the simulator.** Python 3.11 or newer (we used 3.13) and git. In this folder:
+**1. Install the official Robotarium simulator.** Requires Python 3.11+ (tested with 3.13) and `git`. From `robotarium/`:
 
 ```bash
 python3 -m venv venv
 venv/bin/pip install numpy==2.2.6 matplotlib==3.10.8 cvxopt==1.3.2 setuptools
 git clone https://github.com/robotarium/robotarium_python_simulator venv/simulator
-git -C venv/simulator checkout 2b1b613          # version 2.1.0, the one we used
+git -C venv/simulator checkout 2b1b613          # version 2.1.0, used for all saved runs
 venv/bin/pip install ./venv/simulator
 ```
 
-**2. Check that it works**, with our loops, before you change anything (about 10 to 20 seconds):
+**2. Verify the setup on our default loops** before editing anything (10–20 seconds):
 
 ```bash
 venv/bin/python four_loops.py compare --seed 3
 ```
 
-It drives one team both ways for 400 s with noise and should print
+This simulates one team under both direction assignments for 400 s with motion noise, printing:
 
-```
+```text
 same   given     path  team  3, noisy | age of the oldest news: mean 1.036, peak 1.179 laps of 15.4 s | deviation 5.16 laps/min | nearest 0.225 m | errors 0 0 0, barrier 0
 turned given     path  team  3, noisy | age of the oldest news: mean 0.545, peak 0.843 laps of 15.4 s | deviation 5.16 laps/min | nearest 0.213 m | errors 0 0 0, barrier 0
 two robots turned round: mean age x 0.53, peak x 0.72, deviation x 1.00
 ```
 
-**3. Put in your loops and your range**, near the top of `four_loops.py`:
+**3. Enter your own loops and communication range** near the top of `four_loops.py`:
 
-* `RANGE`: the talking range in metres, between the robots' centres.
-* `MAPS['fig9']['loops']`: one line per robot, `(centre x, centre y, half width, half height)` in metres. The loops are ellipses with upright axes. For another shape you have to replace the class `Loop`; the one in `two_loops.py`, for polygons with rounded corners, is a starting point.
-* `MAPS['fig9']['pairs']`: which loops come into range of each other, counted from 0. `turn`: 1 or −1 for each robot, neighbours opposite. Leave both as they are if your robots 1, 2, 3, 4 also sit round a ring in this order.
+- `RANGE`: Communication radius in metres, measured between robot centres.
+- `MAPS['fig9']['loops']`: One `(cx, cy, rx, ry)` tuple per robot (axis-aligned ellipses, in metres). For non-elliptical shapes, swap out the `Loop` class (see `two_loops.py` for a rounded-polygon example).
+- `MAPS['fig9']['pairs']` and `turn`: Adjacent loop pairs (0-indexed) and per-robot directions (`1` or `-1`, alternating around the ring). Leave both unchanged if your four loops form the same 4-cycle.
 
-Neighbouring loops must be closer than the range, or nobody talks. Two robots whose centres are at least .185 m apart are never too close, whichever way they face. With noise robots came up to about 2 cm closer than the gap between their loops; we used gaps of .22 m. The arena is 3.2 m × 2 m. We kept all loops within ±1.5 m and ±.94 m.
+Adjacent loops must come closer than `RANGE` for communication to occur. Two robots whose centres stay at least 0.185 m apart never trigger collision errors regardless of heading; under noise, robots approached up to ~2 cm closer than their nominal loop separation (our loops use 0.22 m gaps). The arena measures 3.2 m × 2.0 m; we kept all loops within $\pm 1.5\text{ m} \times \pm 0.94\text{ m}$.
 
-**4. Compute the agreed places** (about 10 seconds):
+**4. Compute coordinated starting phases** (~10 seconds):
 
 ```bash
 venv/bin/python four_loops.py places
 ```
 
-For our loops this prints
+On our default loops, this outputs:
 
-```
+```text
 gaps between the loops: 0.22, 0.22, 0.22, 0.22 m; range 0.30 m
 same  =[0.0000, 0.4833, 0.0083, 0.5500]   age of the oldest news: mean 1.04, peak 1.19 laps; mean 1.04 if places are wrong by up to 0.02 lap
 turned=[0.0000, 0.2667, 0.5000, 0.7333]   age of the oldest news: mean 0.56, peak 0.86 laps; mean 0.56 if places are wrong by up to 0.02 lap
 ```
 
-Copy the two lists into `MAPS['fig9']['places']['path']`. Places are in laps from the rightmost point of the loop, in the robot's own direction. **Without new places the robots gain only by chance.** Ages of tens of laps mean that some neighbours never come into range: check the gaps against `RANGE`. If the two means are close to each other, there is little to gain on your loops ([what limits it](#what-limits-it)). The search is for four loops only; for another number you have to supply the places yourself, as the map `block` does.
+Copy both phase lists into `MAPS['fig9']['places']['path']`. Phases are measured in laps from each loop's rightmost point along that robot's travel direction. **Without updating the phases, gains occur only by chance.** Staleness values of tens of laps indicate disconnected neighbours — check your loop gaps against `RANGE`. If the `same` and `turned` means are nearly equal, your geometry/range combination leaves little room for improvement (see [Limitations and sensitivity](#limitations-and-sensitivity)). Note that the automatic phase search is written for four loops; for other team sizes, provide phases manually (as in the `block` map).
 
-**5. Run step 2 again.** Look at the ages, at `nearest` (smallest distance between two centres; stay above .185 m) and at the three error counts: robots too close, outside the arena, wheels too fast. `CUT` at the end of a line means that the team lost touch. Try several seeds: each draws other preferred lap rates and starting points. To use your own preferred rates, let `World.draw` return them, in laps per second and none above `self.rate_cap`.
+**5. Re-run step 2 and inspect safety.** Check staleness, `nearest` (keep above 0.185 m), and the three simulator error counts (collision, arena boundary, wheel speed); `CUT` at the end of a line indicates lost connectivity. Try several seeds (or override `World.draw` to supply your own preferred lap rates in laps/s, capped at `self.rate_cap`).
 
-**6. Settle the [barrier certificate](#warning-about-the-barrier-certificate) with the operators.** With our range of .30 m the default one makes the experiment fail.
+**6. Confirm the [barrier certificate](#warning-about-the-barrier-certificate) with the Robotarium operators.** At a 0.30 m communication range, the simulator's default barrier certificate prevents all communication.
 
-**7. Upload `four_loops.py` alone, twice:** once with `directions='same'` in `CONFIG`, once with `directions='turned'`, everything else equal. Leave `disturb=0`; it adds artificial noise. Called without arguments the file runs one team in real time, with the arena's own start-up drive, and draws the loops, the links and the age of the news. `venv/bin/python four_loops.py run --headless` tries the same without a window. Eight such runs took 799 to 808 s in the simulator, start-up included, without an error; the Robotarium's guide allows 900 s.
+**7. Upload `four_loops.py` twice** — once with `directions='same'` and once with `directions='turned'` in `CONFIG`, holding everything else constant (leave `disturb=0`, which injects synthetic noise). Run without arguments, the script executes one team in real time using the arena's built-in initial-positioning drive and renders loops, links, and staleness (`venv/bin/python four_loops.py run --headless` tests this without opening a window). Eight full runs with start-up completed in 799–808 s with zero errors (well within the Robotarium's 900 s limit).
 
-At the end the script prints a line as in step 2 and saves the positions in `four_loops_log.npz` and the scores in `four_loops_log.json`. Two things to know: the robots send no messages, a pair counts as talking when the arena's positions put it within `RANGE`; and the three error counts are read from the simulator, so an arena that does not keep them shows zeros.
+At completion, the script prints a summary line and writes trajectories to `four_loops_log.npz` and metrics to `four_loops_log.json`. Two notes: communication is modelled purely from arena positions within `RANGE` (no radio packets are transmitted), and the three error counters come from the simulator (so environments that do not track them report zeros).
 
-We tried steps 3 to 5 in the simulator with four other, invented loops and a range of .35 m, and they worked as described. The tests in `tests/` check our own loops and places, so some fail once you have put in yours.
+We tested steps 3–5 in simulation on four newly invented ellipses with `RANGE = 0.35 m`, and the workflow ran cleanly. (Note that unit tests in `tests/` validate our default loops and phases, so some will naturally fail after you customize them.)
 
-### Warning about the barrier certificate
+### Warning About the Barrier Certificate
 
-The simulator's **default** barrier certificate keeps robots at least .32 m apart. With a talking range of .30 m nobody ever talks: 6 of 6 teams cut, whichever way they turn.
+The Robotarium simulator's **default** barrier certificate enforces a minimum separation of 0.32 m. With a 0.30 m communication range, no pair can ever come into range: 6 of 6 teams disconnect regardless of travel direction.
 
-`four_loops.py` therefore uses a certificate with a small radius, and asks it only when two robots are closer than .155 m (measured between points 25 mm ahead of their centres, as the simulator does). It never had to act. **Ask the Robotarium's operators whether they accept that before anything runs on hardware.**
+Accordingly, `four_loops.py` configures a smaller-radius barrier certificate activated only when two robots come closer than 0.155 m (measured between points 25 mm ahead of their centres, matching the simulator's convention); in all our runs, it never had to intervene. **Check with the Robotarium operators whether this configuration is acceptable before running on hardware.**
 
-If they do not, `barrier='walls'` in `CONFIG` selects the simulator's version that also guards the walls. It lets robots meet, but it interferes at every meeting (nearest centres .27 to .29 m) and delays the robots. The turned team is still far fresher, .60 against 1.11 laps in the mean, and three of six same-turn teams miss some meetings (peak 1.98 laps).
+If they require the standard wall-guarding certificate, set `barrier='walls'` in `CONFIG`. It allows meetings (minimum centre separation 0.27–0.29 m) at the cost of deflecting robots during every encounter; even then, reversing robots 2 and 4 remains substantially fresher (0.60 vs. 1.11 laps mean), while 3 of 6 same-direction teams miss some meetings (peak 1.98 laps).
 
-### What we measured
+### Measured Results
 
-With two diagonally opposite robots (2 and 4) turned round the age of the oldest news fell from 1.03 to .55 laps in the time mean and from 1.18 to .85 laps at its peak, at the same speeds, in all 24 random teams with noise: twelve teams with each of two separately written controllers.
+Reversing diagonally opposite robots (2 and 4) lowered median time-averaged staleness from **1.03 to 0.55 laps** and peak staleness from **1.18 to 0.85 laps** at identical lap speeds across all 24 noisy random teams (12 teams each with two independently written tracking controllers).
 
-Once per lap all four robots then come to the middle at nearly the same time: first two pairs talk, about a quarter of a lap later the other two, and news of everybody is everywhere. With the same turn the meetings are spread over the lap. The pattern is known ([STATEMENTS.md](../docs/STATEMENTS.md), S12 and S18). It is an addition to max-consensus, not a rival: max-consensus sets the speeds and leaves the directions open. In the six photographs of Fig. 9 all robots point the same way round their loops.
+Geometrically, reversing robots 2 and 4 brings all four robots near the centre almost simultaneously once per lap: two pairs exchange updates, and roughly a quarter-lap later the other two pairs meet, propagating every robot's news across the whole team. When all four travel the same way, meetings are staggered throughout the lap. This pattern is known ([`STATEMENTS.md`](../docs/STATEMENTS.md), S12 and S18) and complements max-consensus (which fixes speeds while leaving directions open; in the six photos of Fig. 9, all four robots face the same way around their loops).
 
-*Places given*: every robot knows the common lap rate from the start, and moves to its agreed place in the first laps. *Places kept*: robots start anywhere, and a robot that takes over a neighbour's lap rate also takes its agreed place relative to that neighbour. Median over twelve teams (smallest to largest), in laps of the common lap rate, last 240 s of 780 s:
+Below, *places given* means every robot starts knowing the common lap rate and aligns to its coordinated phase during the opening laps; *places kept* starts robots at arbitrary phases and lets each robot adopt its neighbour's relative phase whenever it adopts its lap rate. Table reports medians (and min–max ranges) over 12 teams, in laps at the common rate, measured over the last 240 s of 780 s noisy runs:
 
-| with noise | same turn: mean | peak | 2 and 4 turned: mean | peak |
+| Condition (with noise) | Same direction: mean | Same direction: peak | Robots 2 & 4 reversed: mean | Robots 2 & 4 reversed: peak |
 |---|---|---|---|---|
-| **places given** | **1.03** (1.03 to 1.04) | **1.18** (1.18 to 1.18) | **.55** (.54 to .56) | **.85** (.84 to .86) |
-| the same, second controller | 1.03 (1.03 to 1.04) | 1.17 (1.17 to 1.18) | .55 (.54 to .55) | .85 (.84 to .86) |
-| places kept, random starts; 11 of 12 turned teams in touch | 1.03 (1.03 to 1.04) | 1.18 (1.18 to 1.18) | .55 (.54 to .56) | .85 (.84 to .86) |
-| max-consensus as published, random starts; 10 of 12 turned teams in touch | 1.75 (1.05 to 1.85) | 2.26 (1.22 to 2.35) | 1.43 (.55 to 1.55) | 1.93 (.85 to 2.05) |
-| places wrong by up to .03 lap | 1.03 (1.03 to 1.04) | 1.19 (1.18 to 1.20) | .57 (.56 to .58) | .87 (.86 to .89) |
-| places wrong by up to .05 lap | 1.04 (1.03 to 1.04) | 1.19 (1.18 to 1.21) | .59 (.56 to 1.40) | .90 (.86 to 1.89) |
-| loops redrawn, old places | 1.03 (1.02 to 1.05) | 1.18 (1.16 to 1.19) | .56 (.53 to .60) | .87 (.84 to .93) |
-| eight circles in a 4 × 2 block | 1.83 (1.82 to 1.84) | 2.17 (2.17 to 2.19) | 1.34 (1.33 to 1.35) | 1.84 (1.84 to 1.85) |
-| certificate that guards the walls, always on (6 teams) | 1.11 (1.07 to 1.13) | 1.61 (1.21 to 1.99) | .60 (.58 to .61) | .90 (.88 to .91) |
+| **Places given** | **1.03** (1.03–1.04) | **1.18** (1.18–1.18) | **0.55** (0.54–0.56) | **0.85** (0.84–0.86) |
+| Places given (second controller) | 1.03 (1.03–1.04) | 1.17 (1.17–1.18) | 0.55 (0.54–0.55) | 0.85 (0.84–0.86) |
+| Places kept, random starts (11/12 reversed connected) | 1.03 (1.03–1.04) | 1.18 (1.18–1.18) | 0.55 (0.54–0.56) | 0.85 (0.84–0.86) |
+| Published max-consensus, random starts (10/12 reversed connected) | 1.75 (1.05–1.85) | 2.26 (1.22–2.35) | 1.43 (0.55–1.55) | 1.93 (0.85–2.05) |
+| Coordinated phases perturbed up to 0.03 lap | 1.03 (1.03–1.04) | 1.19 (1.18–1.20) | 0.57 (0.56–0.58) | 0.87 (0.86–0.89) |
+| Coordinated phases perturbed up to 0.05 lap | 1.04 (1.03–1.04) | 1.19 (1.18–1.21) | 0.59 (0.56–1.40) | 0.90 (0.86–1.89) |
+| Perturbed loop geometry, original phases | 1.03 (1.02–1.05) | 1.18 (1.16–1.19) | 0.56 (0.53–0.60) | 0.87 (0.84–0.93) |
+| Eight circles in a $4 \times 2$ block | 1.83 (1.82–1.84) | 2.17 (2.17–2.19) | 1.34 (1.33–1.35) | 1.84 (1.84–1.85) |
+| Wall-guarding barrier always on (6 teams) | 1.11 (1.07–1.13) | 1.61 (1.21–1.99) | 0.60 (0.58–0.61) | 0.90 (0.88–0.91) |
 
-*In touch*: at the end nobody's news is more than eight laps old. All teams were in touch unless the first column says otherwise, and ages cover only teams that were. In these teams the speeds, and so the deviation, are the same for both directions, team by team, to within .2% (with the certificate that guards the walls, 2.5%). The simulator reported no error in any run except those with a gap of only .15 m between the loops (below).
+A team is counted as *connected* (*in touch*) if no robot's information is more than 8 laps old at the end; all teams connected unless noted, and staleness covers connected teams only. Speeds (and thus deviations) matched between both direction modes within 0.2% team-by-team (2.5% with the wall-guarding barrier). Zero simulator errors occurred in any run except the 0.15 m clearance stress test below.
 
-`four_loops.txt` has the full tables, also without noise and for the second controller from random starts, where all 24 teams were in touch; `four_loops.csv` has all 302 runs. `code/recheck.py`, which shares no code with `four_loops.py`, scored all 302 again from the positions: ages agree to .0011 laps, deviations of the first controller to .3% (2% with a certificate always on), error counts exactly.
+Full tables (including noiseless runs and the second controller from random starts, where all 24 teams connected) are in `four_loops.txt`, and all 302 raw runs in `four_loops.csv`. An independent position-only verifier (`code/recheck.py`) re-scored all 302 runs: staleness agreed within 0.0011 laps, first-controller deviation within 0.3% (2% with always-on barrier), and error counts matched identically.
 
-### What limits it
+### Limitations and Sensitivity
 
-[STATEMENTS.md](../docs/STATEMENTS.md), S18, has the details and more numbers.
+See [`STATEMENTS.md`](../docs/STATEMENTS.md) (S18) for complete sensitivity tables.
 
-- **Places are needed; without them robots gain only by chance.** They come from the map of the loops, beforehand. A team that starts anywhere can reach them while it drives (*kept*): all 24 same-turn teams and 23 of 24 turned ones got there; in the last one the two halves of the team never met in 780 s. Under max-consensus as published only 3 of 12 turned teams and 4 of 12 same-turn teams happened to end near the good values.
-- **Places may be wrong by .03 lap.** At .05 lap one of twelve turned teams loses a contact and its mean goes up to 1.40. The same turn tolerates more (.07 lap in a computation), at nearly twice the age.
-- **The range matters.** What counts is by how much it exceeds the gap between the loops. The large gain is there while the excess is at most about .13 m on our loops, a little less than half the radius of a loop: for ranges of .24 to .35 m the mean falls to .52 to .58 times that of the same turn, at .36 to .38 m to two thirds, and at .39 and .40 m only to .9 times, because there the same turn gets much fresher too. (Computed without wheels, for places kept exactly.) The command `places` looks for places that tolerate errors of about .02 lap. Near these thresholds other places make the same turn fresher than `places` shows, but robots would have to keep them very exactly. At .24 m the turned team loses contacts under such errors, from .25 m on it does not.
-- **The loops are our reading of a photograph.** With centres moved by up to 4 cm, half axes changed by up to 10%, gaps of .185 to .27 m and the old places, the mean was at most .58 times as large in all twelve maps, and neighbours came as close as .179 m without an error.
-- **Turned neighbours pass side by side** and are in range 16% instead of 9% of the time. On a square of four circles neither team had a simulator error down to a gap of .16 m. At .15 m both had robots too close, the same turn in 9 steps and the turned team in 28. These runs test clearance, not the gain: they used the places for a gap of .22 m. Places chosen for the small gaps give the same turn a computed mean of about .9 laps at .16 m and, if kept exactly, .5 at .15 m, instead of the 1.0 in `four_loops.txt`.
-- **Not simulated:** wheel slip, robots that stop, lost messages.
+- **Coordinated phases are essential.** Without them, improvements happen only by luck. Under *places kept* from random starts, 24/24 same-direction teams and 23/24 reversed teams converged to the target phases (in the remaining team, two halves never met within 780 s). Under published max-consensus from random starts, only 3/12 reversed and 4/12 same-direction teams landed near the optimal values.
+- **Phase-error tolerance:** Reversed teams withstand phase errors up to 0.03 laps; at 0.05 laps, 1 of 12 teams drops a contact and its mean jumps to 1.40 laps. Same-direction teams tolerate larger offsets (~0.07 laps computed) at nearly double the staleness.
+- **Communication-range sensitivity:** What governs the advantage is how far `RANGE` exceeds the loop-to-loop gap. The big gain persists up to roughly 0.13 m of excess range (just under half a loop radius): for ranges 0.24–0.35 m, reversed mean staleness is 0.52–0.58× same-direction; at 0.36–0.38 m it narrows to ~2/3; and at 0.39–0.40 m it shrinks to 0.9× because same-direction teams also become much fresher. *(Ideal kinematics, exact phases.)* The `places` command selects phases resilient to 0.02-lap errors; tighter threshold phases can help same-direction teams slightly but break easily. At 0.24 m, reversed teams lose contacts under 0.02-lap errors, whereas 0.25 m and above stay connected.
+- **Loop-fitting sensitivity:** Shifting loop centres by up to 4 cm and scaling half-axes by up to 10% (yielding gaps of 0.185–0.27 m) while keeping the original phases still kept reversed mean staleness $\le 0.58\times$ across all 12 perturbed maps, with minimum separation 0.179 m and zero errors.
+- **Side-by-side passing clearance:** Reversed neighbours travel side by side through contact zones and stay in range 16% of the time versus 9% for same-direction pairs. On a square of four circles, zero simulator errors occurred down to a 0.16 m gap; at 0.15 m, both triggered proximity violations (9 steps same-direction, 28 steps reversed). *(Those runs tested clearance using the 0.22 m phases; phases re-optimized for 0.16 m and 0.15 m give same-direction computed means of ~0.9 and ~0.5 laps if held exactly.)*
+- **Unmodelled hardware effects:** Wheel slip, robot halts, and dropped radio packets were not simulated.
 
-## Two crossing loops: the same on Fig. 4
+## Two Crossing Loops: The Same Effect on Fig. 4
 
-Fig. 4 of the IROS paper shows two robots on loops that cross, a square and a diamond. It explains a method and is not an experiment. `two_loops.py` drives them: loops and range read off the picture (side of the square 1.4 m, corners rounded with .16 m, range .24 of the side = .336 m), noise as above, everybody at the fastest preferred lap rate. Twelve random teams, 780 s; medians, ages in laps, over the whole laps in the last 240 s (`two_loops.txt`, `two_loops.csv`):
+Fig. 4 of Cha and Shell illustrates two crossing loops (a square and a diamond) as a conceptual diagram rather than an experiment. `two_loops.py` simulates those loops read off the figure (1.4 m square side, 0.16 m corner rounding, range $0.24 \times 1.4 = 0.336\text{ m}$) with noise at the fastest preferred lap rate. Medians over 12 noisy 780 s teams (last 240 s, full laps; see `two_loops.txt`, `two_loops.csv`):
 
-| robots start | same turn: mean | peak | robot 2 turned round: mean | peak | simulator errors, same / turned |
-|---|---|---|---|---|---|
-| **near their agreed places** | .41 | **.90** | .23 | **.64** | none / none |
-| anywhere, then move to agreed places | .41 | .90 | .22 | .64 | none / too close in 1 run of 12 |
-| anywhere, max-consensus as published | .45 | .95 | .22 | .64 | too close in 2 runs / outside the arena in 2 runs |
+| Initial placement | Same direction: mean | Same direction: peak | Robot 2 reversed: mean | Robot 2 reversed: peak | Simulator errors (same / reversed) |
+|---|---:|---:|---:|---:|---|
+| **Near coordinated phases** | 0.41 | **0.90** | 0.23 | **0.64** | 0 / 0 |
+| Random starts, then align to coordinated phases | 0.41 | 0.90 | 0.22 | 0.64 | 0 / proximity violation in 1/12 |
+| Random starts, published max-consensus | 0.45 | 0.95 | 0.22 | 0.64 | proximity violation in 2/12 / out-of-bounds in 2/12 |
 
-Turning one robot round lowers the peak to .71 times and the mean to .55 times, at the same speeds, in all 12 teams with agreed places: the robots can then meet at both crossings in every lap, with the same turn only at one. A second script, written separately, gave the same values on all 12 teams, and `code/recheck.py` scored 18 of the 72 runs again: ages agree to .0001 laps, error counts exactly. Range, tolerated errors, and why this is not a rule for all loops that cross: [STATEMENTS.md](../docs/STATEMENTS.md), S18b.
+Reversing one robot reduces peak staleness to **0.71×** and mean staleness to **0.55×** at identical speeds across all 12 teams with coordinated phases: the robots meet at *both* intersections each lap instead of only one. An independent script confirmed all 12 teams, and `code/recheck.py` re-scored 18 of 72 runs (staleness agreed to 0.0001 laps; error counts matched exactly). For sensitivity and why crossing loops are not universally improved, see [`STATEMENTS.md`](../docs/STATEMENTS.md) (S18b).
 
-**Warning: do not start robots anywhere on loops that cross.** From random starts robots came too close with the same turn. With one robot turned round they stood in each other's way, and the safety certificate pushed them off their loops and out of the arena; in 4 of the 12 runs of that kind the ages are those of robots beside their loops. Agreed places keep the centres at least .17 m apart (.162 m at worst with noise). That is less than the .185 m that is safe at any heading; it is enough here because of the angles at which these robots pass. Started near these places the robots needed the certificate for 10 steps in all 12 same-turn runs together and never with one robot turned.
+**Safety warning: never start robots from arbitrary phases on crossing loops.** Random starts caused proximity violations under same-direction motion and head-on deadlocks under reversed motion where the barrier certificate pushed robots off-loop and outside the arena (4 of 12 runs reflect off-loop trajectories). Coordinated phases maintain $\ge 0.17\text{ m}$ centre separation (worst noisy separation 0.162 m, safe here due to passing angles); started near those phases, the barrier triggered 10 steps across all 12 same-direction runs and 0 times with one robot reversed.
 
-`two_loops.py compare --seed 3` drives one team both ways in about 10 seconds. The file alone, without arguments, is the upload. It computes the agreed places itself, so for another size or range only `SIDE` and `RANGE` change. With the arena's own start-up drive a run takes 796 to 806 s.
+Run `two_loops.py compare --seed 3` (~10 s) to test one team both ways. Uploaded without arguments, `two_loops.py` recomputes coordinated phases automatically from `SIDE` and `RANGE` and finishes in 796–806 s including start-up.
 
-## Eight robots in a row: express waves
+## Eight Robots in a Row: Express Waves
 
-With express waves the robots agree on when to meet, not on how fast to lap: a robot hurries only while it carries news, and fills the wait with whole laps near its own rate. `express_wave_robotarium.py` compares them with the IROS paper's two consensus rules, in which robots that meet take the faster of their lap rates (max-consensus) or the mean (average-consensus), and with max-consensus slowed down. The theory is in [STATEMENTS.md](../docs/STATEMENTS.md), what is owed to earlier work in [PRIOR_ART.md](../docs/PRIOR_ART.md).
+Under express waves, robots synchronize *meeting times* rather than lap speeds: each robot speeds up only while carrying a wave and fills the intervening interval with whole laps near its preferred speed. `express_wave_robotarium.py` benchmarks express waves against our implementations of Cha and Shell's max-consensus and average-consensus rules, as well as a slowed common-speed baseline (theory in [`STATEMENTS.md`](../docs/STATEMENTS.md); literature credit in [`PRIOR_ART.md`](../docs/PRIOR_ART.md)).
 
 ![First 165 s of the film, chain of eight](media/chain8_first_165s.gif)
 
-The main result is for the "calm" waves, a setting that accepts older news in order to deviate less:
+Our headline Robotarium result uses the *"calm"* wave setting (trading higher staleness for lower deviation):
 
-> In the official Robotarium simulator (a simulation, not a hardware run), with eight robots on a chain of loops and twelve random teams, express waves deviated from the preferred lap rates .41 times as much as max-consensus slowed to the gentlest common rate that is at least as fresh (mean over teams; range .28 to .68, lower in all twelve). Their news was older: 1.28 times as old as in that slowed team, and 1.86 times as old as at full-speed max-consensus with the best phases (starting places) we found (time means; peaks 1.45 and 2.12 times). In all 342 runs of the study, on this layout and on four loops as in the IROS paper's Fig. 9, half of them with pose noise, wheel-speed error and delay, the simulator reported no error.
+> In the official Robotarium simulator (simulation, not hardware), across 12 random 8-robot chains, calm express waves incurred **0.41×** the speed deviation of the lowest-deviation common speed matching their staleness (mean ratio; range 0.28–0.68, lower on all 12 teams). Their mean staleness was **1.28×** that slowed baseline and **1.86×** full-speed max-consensus with optimized phases (peaks **1.45×** and **2.12×**). Across all 342 runs on the 8-robot chain and Fig. 9 four-loop layouts (half with pose noise, wheel error, and latency), the simulator reported zero errors.
 
-**So full-speed max-consensus stays the freshest on the chain.**
+**Full-speed max-consensus therefore remains the freshest method on the chain.**
 
-**Chain of eight loops.** Twelve random teams, 780 s each, the same start for every method, everything computed from recorded positions. Mean and standard deviation over the teams, last 240 s, without noise. *News age* is the IROS paper's system information staleness, *deviation* its total frequency deviation, in laps per minute summed over the robots.
+**8-robot chain summary** (12 random teams, 780 s runs, identical initial states, position-only scoring, noiseless, mean ± std over last 240 s; deviation in laps/min summed across all robots):
 
-| | teams in touch | news age, mean (s) | news age, peak (s) | deviation |
-|---|---|---|---|---|
-| waves | 12/12 | 73.9 ± 7.2 | 88.2 ± 9.2 | 4.5 ± .9 |
-| waves, calm setting | 12/12 | 87.4 ± 11.3 | 113.6 ± 14.2 | **2.3 ± .4** |
-| max-consensus slowed, at least as fresh as the waves | 12/12 | 67.3 ± 11.6 | 77.2 ± 13.3 | 6.0 ± 1.8 |
-| max-consensus slowed, at least as fresh as the calm waves | 12/12 | 69.6 ± 14.7 | 79.8 ± 16.9 | 6.0 ± 1.8 |
-| max-consensus, best phases given | 12/12 | **46.9 ± 3.4** | 53.7 ± 3.9 | 11.2 ± 2.6 |
-| max-consensus as published | 10/12 | 54.5 ± 3.8 (those 10) | 61.4 ± 4.2 | 11.2 ± 2.6 |
-| average-consensus as published | 2/12 | 79.5 ± 3.5 (those 2) | 91.2 ± 7.3 | 5.9 ± 1.8 |
+| Method | Connected | Mean staleness (s) | Peak staleness (s) | Deviation (laps/min) |
+|---|---:|---:|---:|---:|
+| Express waves | 12/12 | 73.9 ± 7.2 | 88.2 ± 9.2 | 4.5 ± 0.9 |
+| Express waves (calm setting) | 12/12 | 87.4 ± 11.3 | 113.6 ± 14.2 | **2.3 ± 0.4** |
+| Slowed max-consensus (≤ waves mean staleness) | 12/12 | 67.3 ± 11.6 | 77.2 ± 13.3 | 6.0 ± 1.8 |
+| Slowed max-consensus (≤ calm waves mean staleness) | 12/12 | 69.6 ± 14.7 | 79.8 ± 16.9 | 6.0 ± 1.8 |
+| Ideal max-consensus (optimized phases) | 12/12 | **46.9 ± 3.4** | 53.7 ± 3.9 | 11.2 ± 2.6 |
+| Published max-consensus | 10/12 | 54.5 ± 3.8 *(10 teams)* | 61.4 ± 4.2 | 11.2 ± 2.6 |
+| Published average-consensus | 2/12 | 79.5 ± 3.5 *(2 teams)* | 91.2 ± 7.3 | 5.9 ± 1.8 |
 
-*In touch*: at the end nobody's news is 240 s old. News ages cover only these teams, which flatters the consensus rules; deviations cover all twelve. The slowed rows match the waves by mean news age. Matching by peak, all runs with noise, and the same table for the four loops are in `results.txt`.
+A team is *connected* if final staleness stays below 240 s (staleness averages exclude disconnected teams, favouring consensus rules; deviations include all 12). Peak-matched baselines, noisy runs, and the corresponding four-loop tables appear in `results.txt`.
 
-**What "slowed" means.** For each team we take the slowest common rate that is as fresh as the waves were, or any faster one up to the fastest preferred rate, whichever deviates least. The slowed team also gets the best phases our search found, from the start. On the chain this is the median preferred rate in 11 or 12 of the 12 draws; slowing down further would make the news older *and* the deviation larger. That is why the slowed teams are often fresher than the waves, and still deviate more.
+**How the slowed baseline is defined:** For each team, we pick whichever common lap rate — from the slowest rate matching the waves' staleness up to the fastest preferred rate — minimizes total deviation, paired with optimized starting phases. On 11–12 of the 12 chains, this optimum is simply the *median* preferred speed; slowing further worsens both staleness and deviation, which explains why the slowed baseline is often fresher than calm waves yet still deviates far more.
 
-**All robots drive counter-clockwise, the slowed team and max-consensus too.** With robots 2 and 4 of the four loops turned round, a team at one common rate has far fresher news at the same speeds (above). So the news ages of the slowed team and of max-consensus here, and the words "best phases", hold for this turn only. The waves were not planned for other directions here.
+**Travel directions:** Every method in this table runs counter-clockwise. On the four-loop layout, reversing robots 2 and 4 makes a single common speed dramatically fresher (as shown above), so the four-loop slowed/max-consensus numbers here apply to same-direction motion only (waves were not co-optimized with direction flips here).
 
-- **Calm waves deviate less than any common rate could**, whatever its staleness and whichever way the robots turn, in 24 of 24 draws (both layouts). The least a common rate can do is everybody at the median preferred rate: 6.0 laps/min on the chain, 2.9 on the four loops.
-- **The first setting ("waves" in the table) gains less.** On the chain it deviates .79 times as much as the slowed team on average, with news 1.11 times as old, and at least 1% less in 10 of 12 draws. (Peaks favour the common rate: waves come seldom, so their news age swings more.)
-- **Four loops.** Calm waves deviate .50 times as much as the slowed team, with news 1.18 times as old. The other setting deviates at least 1% less in 9 of 12 draws when matched by mean news age and in 6 when matched by peak; in 8 of 12 what the planner found is hardly a wave. Its news is fresher than under published max-consensus in 9 of 12 draws, but mostly because of unlucky phases there: with the best phases, max-consensus is fresher in 9 of 12.
-- **Not a race on equal terms.** Waves and the slowed team know the map and all preferred rates in advance, consensus does not. On the chain everybody has heard of everybody after 82 s (waves), 95 s (calm), 78 s (slowed) and 194 s (published max-consensus).
-- **Average-consensus often loses contact on the chain.** Neighbours end at nearly the same rate and out of step. The IROS paper reports a run of this kind; it is more common here, with other contact zones, teams and run lengths.
-- **Noise** hardly changes the planned methods on the chain. Published max-consensus then keeps 8 of 12 teams in touch and average-consensus none.
+- **Calm waves beat *every* possible common speed** (regardless of staleness or travel direction) on 24 of 24 draws across both layouts — since no common speed can beat the median preferred rate (6.0 laps/min on the chain, 2.9 on four loops).
+- **Standard waves gain less:** On the chain, standard waves achieve 0.79× the slowed baseline's deviation (saving ≥ 1% in 10/12 draws) at 1.11× mean staleness (and peak staleness favours the common speed because infrequent waves produce wider sawtooth swings).
+- **Four-loop layout:** Calm waves cut deviation to 0.50× the slowed baseline at 1.18× mean staleness. Standard waves beat the slowed baseline by ≥ 1% in 9/12 draws (mean-matched) and 6/12 (peak-matched), though on 8/12 draws the schedule barely resembles a wave.
+- **Information asymmetry:** Waves and the slowed baseline use a centralized offline plan; consensus runs online with local information only. Time until full team awareness on the chain averaged 82 s (waves), 95 s (calm), 78 s (slowed), and 194 s (published max-consensus).
+- **Average-consensus frequently disconnects on the chain** as neighbours settle at nearly identical speeds out of phase (a failure mode also noted in Cha and Shell, amplified here by different contact zones and durations).
+- **Under motion noise** on the chain, planned methods are barely affected, whereas published max-consensus keeps 8/12 teams connected and average-consensus keeps 0/12.
 
-In short: with few robots, waves pay only when clearly staler news is acceptable. That fits the results for 11 robots in [STATEMENTS.md](../docs/STATEMENTS.md), Section 2.
+Overall, on small teams (4–8 robots), express waves pay off only when significantly higher staleness is acceptable — consistent with the 11-robot results in [`STATEMENTS.md`](../docs/STATEMENTS.md), Section 2.
 
-### Safety and execution
+### Safety and Execution Details
 
-In all 342 runs, half of them with noise, the simulator reported no error, the barrier certificate was never needed, and all planned meetings of the waves were kept, 8987 with and 8987 without noise (in range within half a second of the planned time). The nearest two centres were .202 m apart. Robots were at worst 23.5 mm early or late along the loop, and 24 mm beside it after the first 5 s. The fastest wheel did .1999 m/s of the allowed .2. `code/recheck.py` recomputed all runs from the positions alone: news ages agree exactly, deviations to .42%, error counts are zero in both.
+Across all 342 runs (half noisy), the simulator logged zero errors, the barrier certificate never intervened, and all 8,987 planned wave meetings occurred on schedule both with and without noise (within 0.5 s of nominal time). Minimum centre separation was 0.202 m; along-track error never exceeded 23.5 mm and cross-track error never exceeded 24 mm after the first 5 s; peak wheel speed reached 0.1999 m/s (limit 0.20 m/s). `code/recheck.py` independently confirmed exact staleness agreement, deviation within 0.42%, and zero errors.
 
-With the arena's own start-up drive 24 runs took 801 to 821 s without an error (`official_start.txt`). The script as it would be uploaded was run once in real time from beginning to end.
+With the arena's built-in initial-positioning drive, 24 runs finished in 801–821 s with zero errors (`official_start.txt`), and the upload script was verified once end-to-end in real time.
 
-### If you change the plan
+### If You Change the Plan
 
-Later tests; their programs are not included.
+*(Findings from follow-up stress tests; scripts omitted from the repository.)*
 
-- **Keep the reserve in range.** The waves are planned for meetings within .275 m, although robots can talk up to .30 m. With this reserve all 2116 planned meetings of the calm waves on the chain were kept, even with wheels up to 10% off, more pose noise and more delay at once. The reserve is used up then: partners were up to .33 m apart at the planned moments, and two centres came as close as .176 m, less than the .185 m that is safe at any heading, though the simulator reported no error.
-- **Do not make the steering stiffer.** Three times the side gain (`GAIN_SIDE = 180` instead of 60) lost 625 of the 2116 meetings under the same disturbances, and in one run two robots came too close.
-- **A late robot should drive as fast as it can to the nearest whole-lap place of the unchanged timetable,** giving up a lap or gaining one. In a copy of the simulator's motion model, with other plans that had a timing margin of 1% of a lap, a stop of up to 10 s then made the news too old one time only, by at most one period; longer stops cost more. Several robots stopping, or one that never starts again, were not tested. **The upload script does not do this:** its robots always make up the whole delay.
+- **Keep a communication-range reserve.** Waves are planned assuming 0.275 m effective range against a true 0.30 m range. That reserve preserved all 2,116 planned calm-wave meetings on the chain even under simultaneous 10% wheel errors, heavier pose noise, and extra latency — though it used up the entire margin (partners reached 0.33 m at nominal times, and minimum separation dipped to 0.176 m, below the 0.185 m all-heading threshold, with zero simulator errors).
+- **Do not stiffen lateral steering.** Tripling the cross-track gain (`GAIN_SIDE = 180` vs. `60`) caused 625 of 2,116 meetings to fail under those disturbances and triggered a proximity violation in one run.
+- **Recovery from temporary halts.** A delayed robot should sprint to the nearest whole-lap phase of the unchanged timetable (gaining or dropping a lap). In a motion-model replica using plans with a 1% lap timing margin, a single halt up to 10 s caused a one-time staleness bump of at most one period (longer halts cost more; multiple or permanent halts were untested). **Note:** the current upload script does not implement lap-skipping and always catches up its full delay.
 
-### Film
+### Video Comparison
 
-[`media/chain8_side_by_side.mp4`](media/chain8_side_by_side.mp4) (the whole run at ten times the speed) shows published max-consensus, slowed max-consensus and calm waves side by side. Violet marks a robot that carries news of robot 1 which a neighbour further on has not heard yet; yellow is the same for the far robot. The draw is one near the middle of the twelve.
+[`media/chain8_side_by_side.mp4`](media/chain8_side_by_side.mp4) (10× playback) compares published max-consensus, slowed max-consensus, and calm waves side by side on a median chain draw. Violet highlights a robot carrying news from robot 1 that its downstream neighbour has not yet received; yellow highlights the reverse wave from robot 8.
 
-## Set-up
+## Experimental Setup
 
-- **Four loops**: ellipses fitted to the photograph in Fig. 9(a), moved by 1 to 2 cm so that neighbours are .22 m apart. Not the authors' data. The talking range, .30 m, matches the circles in that figure if they show it.
-- **Chain**: eight circles of radius .30 m along a horseshoe, neighbours at least .22 m apart; robots 1 and 8 are its ends.
-- **Too close**, for the simulator, are two robots when points 25 mm ahead of their centres come within .135 m. So centres .185 m apart are safe at any heading.
-- **Teams** differ in preferred rates, starting points and noise. Preferred rates are uniform between 30% and 100% of a rate every loop can hold (90% of its physical top), fastest at least 1.8 times slowest. The IROS paper does not give its values. Waves never plan above the team's fastest preferred rate nor below half of a robot's own.
-- **Start**: the runs of the studies skip the arena's start-up drive and place each robot up to 4 cm and .18 rad off instead.
-- **Noise**: pose noise 3 mm and .02 rad, a fixed error of up to 4% per wheel plus 3% per step, two steps (66 ms) of delay. This model is ours, not measured on the hardware.
-- **Consensus**: while two robots are in range both take the maximum, or the mean, of their rates. This is our implementation of the IROS paper's rules, with the same tracking controller as the waves.
-- **Waves**: a periodic timetable found by a search that starts from two-wave schedules, which takes 10 to 30 s and ends before the script takes control of the robots. This search is separate from the planner package `expresswaves`. The target is news about as fresh as that of a team which all drives at the mean preferred rate, or up to 1.3 times as old for the calm setting. Both targets were chosen after trying the search on draws 0 to 3 and then kept.
-- **Words**: *lap rate* and *phase* are what [our paper](../which-way-round.pdf) calls speed and place. *In touch* is its *connected*, with the limits given under the tables here.
-- **Phase** is distance rolled by the outer wheel, so a constant lap rate is a constant wheel speed. Lap rates are measured over .5 s.
-- **Controller**: steers to the nearest point of its own loop and removes lateness only along the loop, within .195 m/s at the wheel. The second controller of the four loops chases a point that moves along the loop at a steady ground speed. The small barrier certificate stands behind both.
+- **Four loops:** Ellipses fitted to Fig. 9(a) of Cha and Shell, adjusted by 1–2 cm to give uniform 0.22 m inter-loop gaps (not the authors' raw trajectories); 0.30 m communication range matches the circles depicted there.
+- **Chain:** Eight 0.30 m-radius circles arranged in a horseshoe with $\ge 0.22\text{ m}$ gaps (robots 1 and 8 at the ends).
+- **Proximity threshold:** Simulator flags robots whose points 25 mm ahead of their centres come within 0.135 m, so $\ge 0.185\text{ m}$ centre separation is safe at any heading.
+- **Random teams:** Preferred lap rates drawn uniformly from 30–100% of a common feasible cap (90% of physical max), requiring fastest $\ge 1.8\times$ slowest (Cha and Shell do not publish their rate distribution). Wave plans stay between half a robot's preferred speed and the team's fastest preferred speed.
+- **Start conditions:** Study runs bypass the arena's start-up drive, initializing robots with up to 4 cm and 0.18 rad pose offset.
+- **Noise model:** 3 mm and 0.02 rad pose noise, up to 4% constant per-wheel bias plus 3% per-step wheel noise, and 2 control steps (66 ms) latency (our synthetic model, not measured on hardware).
+- **Consensus rules:** Pairwise max- or average-frequency updates while within range, executed using the same loop-tracking controller as waves.
+- **Wave planner:** Standalone periodic timetable search seeded from two-wave schedules (10–30 s before motion starts; separate from the `expresswaves` package), targeting either the mean-preferred-speed staleness or up to $1.3\times$ that value ("calm"), calibrated on draws 0–3.
+- **Terminology mapping:** *Lap rate* and *phase* correspond to *speed* and *place* in [`which-way-round.pdf`](../which-way-round.pdf); *connected* (*in touch*) uses the thresholds stated beneath each table.
+- **Phase parameterization:** Arc length rolled by the outer wheel, so constant lap rate equals constant wheel speed (measured over 0.5 s windows).
+- **Controllers:** Primary controller steers toward the nearest loop point and corrects along-track phase error within 0.195 m/s wheel speed; the second four-loop controller tracks a constant-ground-speed moving carrot. Both sit behind the small barrier certificate.
 
-## All commands
+## Commands Reference
 
-After the installation above, in this folder:
+Run from `robotarium/` after installing the simulator above:
 
 ```bash
-venv/bin/python four_loops.py                       # the upload: robots 2 and 4 turned, window, real time, 13 minutes
-venv/bin/python four_loops.py study                 # all 302 runs, 45 to 90 minutes on one core; resumes where it stopped
+venv/bin/python four_loops.py                       # upload mode: robots 2 & 4 reversed, live GUI, ~13 min
+venv/bin/python four_loops.py study                 # all 302 runs (~45–90 min on 1 core; resumable)
 venv/bin/python four_loops.py table > four_loops.txt
 
-venv/bin/python two_loops.py                        # the upload: robot 2 turned round, window, real time, 13 minutes
+venv/bin/python two_loops.py                        # upload mode: robot 2 reversed, live GUI, ~13 min
 venv/bin/python two_loops.py compare --seed 3
-venv/bin/python two_loops.py study                  # all 72 runs, 10 minutes
+venv/bin/python two_loops.py study                  # all 72 runs (~10 min)
 venv/bin/python two_loops.py table > two_loops.txt
 
-venv/bin/python express_wave_robotarium.py          # the upload: chain, draw 4, calm waves, window, real time, 13 minutes; CONFIG picks the run
+venv/bin/python express_wave_robotarium.py          # upload mode: chain, draw 4, calm waves, live GUI (~13 min)
 venv/bin/python express_wave_robotarium.py --headless --skip-init --scenario fig9 --method slowed --rate 2.5 --seed 6
-venv/bin/python code/study.py --quick               # one draw on each layout, compared with results.csv and scored again; 3 minutes
-venv/bin/python code/study.py                       # the whole study, 342 runs, 80 minutes on one core
+venv/bin/python code/study.py --quick               # 1 draw per layout, cross-checked against results.csv (~3 min)
+venv/bin/python code/study.py                       # full 342-run study (~80 min on 1 core)
 venv/bin/python code/tables.py > results.txt
-venv/bin/python code/recheck.py                     # second opinion on all runs
-venv/bin/python code/common_phases.py               # the search for the best phases of a common rate
+venv/bin/python code/recheck.py                     # independent position-only audit of all runs
+venv/bin/python code/common_phases.py               # search for optimal common-speed phases
 venv/bin/python code/official_start.py > official_start.txt
-venv/bin/python code/render.py chain8 4 media/chain8_side_by_side.mp4 --crf 31               # the film; needs ffmpeg
+venv/bin/python code/render.py chain8 4 media/chain8_side_by_side.mp4 --crf 31   # requires ffmpeg
 ffmpeg -t 16.5 -i media/chain8_side_by_side.mp4 -filter_complex "fps=10,crop=1920:700:0:0,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" media/chain8_first_165s.gif
 
 venv/bin/pip install pytest
-venv/bin/python -m pytest tests                     # most tests need neither the simulator nor the study
+venv/bin/python -m pytest tests                     # most tests need neither the simulator nor saved study data
 ```
 
-`../reproduce.sh full loops` repeats the studies of the first two scripts, 374 runs, in about an hour. On the machine that saved the results 366 of them came out the same digit for digit. The other eight use the arena's own start-up drive, which begins at random places; their ages of the news differ by at most .001 laps.
+`../reproduce.sh full loops` reruns the 374 runs of the first two scripts (~1 hour). On the reference machine, 366 matched digit-for-digit; the other 8 use randomized arena start-up positions and agreed within 0.001 laps.
 
-## Limits
+## Limitations
 
-- **Simulation.** The simulator has no wheel slip, inertia, lost robots or battery limits, and its robots change speed at once. So counts such as "2116 of 2116 meetings" show that the plan and the controller fit together, not that a real run will go the same way.
-- **Central plan.** The timetable of the waves needs all loops, preferred rates, starting phases and one clock; so does the slowed team with its best phases. The published rules need none of that.
-- **Not here, but in [../online](../online)**, with other simulators: waves without a leader; lost meetings, which hurt waves more than the repaired max-consensus; and the IROS paper's own method, role-based accommodation, in which some robots act as couriers, in our re-implementation.
-- **The saving is an average, and the plans are not proved best.** Waves deviate in bursts: in the filmed chain run between about .5 and 5.9 laps/min. Neither the wave search nor the search for common phases comes with a guarantee.
-- **Few cases.** Two layouts, twelve draws each (four loops turned round: twelve or 24; two crossing loops: twelve). Loops, preferred rates and range are our choices.
+- **Simulation only.** The Robotarium simulator omits wheel slip, inertia, battery sag, and dropped robots, and applies instantaneous speed changes. Results like "2,116 of 2,116 meetings" verify planner-controller compatibility rather than guaranteeing identical hardware performance.
+- **Centralized planning.** Wave timetables and phase-optimized slowed baselines require global knowledge of loops, preferred rates, initial phases, and a shared clock; published consensus rules require none of these.
+- **Decentralized & lossy regimes** live in [`../online`](../online) (leaderless waves, packet loss — which hurts plain waves more than repaired max-consensus — and our re-implementation of Cha and Shell's role-based couriers).
+- **Average savings, heuristic plans.** Wave deviation fluctuates across a period (0.5–5.9 laps/min in the filmed chain run), and neither the wave search nor the common-speed phase search carries an optimality guarantee.
+- **Small sample scope.** Two primary layouts, 12 draws each (12–24 for reversed four-loop runs, 12 for crossing loops), with our own chosen geometries, preferred speeds, and ranges.

@@ -1,33 +1,33 @@
-# expresswaves: the planner
+# `expresswaves`: The Centralized Planner
 
-Robots circulate for ever on closed loops and exchange news only when two of them are in radio range. Give this planner the loops, the speeds each robot prefers and allows, and how old the news may be. It returns a timetable, *when each robot is where*, that keeps the news that fresh while the robots stay as close as it can find to their preferred speeds. If you allow it, it also chooses which way round each robot drives.
+Robots patrol closed loops continuously and exchange information only when two robots come within radio range. Given each robot's loop geometry, preferred speed, speed limits, and a target staleness bound, `expresswaves` computes a periodic timetable — specifying where each robot is at every instant — that keeps staleness within the target while staying as close as possible to every robot's preferred speed. If permitted, it also optimizes each robot's travel direction (clockwise or counter-clockwise).
 
-Two kinds of plan compete, and the planner tells you which is better for your team:
+The planner evaluates two families of schedules and recommends whichever achieves lower deviation for your team:
 
-* **one common speed**, as with max-consensus, slowed until its news is as old as you allow;
-* **express waves**: waves of news sweep through the team at chosen times. A robot hurries only while it carries the wave and otherwise runs near its own speed.
+- **Slowed common speed:** Every robot operates at one shared lap rate (as in max-consensus), slowed down until its staleness matches the allowed budget.
+- **Express waves:** Waves of updates sweep across the team at coordinated intervals; each robot accelerates only while relaying a wave and cruises near its preferred speed in between.
 
-It is a companion to J. Cha and D. A. Shell, "Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets" (IROS 2026). The theory is in [STATEMENTS.md](STATEMENTS.md).
+This package accompanies J. Cha and D. A. Shell, *"Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets"* (IROS 2026). Full mathematical statements and proofs appear in [`STATEMENTS.md`](STATEMENTS.md).
 
-*Peak staleness* is the largest age of the news that any robot has about any other. *Team deviation* is the time mean of the sum over robots of |speed − preferred speed|, in laps per time unit. *Ideal max-consensus* is everybody at the fastest preferred speed with the best starting places found.
+**Terminology.** *Peak staleness* is the maximum age of the oldest update any robot holds about any other. *Team deviation* is the time-averaged sum across all robots of $|\text{actual speed} - \text{preferred speed}|$, in laps per unit time. *Ideal max-consensus* places every robot at the team's fastest preferred lap rate using the best starting phases found.
 
-[Install](#install) · [Command line](#command-line) · [Python](#python) · [Margins](#margins-for-real-robots) · [How it works](#how-it-works) · [Guarantees](#what-is-guaranteed) · [Measurements](#measured) · [Limits](#limits-of-this-code)
+[Install](#install) · [Command line](#command-line) · [Python API](#python-api) · [Margins](#margins-for-real-robots) · [How it works](#how-it-works) · [Guarantees](#what-is-guaranteed) · [Benchmarks](#benchmarks) · [Limits](#limits-of-this-code)
 
 ## Install
 
-From the top folder of the repository:
+From the repository root:
 
+```bash
+pip install .          # installs numpy, scipy, and compiles cpp/core.cpp with your C++ compiler
 ```
-pip install .          # numpy, scipy; compiles cpp/core.cpp with your C++ compiler
-```
 
-It also runs from the source tree without installing, from the top folder or with `PYTHONPATH` set to it. The core is then compiled on first use with `g++` (or `$CXX`), or by `python -m expresswaves build`. Without a compiler everything works except the search and the one-wave program: you get closed-form waves improved by linear programming, and the summary says that the search was not run.
+You can also run directly from the source tree without installing (from the repository root or with `PYTHONPATH` set). In that case, the C++ core is compiled on first use via `g++` (or `$CXX`), or explicitly via `python -m expresswaves build`. Without a C++ compiler, everything still runs except local search and the one-wave dynamic program: the planner falls back to closed-form waves refined by linear programming, and notes in its summary that search was skipped.
 
-`EXPRESSWAVES_THREADS` sets the number of search threads (default: up to 4). Time budgets are wall time, so on a busy machine less search fits in and plans get worse; `EXPRESSWAVES_CLOCK=processor` counts processor time instead. The budget is for the search for waves alone. The search for the common speed and, above 20 robots, the improvement of that plan come on top: with `"normal"` (4 s) a plan for 121 or 225 robots took 12 to 43 processor seconds in all.
+Set `EXPRESSWAVES_THREADS` to control the search thread count (default: up to 4). Because search budgets use wall-clock time, a busy CPU fits fewer iterations and may produce slightly weaker plans; set `EXPRESSWAVES_CLOCK=processor` to budget by CPU time instead. Note that the time budget covers only the wave search — the common-speed search and (for > 20 robots) post-refinement run in addition (under `"normal"` = 4 s, planning 121 or 225 robots took 12–43 CPU seconds total).
 
-## Command line
+## Command Line
 
-```
+```bash
 expresswaves plan team.json --times-consensus 1.4 --out plan.json
 expresswaves freshest team.json --directions free
 expresswaves frontier team.json --points 10 --csv frontier.csv
@@ -35,9 +35,13 @@ expresswaves regions team.json --out regions.json
 expresswaves check team.json plan.json
 ```
 
-`plan` makes a timetable, here with news at most 1.4 times as old as with ideal max-consensus. `freshest` finds the best directions and starting places for one common speed. `frontier` prints the whole trade-off. `regions` lists where neighbours can meet. `check` replays a saved timetable from positions only.
+- `plan`: Generates a timetable — above, keeping peak staleness within $1.4\times$ ideal max-consensus.
+- `freshest`: Optimizes travel directions and starting phases for a single common speed.
+- `frontier`: Traces the full staleness-vs.-deviation trade-off curve.
+- `regions`: Extracts the pairwise rendezvous regions where neighbours can communicate.
+- `check`: Independently replays a saved timetable from robot positions alone.
 
-### The team file
+### The Team File
 
 ```json
 {"time_unit": "s", "speed_unit": "distance", "radius": 14,
@@ -46,7 +50,7 @@ expresswaves check team.json plan.json
   {"name": "east",   "path": {"kind": "circle", "x": 185, "y": 62, "radius": 25}, "preferred": 1.2, "minimum": 0.2, "maximum": 1.6}]}
 ```
 
-`radius` is the radio range. There are three kinds of path; `direction`, `start`, `a`, `b` and `phase` may be left out:
+`radius` specifies the communication range. Three built-in path shapes are supported (`direction`, `start`, `a`, `b`, and `phase` are optional):
 
 ```json
 {"kind": "circle", "x": 185, "y": 62, "radius": 25, "direction": 1, "start": 0}
@@ -54,17 +58,17 @@ expresswaves check team.json plan.json
 {"kind": "polyline", "points": [[80,45], [100,35], [150,45], [150,80], [80,80]]}
 ```
 
-* **Circle:** counter-clockwise with `direction` 1 (default), clockwise with -1; `start` is the angle at phase 0, in laps.
-* **Lissajous curve:** at phase s the robot is at (`x` + `width` sin(2π(`a` u + `phase`)), `y` + `height` sin(2π `b` u)) with u = s + `start`. `width` and `height` are **half extents**: this curve is 56 wide and 40 high. `a` and `b` are whole numbers (default 1), `phase` is in laps (default .25; with `a` = `b` = 1 that is an ellipse). Give both `a` and `b` a minus sign to drive the curve the other way.
-* **Polyline:** the last point is joined to the first; the robot drives in the order given.
+- **Circle:** Counter-clockwise for `direction: 1` (default) and clockwise for `-1`; `start` sets the angle at phase 0, measured in laps.
+- **Lissajous curve:** At phase $s$, the position is $(x + \text{width}\cdot\sin(2\pi(a u + \text{phase})),\; y + \text{height}\cdot\sin(2\pi b u))$ where $u = s + \text{start}$. Note that `width` and `height` are **half-extents** (so the example above spans 56 × 40). Integers `a` and `b` default to 1, and `phase` defaults to 0.25 laps (giving an ellipse when `a = b = 1`). Negate both `a` and `b` to reverse traversal.
+- **Polyline:** Closed automatically from the last vertex back to the first; traversed in the listed order.
 
-**Speeds.** `"speed_unit"` is `"laps"` (default, laps per time unit) or `"distance"`, for the whole file or for one robot. With `"distance"`, `preferred` and `minimum` are means over a lap, and `maximum` holds at every point of the path. So on a path that is not driven evenly, such as a Lissajous curve, the highest lap rate is set by the fastest point. The summary prints the lap rates used. Omitted limits default to half the preferred speed and to the fastest preferred lap rate of the team. Lowest speeds must be positive, as in the IROS paper.
+**Speed units.** Set `"speed_unit"` to `"laps"` (default, laps per time unit) or `"distance"`, either globally or per robot. Under `"distance"`, `preferred` and `minimum` represent lap-averaged ground speeds, whereas `maximum` is enforced at *every* point along the curve (so on a non-uniformly parameterized curve such as a Lissajous figure, the peak-speed point limits the maximum lap rate). The printed summary always reports the effective lap rates used. If omitted, `minimum` defaults to half the preferred speed and `maximum` defaults to the team's fastest preferred lap rate. As in Cha and Shell, minimum speeds must be strictly positive.
 
-**Options in the file.** `"late": 0.01` and `"directions": "free"` anywhere on top, `"direction": "given"` or `"free"` for a single robot, `"range_margin": 0.02` next to the radius, `"patch_margin"` next to contacts. `--late` and `--directions` on the command line overrule the file. A saved timetable carries the list `"directions"`; `check` reads it, and refuses a timetable that turns a robot whose direction is not free. Unknown words in a team file are refused, so that a misspelled one does not pass unnoticed.
+**Additional file-level options.** You may include `"late": 0.01` and `"directions": "free"` at the top level, `"direction": "given"` or `"free"` on individual robots, `"range_margin": 0.02` alongside `radius`, or `"patch_margin"` alongside explicit contacts. Command-line flags `--late` and `--directions` override file settings. Saved timetables record `"directions"`, and `check` rejects any timetable that reverses a robot marked `"given"`. Unknown keys in a team file raise an error so typos are caught immediately.
 
-**Contacts instead of paths.** A file may list where neighbours meet, in phases, in place of paths and a radius: `"contacts": [{"robots": [0, 1], "at": [0.5, 0.0]}, {"robots": [1, 2], "patches": [[[0.4, 0.9], [0.6, 0.9], [0.5, 1.1]]]}]`. Robots are given by number or by name. Patches must be convex; others are refused. A contact may also carry `"outer"`, polygons that contain the whole region: `expresswaves regions --out` writes them, and the lower bounds need them. The patches in that file are those of the full range.
+**Specifying contacts directly.** Instead of geometric paths and a radius, a file may specify pairwise phase contacts directly: `"contacts": [{"robots": [0, 1], "at": [0.5, 0.0]}, {"robots": [1, 2], "patches": [[[0.4, 0.9], [0.6, 0.9], [0.5, 1.1]]]}]`. Robots can be referenced by index or name, and every patch must be convex (non-convex polygons are rejected). Contacts may also include `"outer"` polygons enclosing the full rendezvous region (exported by `expresswaves regions --out` and used by lower-bound calculations; those patches reflect the full range).
 
-## Python
+## Python API
 
 ```python
 from expresswaves import Robot, Team, circle, lissajous, polyline, plan
@@ -72,215 +76,213 @@ from expresswaves import Robot, Team, circle, lissajous, polyline, plan
 robots = [Robot(circle(2.02 * i, 0, 1), preferred=w, minimum=0.4, maximum=1.5)     # speeds in laps per time unit
           for i, w in enumerate([0.7, 1.3, 0.5, 0.9, 1.5, 0.6, 1.1])]
 team = Team.from_robots(robots, radius=0.25, time_unit="ks",
-                        directions="free",   # the planner may choose which way every robot drives its loop
-                        late=0.01)           # every robot may be up to 1% of a lap ahead of or behind its timetable (default 0)
+                        directions="free",   # allow the planner to choose each robot's travel direction
+                        late=0.01)           # tolerate up to 1% of a lap of timing error per robot (default 0)
 
-p = plan(team, times_consensus=1.5)          # at most 1.5 times the staleness of ideal max-consensus
-print(p)                                     # numbers, bounds, recommendation and the reason for it
-p.timetable.times[3], p.timetable.laps[3]    # breakpoints of robot 3: time and unwrapped phase, constant speed in between
-p.timetable.unroll(0, 100)                   # the same over any stretch of time
-p.timetable.save("plan.json")                # or .csv, with the rows robot,direction,time,laps
+p = plan(team, times_consensus=1.5)          # allow peak staleness up to 1.5x ideal max-consensus
+print(p)                                     # summary: metrics, bounds, recommendation, and rationale
+p.timetable.times[3], p.timetable.laps[3]    # piecewise-linear breakpoints (time, unwrapped phase) for robot 3
+p.timetable.unroll(0, 100)                   # evaluate schedule over any time interval
+p.timetable.save("plan.json")                # or .csv with columns: robot,direction,time,laps
 ```
 
-| ask for | call |
+| Goal | Call |
 |---|---|
-| largest staleness | `plan(team, staleness=8.0)`, `times_floor=1.3`, `times_consensus=1.4` |
-| largest team deviation | `plan(team, deviation=1.2)` |
-| staleness judged by its time mean | `judge="mean"` |
-| exact preferred long-run lap rates | `plan(team, exact_rates=True)`, target optional |
-| the whole trade-off | `frontier(team, points=10)` |
-| the freshest timetable for one common speed | `freshest(team)`, see below |
-| more or less search | `effort="fast"` (no search), `"normal"` (4 s), `"thorough"` (60 s) or seconds |
+| Cap peak staleness | `plan(team, staleness=8.0)`, `times_floor=1.3`, or `times_consensus=1.4` |
+| Cap team deviation | `plan(team, deviation=1.2)` |
+| Optimize time-averaged staleness | `judge="mean"` |
+| Match exact preferred long-run lap rates | `plan(team, exact_rates=True)` (target optional) |
+| Compute the full trade-off frontier | `frontier(team, points=10)` |
+| Find the freshest single-speed schedule | `freshest(team)` (see below) |
+| Adjust search budget | `effort="fast"` (no search), `"normal"` (4 s), `"thorough"` (60 s), or a float in seconds |
 
-`times_consensus` refers to the best phases found for one common speed. On graphs with cycles more effort finds better ones, so the same factor then means a slightly tighter target; give `staleness` to compare efforts.
+Note that `times_consensus` scales relative to the best single-speed phases found. On graphs with cycles, higher search effort can discover slightly fresher single-speed phases, tightening the effective target; pass an explicit `staleness` value when comparing across effort levels.
 
-**Paths** are `circle`, `lissajous`, `polyline`, or `Path(f, max_speed=...)` for any function from phase in [0, 1) to a position. `Robot(..., unit="distance")` takes speeds in distance per time. **Contacts without paths:** `Team(preferred, [(i, j, phase_i, phase_j), ...], minimum, maximum)`, `Contact(i, j, [convex polygons in phase-phase space])`, or `Team.chain(preferred, ...)`.
+**Custom paths and contacts.** Paths can be created with `circle`, `lissajous`, `polyline`, or `Path(f, max_speed=...)` for an arbitrary callable mapping phase in $[0, 1)$ to 2D coordinates (`Robot(..., unit="distance")` accepts ground speeds). To specify contacts directly without geometry, use `Team(preferred, [(i, j, phase_i, phase_j), ...], minimum, maximum)`, `Contact(i, j, [convex_polygons])`, or `Team.chain(preferred, ...)`.
 
-**A plan carries** `timetable`, `recommendation` and `reason`; `peak` (guaranteed while the timetable is kept), `mean` (played) and `deviation`; `floor` (least staleness of any strategy); `lower_bound` (least deviation of any strategy, or `None` where nothing is proved); `slowed`, `waves` and `consensus` with the same numbers for each option; `report` from the checker; `range_needed`, the least share of the radio range with which a replay still keeps the target (also on `slowed` and `waves`, up to 80 robots); and `notes`: search not run, regions badly covered, or loops that overlap so much that no timetable is needed.
+**Fields on a `Plan` object.** `timetable`, `recommendation`, and `reason`; `peak` (guaranteed while the timetable is followed), `mean` (replayed), and `deviation`; `floor` (universal staleness lower bound); `lower_bound` (universal deviation lower bound, or `None` when no proof applies); `slowed`, `waves`, and `consensus` sub-objects with identical metrics; `report` from the independent checker; `range_needed` (minimum fraction of radio range that still satisfies the target on replay, also on `slowed` and `waves` up to 80 robots); and `notes` (warnings if search was skipped, regions were coarsely covered, or loops overlap heavily enough that no coordination is needed).
 
-### Which way round
+### Choosing Travel Directions
 
-`directions="free"` lets the planner choose the way round for every robot, `"given"` keeps the paths as you wrote them, `"reversed"` turns them round. A list gives one word per robot, and `Robot(..., direction="given")` overrules the team's word for one robot. The default is `"given"` because many real loops are one-way. If yours are not, set it free: on square grids this is worth more than anything else here.
+Set `directions="free"` to optimize travel direction per robot, `"given"` to preserve input paths, or `"reversed"` to flip all paths. You can also pass a per-robot list or override individual robots via `Robot(..., direction="given")`. The default is `"given"` because physical routes are often one-way; if your loops can be traversed either way, setting `"free"` is often the single highest-leverage option (especially on square grids).
 
-The directions found are in `p.team.turn` (1 as given, -1 the other way). **Phases in a timetable count along the drive:** a robot with turn -1 is at place -s of its path when the timetable says s. So in a saved `.csv` file the place on the path as given is `laps` where the direction is 1, and minus `laps` where it is -1. `p.team.robots[i].path` is the path already turned. The slowed common speed and the waves may choose different directions; those of each option are in `option.timetable.team.turn`.
+Selected directions are stored in `p.team.turn` (`1` as given, `-1` reversed). **Timetable phases always advance in the robot's chosen travel direction:** for a robot with turn `-1`, timetable phase `s` corresponds to phase `-s` along the original input path (likewise in saved `.csv` files, where original-path phase is `laps` when `direction == 1` and `-laps` when `direction == -1`). `p.team.robots[i].path` already reflects the chosen direction. Because the slowed common speed and express waves may select different directions, inspect `option.timetable.team.turn` for each candidate.
 
-When directions are free, the slowed common speed and ideal max-consensus use the best directions found too, and the lower bounds count the faster way round every loop. A robot keeps its direction for ever. The bounds hold for all such plans, not for robots that reverse on the way: a robot that shuttles between two close contacts can be fresher.
+When directions are free, the common-speed baseline and ideal max-consensus optimize their directions too, and lower bounds account for whichever direction traverses each loop faster. Every robot keeps a fixed direction for all time; lower bounds do not cover robots that reverse mid-lap (shuttling back and forth between adjacent contacts can be fresher).
 
-### One common speed, as fresh as possible
+### Optimizing One Common Speed
 
-If all robots shall drive at one speed, only two things are left to choose: which way each robot turns and where it starts. They matter a lot, and no robot has to change its speed for them:
+When all robots share a single lap rate, only two choices remain — travel directions and initial phases — yet they substantially reduce staleness at zero deviation cost:
 
 ```python
 from expresswaves import freshest
 
 team = Team.from_robots(robots, radius=0.25, directions="free")
-best = freshest(team)                        # judge="mean" for the time mean, speed=1.2 for a given lap rate
-best.direction, best.start                   # per robot: 1 as given or -1, and the place on its path (as given) at time 0, in laps
-best.peak_laps, best.as_given                # peak staleness in laps, and what it would be with all directions as given
+best = freshest(team)                        # judge="mean" for time average; speed=1.2 for a fixed lap rate
+best.direction, best.start                   # per robot: 1 or -1, and phase at t = 0 along the original path (in laps)
+best.peak_laps, best.as_given                # peak staleness in laps, vs. keeping original directions
 ```
 
-Peak staleness of one common speed in laps, unit circles .02 apart, radio range .25, no margins:
+Peak staleness (in laps) for one common speed on unit circles separated by 0.02 radii with communication range 0.25 (no margins):
 
-| map | all turn the same way, best starts found | best directions and starts found | |
+| Topology | All same direction (best starts found) | Optimized directions & starts | Pattern |
+|---|---:|---:|---|
+| $4 \times 4$ grid (16 robots) | 2.84 | 1.846 | Chessboard alternating directions |
+| $7 \times 7$ grid (49 robots) | 4.96 | 3.346 | Chessboard alternating directions |
+| $11 \times 11$ grid (121 robots) | 7.59 | 5.346 | Chessboard alternating directions |
+| $15 \times 15$ grid (225 robots) | 10.59 | 7.346 | Chessboard alternating directions |
+| Chain of 11 robots | 5.460 | 5.346 | Only the two end robots reversed |
+
+On a $k \times k$ square grid, alternating directions yields $k/2$ laps minus the 0.154-lap contact duration — and with point contacts, no strategy can beat it (S12, S13). **However, alternating turns is not universally optimal:** on honeycomb grids it is **18–29% staler** than same-direction motion, and on irregular topologies neither heuristic is reliably best (S15). Accordingly, the planner searches from input directions, alternating directions (where bipartite), and single-/group-flip moves (on chains, only end robots are flipped, since flipping interior robots never helped). Results are best found, not guaranteed globally optimal.
+
+## Margins for Real Robots
+
+**Timing margin (`late`).** Passing `late=0.01` guarantees that every planned meeting still occurs — and the promised staleness still holds — even if each robot independently drifts up to 1% of a lap ahead of or behind schedule. The default is `0` because safe tolerances depend on your hardware; without a timing margin, errors as small as 0.2% of a lap can already break meetings. The maximum feasible margin depends on contact duration (`team.largest_late()` computes it, and exceeding it raises an informative error): for unit circles 0.02 apart with range 0.25, the maximum is 0.0193 laps (0.0197 without the range margin); point contacts allow none. The printed summary always states either the guaranteed margin or the largest feasible one.
+
+**Margins are hard cutoffs.** Even a 2% overrun past the stated margin (0.0102 instead of 0.01 laps) can miss a meeting cleanly and cause staleness to jump abruptly (see [Late robots](#late-robots)). Always size `late` for worst-case tracking error, not typical error.
+
+**Range margin (`range_margin`).** By default, plans use 98% of the nominal radio range (`range_margin=0.02`), guaranteeing the target even if effective range drops by 2% simultaneously with `late`. Note that a range margin alone does not protect against timing errors. Customize via `Team.from_robots(..., range_margin=0.05)` (or `0` for none). For directly specified contacts, `Team(..., patch_margin=0.02)` shrinks each convex patch toward its centroid (default `0`). Point contacts have zero extent and admit no margin.
+
+**Fair comparisons.** The slowed common-speed baseline is planned with the exact same margins as express waves (the summary also notes its zero-margin deviation). Universal lower bounds, ideal max-consensus (`times_consensus`), and the checker's nominal replay always refer to full range and on-time robots so plans with different margins share a consistent reference scale.
+
+## How It Works
+
+1. **Rendezvous-region extraction.** For each adjacent pair of paths, phase pairs within range are sampled on a grid, split into connected components, and covered by up to 16 inner convex polygons per component. Every polygon lies *strictly inside* the true rendezvous region by subtracting a chord-approximation error bound from the radius (zero for polylines, analytic second-derivative bounds for circles/Lissajous curves, and a bound from `max_speed` for custom functions; omitting `max_speed` yields an uncertified estimate flagged `certified = False`). Outer hulls enclose the full region for lower bounds. With `late=d`, each polygon edge with unit normal $(a, b)$ shifts inward by $d(|a| + |b|)$, leaving exactly the nominal phase pairs that stay inside under independent $\pm d$ perturbations.
+2. **Common-speed optimization.** Simulated annealing (`phases.py`, `directions.py`) optimizes initial phases (and directions if free) for up to 3,000 robots, seeded from patch centroids, relay trees, random trees, and graph-symmetry patterns. This establishes the baseline to beat, the `times_consensus` reference (re-evaluated at full range), and warm starts for later stages.
+3. **Closed-form express waves** across candidate periods and relay trees satisfying the target staleness.
+4. **One-wave dynamic program.** On trees, a dynamic program over the interval between outward and inward waves optimizes sprint speeds, contact positions, and crossing locations subject to individual speed limits.
+5. **Linear-programming refinement.** Once meeting order, inter-meeting integer lap counts, and contact patches are fixed, optimizing meeting times, contact phases, and the shared period is a linear program. (In Cha and Shell's GCS terminology, meeting order and lap counts correspond to the discrete path, while the remaining continuous variables form the convex set.) This step also repairs minor target or speed-limit violations.
+6. **Clockwork meeting thinning (`clockwork.py`).** On chains, square grids, and other topologies where single-speed meetings fall on a regular clock (up to 1,000 robots), the planner tiles the common-speed timetable over $K$ laps and drops as many meetings as the staleness budget permits. Skipping a meeting lets a robot drop a whole lap and run closer to its preferred speed. Annealing selects which meetings to retain, and Step 5 fine-tunes their phases. On large grids, this produces nearly all of the savings.
+7. **Multi-rate zones (`gears.py`).** On chains and trees up to 20 robots, contiguous clusters of slower robots complete $K - 1$ laps while faster clusters complete $K$. The planner searches over cluster boundaries and refines with Step 5.
+8. **General local search** (up to 80 robots) explores arbitrary meeting sequences — uneven waves, held updates, extra meetings, and (when free) direction flips — warm-started from Steps 2–7 and refined via Step 5.
+9. **Independent verification (`checker.py`).** Replays the winning timetable directly from dense trajectory samples, importing no planner internals, verifying speed limits, staleness, and deviation from raw positions alone.
+
+On graphs with cycles, Steps 3–4 run over strong spanning relay trees (including separate gather/broadcast trees), while Steps 6 and 8 exploit all contacts. A one-lap period reduces to a slowed common speed and is never counted as a wave win.
+
+## What Is Guaranteed
+
+Summary of the theorems actively used by the planner (see [`STATEMENTS.md`](STATEMENTS.md) for exact conditions and proofs). All statements concern steady-state centralized timetables. Here $P = 1/W$ is the minimum lap time at top speed $W$, $S^*$ is the S1 staleness floor, $K$ is the wave period in laps at speed $W$, and $n$ is the team size.
+
+| ID | Summary | Where used | Status |
 |---|---|---|---|
-| square grid, 16 robots | 2.84 | 1.846 | neighbours turn opposite ways, like the colours of a chessboard |
-| 49 | 4.96 | 3.346 | |
-| 121 | 7.59 | 5.346 | |
-| 225 | 10.59 | 7.346 | |
-| row of 11 | 5.460 | 5.346 | only the two end robots turn round |
+| S1 | Trees with one convex region per contact and disjoint contact arcs: no strategy beats $S^* = \max_{\text{pairs}}(\text{fastest relay} + \text{longest fastest lap along route})$; equals $nP/2$ on a half-lap chain. | `floor` | Proved |
+| S2 | Common top speed $W$, waves of period $K$ laps: peak staleness $\le S^* + (K - 1)P$ on chains and $\le S^* + KP$ on trees from the optimal hub; per-robot deviation $\le 3W/K$ (degree 2), $4W/K$ (degree $> 2$), or $2W/K$ (degree 1). | Step 3 | Proved |
+| S3 | Chains or single routes in trees, point contacts, **distinct contact phases per interior robot**: universal deviation lower bound given by two closed forms (one per direction), scaling as $\approx 1/K$ of max-consensus cost. (Prints nothing when slack makes the bound 0; `STATEMENTS.md` covers coincident contacts too.) | `lower_bound` | Proved (point contacts only) |
+| S4 | With less than one extra lap above $S^*$, a single common speed is globally optimal. | `recommendation` | Proved for chains and single tree routes with point contacts and distinct interior phases; fails on large grids with radio range |
+| S5 | For contact regions spanning **strictly less than one lap across the diagonal**, equal-speed teams on a chain have peak staleness $\ge (n - b_1 - b_{n-1})/(2w)$, whereas corner-to-corner waves surpass this (unit circles, same turn: from 56 robots; from 57 if end robots may reverse). Requires minimum speed $\le W/2$. | `waves.corner_wave` | Proved; crossover computed |
+| S7 | Every robot can match its exact long-run preferred lap rate provided $K \ge 3/(r - q)$ on chains or $4/(r - q)$ on trees, where $r, q$ are preferred and minimum speeds divided by $W$. | `exact_rates=True` | Proved |
+| S8 | Heterogeneous speed limits on arbitrary trees with convex regions: peak $\le S^* + G + O(M)$ for any period $G > 8M$ ($M$ = slowest robot's fastest lap), given minimum speeds $\le$ half of maximum speeds. | `waves.landing_wave` | Proved |
+| S10 | Point-contact staleness floor for general connected graphs, plus single-relay-tree wave schedules. | `floor`, Step 3 | Proved |
 
-On a k × k grid the pattern gives k/2 laps less the .154 laps a contact lasts, and for point contacts nothing beats it (S12 and S13). **It is not a rule for every map.** On honeycombs opposite turns are 18 to 29% *staler* than everybody turning the same way, and on irregular maps neither rule is reliable (S15). So the planner searches: from the directions as given, from opposite turns wherever possible, and with moves that turn one robot or a group. In a row it only tries the end robots, because turning an inner one never helped there. The result is the best found, not proved best.
+Statements S6 (bounded concurrent sprinters), S9 (certified 11-robot lower bounds), and S11 (single-meeting-per-period slowness) are also verified in `tests/test_statements.py`, though not invoked by the planner.
 
-## Margins for real robots
+On cyclic graphs with finite contact regions, `floor` prints *"fastest relay plus the longest stretch out of range"* — applying S1's endpoint argument directly to general graphs (not separately numbered in `STATEMENTS.md`). With finite contact regions, only a very weak deviation lower bound is known (end of S9), so none is printed.
 
-**Time: set `late`.** With `late=0.01` every robot may be off its timetable by up to 1% of a lap, each by its own amount, ahead or behind. All planned meetings still take place, and the promised staleness holds. The default is 0, because only you know how well your robots keep a timetable. Without a margin a robot that is .2% of a lap late can already miss meetings. The largest possible value depends on how long neighbours stay in range; `team.largest_late()` returns it, and the error message names it if you ask for more. It is .0193 laps for unit circles .02 apart with a range of .25, .0197 without the margin in range. Point contacts allow none. The summary always names the margin a plan holds or, if it holds none, the largest one possible.
+## Benchmarks
 
-**The promise ends where the margin ends.** With errors only 2% larger than stated, .0102 instead of .01 laps, a meeting can be missed altogether, and the news gets much older at once ([Late robots](#late-robots)). Choose the margin for the worst error you expect, not for the typical one.
+Benchmarked on 4 shared CPU cores (1 search thread in the first two studies, 2 in the rest). Times are CPU seconds unless labelled wall time. Every tabulated plan (except the 100,000-robot chain) was verified by `checker.py`, and 33 plans were cross-checked by an independent simulator with zero disagreements. Because local search is time-bounded, individual runs vary by up to ~10% (more on complex graphs).
 
-**Range.** Plans use 98% of the radio range, so they keep their target if the range is 2% shorter than you said, also together with `late`. By itself this margin does not cover late robots. `Team.from_robots(..., range_margin=0.05)` leaves more, `range_margin=0` nothing. For contacts given directly, `Team(..., patch_margin=0.02)` shrinks every patch towards its centre (default 0). Point contacts have no size and no margin.
+### Eleven Circles in a Row
 
-**What is compared with what.** The slowed common speed is planned with the same margins as the waves; the summary also says how little it would deviate without any. The lower bounds, ideal max-consensus (and so `times_consensus`) and the checker's report always refer to the full range and to robots exactly on time, so results with different margins can be compared.
+Matching the IROS paper's team size (`python checks/paper_setting_planner.py table` prints this from saved runs). Setup: gap 0.02, radio range 0.25 loop radii, preferred speeds uniform in $[0.35, 1.5]$, minimum speed $\min(0.4, w_{\text{pref}})$, top speed 1.5 (our calibration, not the authors' data), across 80 random teams. Both strategies choose travel directions freely (reversing the two end robots for one common speed) and preserve 1% lap timing and 2% range margins. Staleness targets are multiples of the common-speed max-consensus guarantee with those margins and directions (5.368 laps peak, 5.118 mean). Budget: 8 CPU s per peak case, 4 CPU s per mean case. Table reports median team deviation as a fraction of ideal max-consensus:
 
-## How it works
+| Allowed staleness | ×1.05 | ×1.1 | ×1.2 | ×1.25 | ×1.3 | ×1.4 | ×1.5 | ×2.0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **By peak:** slowed common speed | 0.89 | 0.81 | 0.69 | 0.65 | 0.62 | 0.58 | 0.57 | 0.54 |
+| Recommended plan | 0.87 | 0.79 | 0.64 | 0.58 | 0.52 | 0.41 | 0.33 | 0.15 |
+| **Teams (of 80) where waves save ≥ 1%** | **4** | **15** | **68** | **78** | **79** | **79** | **80** | **80** |
+| …vs. common speed with *no* margins | 3 | 11 | 66 | 73 | 79 | 79 | 80 | 80 |
+| …vs. baselines allowed intra-lap speed variation | 0 | 9 | 62 | 69 | 78 | 79 | 80 | 80 |
+| **By mean:** slowed common speed | 0.89 | 0.81 | 0.69 | 0.65 | 0.62 | 0.58 | 0.57 | 0.54 |
+| Recommended plan | 0.82 | 0.72 | 0.46 | 0.37 | 0.31 | 0.24 | 0.20 | 0.10 |
+| **Teams (of 80) where waves save ≥ 1%** | **56** | **70** | **78** | **80** | **80** | **80** | **80** | **80** |
+| …vs. common speed with *no* margins | 53 | 70 | 78 | 80 | 80 | 80 | 80 | 80 |
+| …vs. baselines allowed intra-lap speed variation | 54 | 68 | 78 | 80 | 80 | 80 | 80 | 80 |
 
-1. **Rendezvous regions.** For each pair of paths the set of phase pairs within range is found on a grid, split into components and covered by convex patches (at most 16 per component). Every patch is *inside* the true region: the radius is first shrunk by a bound on the error of replacing the path by chords. That bound is zero for polylines, comes from the second derivative for circles and Lissajous curves, and from `max_speed` for your own function; without `max_speed` the error is only estimated and the region is marked `certified = False`. Outer hulls contain the whole region and serve the lower bounds. With `late=d` every edge of a patch moves inwards by d (|a| + |b|), (a, b) its unit normal: exactly the pairs remain that stay inside when both phases are off by up to d.
-2. **One common speed.** Its staleness depends only on the phases, and on the directions if they are free. They are searched by annealing (`phases.py`, `directions.py`), for teams of up to 3000 robots, from several kinds of starts: contacts used near their centres, relay trees, random trees, and phases that repeat under the symmetries of the contact graph. The result is the alternative that every wave plan has to beat, the reference of `times_consensus` (searched again at the full range), and a start for the later steps.
-3. **Closed-form waves** for every period and relay tree that can meet the target.
-4. **One-wave program.** On a tree, a dynamic program over the time between the outward and the inward wave chooses how fast each robot sprints, which places of the regions are used and where waves meet, under each robot's own limits.
-5. **Linear program.** Once the order of meetings, the whole laps between them and the patches are fixed, the best times, places and period are a linear program. In the words of the IROS paper: order and lap counts are the path through the graph, the rest is the convex set. It also repairs plans that miss the target or a speed limit by a few per cent.
-6. **One clock, meetings left out** (`clockwork.py`; rows, square grids and other maps whose meetings at one common speed fall on the ticks of a clock, up to 1000 robots). The timetable of one common speed is repeated for K laps, and as many meetings are left out as the staleness allows. A robot that skips a meeting may skip a whole lap and so drive closer to its preferred speed. Which meetings stay is found by annealing; step 5 then moves them inside their contacts. On large grids this gives nearly all of the gain.
-7. **Parts at different speeds** (`gears.py`; rows and trees up to 20 robots). Neighbouring robots that like it slow make K − 1 laps while the others make K. The search is over the borders between the parts; step 5 does the rest.
-8. **Local search** over arbitrary meeting lists (uneven waves, held messages, extra meetings), up to 80 robots, started from all steps above and from its own best plans. Robots with free directions may turn round on the way. Step 5 repairs and improves each result.
-9. **The checker** (`checker.py`) replays the winner. It imports nothing from the planner and is given only the motions and the paths: at a dense set of instants all pairs in range exchange everything they know. All examples and tests use it.
+- At 5% and 10% extra peak staleness, slowing everyone to a common speed is virtually tied with the best schedules found.
+- Comparing against a zero-margin common speed handicaps waves (waves keep their margins while the baseline requires exact timing and full range).
+- Across 1,280 cases, 1,274 wave plans were independently replayed from positions — both nominally and across six perturbed draws with simultaneous $\pm 1\%$ phase errors and 98% range — and all met their targets. In the remaining 6 cases the planner recommended a slowed common speed (counted as losses; a second run turned 3 of those into wins, though the table keeps the first run).
+- Run-to-run variation: an extended search sharing plans across targets won 5, 24, 68, 77, 79, 80, 80, 80 by peak (and 51, 46, 76, 78, 80, 80, 80, 80 by mean); a straight repetition won 4, 11, 70, 75, 79, 80, 80, 80 by peak (0, 6, 64, 73, 78, 80, 80, 80 against intra-lap-varying baselines) and 62, 68, 79, 80, 80, 80, 80, 80 by mean. The paper conservatively reports the lowest ×1.25 count (75).
+- Hold-out note: 39 of the 80 teams (up to ×1.3) were examined while refining the search; the 41 strictly held-out teams yield 36, 40, and 41 peak wins at ×1.2, ×1.25, and ×1.3.
 
-On a general contact graph steps 3 and 4 run on good relay trees, including separate trees for gathering and for spreading news; steps 6 and 8 may use every contact. A period of one lap *is* slowed max-consensus and is never counted as a gain of the waves.
+### Patrol Grids
 
-## What is guaranteed
+Printed from saved runs by `python checks/grids_planner.py --table`. Square $k \times k$ grids of unit circles with the same gap, radio range, speed distribution, and margins as above; 5 random teams per size, `effort="normal"`, judged by peak staleness. Both sides optimize travel directions freely. The common-speed baseline uses alternating directions (nominal full-range peak: 1.846, 3.346, 5.346, and 7.346 laps). Medians below express deviation as a fraction of ideal max-consensus:
 
-A short list of what the code uses. [STATEMENTS.md](STATEMENTS.md) has the full statements with their arguments, and it is the file that counts. All of this is about the steady state of a centrally planned timetable.
+| Robots / contacts | Metric | ×1.1 | ×1.2 | ×1.3 | ×1.4 | ×1.5 | ×1.75 | ×2.0 | ×2.5 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **16 / 24** | Slowed common speed | 0.84 | 0.70 | 0.59 | 0.52 | 0.48 | 0.45 | 0.45 | 0.45 |
+| | Recommended plan | 0.82 | 0.69 | 0.59 | 0.52 | 0.48 | 0.45 | 0.38 | 0.33 |
+| | Recommended / slowed, median (worst) | 0.98 (0.99) | 0.98 (0.99) | 0.99 (1.00) | 0.99 (1.00) | 0.99 (1.00) | 0.99 (1.00) | 0.83 (1.00) | 0.66 (0.74) |
+| | Teams (of 5) where waves save ≥ 1% | 0 | 0 | 0 | 0 | 0 | 2 | 3 | **5** |
+| **49 / 84** | Slowed common speed | 0.81 | 0.67 | 0.60 | 0.56 | 0.56 | 0.54 | 0.54 | 0.54 |
+| | Recommended plan | 0.80 | 0.67 | 0.60 | 0.56 | 0.55 | 0.42 | 0.33 | 0.26 |
+| | Recommended / slowed, median (worst) | 0.99 (1.00) | 0.99 (1.00) | 1.00 (1.00) | 1.00 (1.00) | 1.00 (1.00) | 0.78 (0.83) | 0.60 (0.64) | 0.47 (0.55) |
+| | Teams (of 5) where waves save ≥ 1% | 0 | 0 | 0 | 0 | 0 | **5** | **5** | **5** |
+| **121 / 220** | Slowed common speed | 0.80 | 0.65 | 0.56 | 0.52 | 0.50 | 0.50 | 0.50 | 0.50 |
+| | Recommended plan | 0.78 | 0.64 | 0.55 | 0.50 | 0.43 | 0.32 | 0.20 | 0.16 |
+| | Recommended / slowed, median (worst) | 0.98 (0.99) | 0.98 (0.99) | 1.00 (1.00) | 0.95 (1.00) | 0.84 (0.96) | 0.65 (0.69) | 0.42 (0.45) | 0.34 (0.35) |
+| | Teams (of 5) where waves save ≥ 1% | **5** | 4 | 0 | 3 | **5** | **5** | **5** | **5** |
+| **225 / 420** | Slowed common speed | 0.80 | 0.66 | 0.59 | 0.54 | 0.51 | 0.51 | 0.51 | 0.51 |
+| | Recommended plan | 0.72 | 0.61 | 0.52 | 0.45 | 0.34 | 0.22 | 0.16 | 0.13 |
+| | Recommended / slowed, median (worst) | 0.91 (0.93) | 0.92 (0.93) | 0.90 (0.93) | 0.83 (0.85) | 0.65 (0.69) | 0.43 (0.47) | 0.33 (0.34) | 0.26 (0.30) |
+| | Teams (of 5) where waves save ≥ 1% | **5** | **5** | **5** | **5** | **5** | **5** | **5** | **5** |
 
-P is the shortest lap time, S* the floor of S1, K the wave period in laps at top speed W, n the number of robots.
+- **Larger grids favour waves earlier:** At ×2 staleness, waves cut deviation by 40%, 58%, and 67% (median) on 49, 121, and 225 robots. At 225 robots, waves win at every target; at 121, in 17 of 25 cases up to ×1.5; at 49 and 16, in none up to ×1.5.
+- A straight repetition agreed closely (median ratios moved by $\le 0.05$; one 121-robot team at ×1.3 and one 49-robot team at ×1.5 flipped to wins).
+- Comparing against a zero-margin common speed leaves all counts unchanged except at 121 robots (×1.1 and ×1.2 drop from 5 and 4 to 3 and 3).
+- **Small sample caveat:** Five teams is a small sample, and failing to find a wave win does not prove none exists. Testing 10 additional teams at ×1.5 (not saved; regenerate via `python checks/grids_planner.py --sides 4 7 --factors 1.5 --teams 15 --file more.csv`) gave 3/10 wins at 49 robots (saving 1%, 13%, and 15%) and 0/10 at 16 robots.
+- Slowing a common speed floors out near 0.5× deviation once everyone drops to the median preferred speed; relaxing staleness further yields no extra saving.
+- If travel directions cannot be changed, optimized same-direction phases improve by 12%, 20%, 26%, and 25% over naive half-lap spacing, yet remain 42–54% staler than alternating turns.
+- All 160 plans and baselines passed independent position-only replay both nominally and under simultaneous 1% phase errors and 98% range.
+- Large grids rely exclusively on Step 6 (`clockwork.py`). Because each target is solved independently, heuristic variation can occasionally produce a slightly higher deviation at a looser target between ×1.5 and ×2.
 
-| | statement | used for | status |
-|---|---|---|---|
-| S1 | trees, one convex region per contact, separate arcs: no strategy is fresher than S* = max over pairs of (fastest relay + longest fastest lap on the way); n P / 2 on a chain with half-lap contacts | `floor` | proved |
-| S2 | all robots with the same top speed W, waves of period K laps: peak at most S* + (K − 1)P on a chain, S* + K P on a tree from its best hub; a robot deviates by at most 3W/K (two contacts), 4W/K (more), 2W/K (one) | step 3 | proved |
-| S3 | chain or one route in a tree, point contacts, **two contacts of every inner robot at different phases**: every strategy deviates by at least a sum of two closed forms, one per direction; about 1/K of what ideal max-consensus costs. With enough slack the bound is 0 and nothing is printed. STATEMENTS.md has the general form, also for a robot whose two contacts coincide | `lower_bound` | proved; no bound with contact regions |
-| S4 | less than one lap above the minimum, one common speed is the best strategy of all | `recommendation` | proved for chains, and for one route in a tree, with point contacts, **the two contacts of every inner robot at different phases**, and peak staleness; did not hold in tests on large grids with a radio range |
-| S5 | with regions that extend **less than one lap across the diagonal**, equal speeds on a chain cannot be fresher than (n − b_1 − b_{n−1}) / 2w, while waves through the region corners can (circle world, all robots turning the same way: from 56 robots; from 57 if the end robots of the equal-speed team may turn round). Needs lowest speeds of at most half the top speed | `waves.corner_wave` | proved; crossover measured |
-| S7 | every robot can keep exactly its preferred long-run lap rate; enough: K ≥ 3/(r − q) on a chain, 4/(r − q) on a tree, r and q the preferred and lowest speed over W | `exact_rates=True` | proved |
-| S8 | waves with every robot at its own limits, any tree, convex regions: peak at most S* + G + O(M) laps for any period G > 8M, M the slowest fastest lap. Needs lowest speeds of at most half the top speed | `waves.landing_wave` | proved |
-| S10 | floor for general graphs with point contacts; waves on one relay tree | `floor`, step 3 | proved |
+### Late Robots
 
-S6 (few robots carry a wave at once), S9 (computed limits) and S11 (meeting only once per period is slow) are tested in `tests/test_statements.py` too, but the planner does not use them.
+Express-wave plans naturally push contact timings right up against the edges of their allowed margins, so robustness holds cleanly *inside* the margin and drops off sharply *outside* it:
 
-For general graphs with regions the package prints "fastest relay plus the longest stretch out of range". This is the end-robot argument of S1 applied to any graph; it is not one of the statements in STATEMENTS.md. With contact regions only a very weak lower bound on deviation is known (end of S9), and none is printed.
+- **No timing margin** (12 wave plans for 11 robots, 98% range, fixed per-robot phase offsets): errors up to 1% of a lap missed meetings in nearly every draw (median staleness $1.8\times$ target), and even 0.2% of a lap broke over half of the draws (`checks/late_robots.py`). A common-speed plan centered inside contact regions stayed unaffected.
+- **With `late=0.01`:** Every plan in both studies above satisfied its staleness target across all test draws with simultaneous $\pm 1\%$ lap errors and 98% radio range.
+- **Just beyond the margin:** Degradation is abrupt rather than gradual. With errors up to 1% of a lap, pushing just one pair 2% past the margin (0.0002 extra laps) at a single meeting raised peak staleness by 23% median (45% worst case). Allowing all errors to exceed the margin by 2% inflated the worst-case guarantee by 60–130% or broke it completely — though uniform 2× errors across the whole team raised the median by only 0.5–0.8% unless they struck a critical meeting. A common speed loses almost nothing in these scenarios. *(Measured on an earlier planner build; script omitted.)*
 
-## Measured
+When timing disturbances cannot be strictly bounded, either leave generous margins or switch to the closed-loop decentralized protocol, which corrects phase errors at every rendezvous ([`PROTOCOL.md`](../online/docs/PROTOCOL.md)). On an 11-robot chain, the staleness overhead of both margins combined for a common speed is just 0.02 laps (0.4%).
 
-Measured on four shared cores; one search thread in the first two studies, two in the others. Times are processor seconds unless they are called wall time. Every plan in the tables was replayed by the checker, except the one for 100,000 robots; 33 plans were also replayed by a simulator written separately, without a disagreement. A search with a time limit gives slightly different results from run to run: single cases move by up to about 10%, on graphs more.
+### Point Contacts
 
-### Eleven circles in a row
+Chains with half-lap point contacts, preferred speeds uniform in $[0.35, 1.5]$ normalized by the fastest, all robots turning the same way. Here $K - 1$ is the permitted peak staleness above the $n/2$-lap floor (one team per size, deviation in laps per fastest lap time). "Fast" uses only closed-form waves + the one-wave DP (no local search). *(Originally measured on an earlier build; the current version reproduces the first four rows within 3%.)*
 
-The team size of the IROS paper; `python checks/paper_setting_planner.py table` prints it from the saved runs. Gap .02, radio range .25 loop radii, preferred speeds uniform in [.35, 1.5], lowest speed .4 (or the preferred speed, if that is lower), top speed 1.5. This is our calibration, not the authors' data. 80 random teams. Both sides choose the directions freely; for one common speed the two end robots turn round. Both sides keep 1% of a lap and 2% of the range as margins. The limit is a multiple of what one common speed at the fastest preferred speed guarantees with these margins and directions: 5.368 laps by peak and 5.118 by mean. 8 processor seconds per case by peak and 4 by mean, every case planned alone. Medians of the team deviation as a share of ideal max-consensus:
+| Robots | $K$ | Slowed common speed | Fast | Wall time | After 30 s (wall) search |
+|---:|---:|---:|---:|---:|---:|
+| 30 | 3 | 7.88 | 7.75 | 0.1 s | 7.75 |
+| 30 | 11 | 6.01 | 1.78 | 0.2 s | 1.74 |
+| 60 | 3 | 19.2 | 15.7 | 0.2 s | 15.7 |
+| 60 | 11 | 12.8 | 4.21 | 0.4 s | 4.18 |
+| 1,000 | 11 | 351 | 77.2 | 1.6 s (with checker) | — |
+| 100,000 | 1,001 | 36,456 | 88.4 | 29 s (not replayed) | — |
 
-| allowed staleness | x1.05 | x1.1 | x1.2 | x1.25 | x1.3 | x1.4 | x1.5 | x2 |
-|---|---|---|---|---|---|---|---|---|
-| by peak: slowed common speed | .89 | .81 | .69 | .65 | .62 | .58 | .57 | .54 |
-| recommended plan | .87 | .79 | .64 | .58 | .52 | .41 | .33 | .15 |
-| **teams (of 80) in which waves deviate at least 1% less** | **4** | **15** | **68** | **78** | **79** | **79** | **80** | **80** |
-| the same against a common speed without any margin | 3 | 11 | 66 | 73 | 79 | 79 | 80 | 80 |
-| the same against rivals that may also vary their speed inside the lap | 0 | 9 | 62 | 69 | 78 | 79 | 80 | 80 |
-| by mean: slowed common speed | .89 | .81 | .69 | .65 | .62 | .58 | .57 | .54 |
-| recommended plan | .82 | .72 | .46 | .37 | .31 | .24 | .20 | .10 |
-| **teams (of 80) in which waves deviate at least 1% less** | **56** | **70** | **78** | **80** | **80** | **80** | **80** | **80** |
-| the same against a common speed without any margin | 53 | 70 | 78 | 80 | 80 | 80 | 80 | 80 |
-| the same against rivals that may also vary their speed inside the lap | 54 | 68 | 78 | 80 | 80 | 80 | 80 | 80 |
+Run `python examples/chain1000.py` to reproduce the last two rows. For point contacts with $\ge 30$ robots, the fast analytical/DP plan already captures nearly all available gain; with finite contact regions, local search remains worthwhile.
 
-* At 5 and 10% more peak staleness slowing everybody down is nearly as good as anything we found.
-* "Without any margin" compares unequal promises: the waves keep their margins, the common speed must be exactly on time with the full range.
-* 1274 plans, one for each of the 1280 cases but 6, were played from positions by a program that shares no code with the package: on time with the full range, and six times with every robot off by its own error of up to 1% of a lap and 98% of the range. All kept their limit. In the other 6 cases the planner recommends the slowed common speed, and they count as no win. (On a second try three of them became wins; the table keeps the first.)
-* The counts change from run to run. A second study with longer searches, which also took over plans from other teams and limits, won 5, 24, 68, 77, 79, 80, 80 and 80 of the same teams by peak, and 51, 46, 76, 78, 80, 80, 80 and 80 by mean. A plain repetition of the study won 4, 11, 70, 75, 79, 80, 80 and 80 by peak (0, 6, 64, 73, 78, 80, 80 and 80 against rivals that may also vary their speed), and 62, 68, 79 and then always 80 by mean. Our paper quotes the lowest of the three counts, 75, at x1.25.
-* The teams are not all new to the search: results of 39 of them, at limits up to x1.3, were looked at while it was still being changed. The other 41 alone give 36, 40 and 41 at x1.2, x1.25 and x1.3 by peak.
+### Rendezvous-Region Extraction
 
-### Patrol grids
+Tested across 231 random pairs of circles, Lissajous curves, figure-eights, and polygons (including very thin and very wide contacts) against dense ground-truth sampling: zero false positives inside inner patches, zero false negatives outside outer hulls, and 97% median area coverage. Three pairs fell below 80% coverage (worst: 43%); resulting plans remain strictly valid, though better schedules may exist (flagged in `plan.notes`).
 
-`python checks/grids_planner.py --table` prints it from the saved runs. k × k circles in a square lattice, gap, radio range and speeds as above, 5 random teams per size, `effort="normal"`, judged by peak staleness. **Both sides choose the directions**, and both keep 1% of a lap and 2% of the range as margins. The common speed uses the freshest pattern known, neighbours turning opposite ways; "allowed" is a multiple of its staleness with the full range and robots on time, 1.846, 3.346, 5.346 and 7.346 laps. Medians; deviations are shares of that of ideal max-consensus:
+## Limits of This Code
 
-| robots / contacts | allowed peak staleness | x1.1 | x1.2 | x1.3 | x1.4 | x1.5 | x1.75 | x2 | x2.5 |
-|---|---|---|---|---|---|---|---|---|---|
-| 16 / 24 | slowed common speed | .84 | .70 | .59 | .52 | .48 | .45 | .45 | .45 |
-| | recommended plan | .82 | .69 | .59 | .52 | .48 | .45 | .38 | .33 |
-| | recommended / slowed, median (worst team) | .98 (.99) | .98 (.99) | .99 (1.00) | .99 (1.00) | .99 (1.00) | .99 (1.00) | .83 (1.00) | .66 (.74) |
-| | teams (of 5) in which waves deviate at least 1% less | 0 | 0 | 0 | 0 | 0 | 2 | 3 | **5** |
-| 49 / 84 | slowed common speed | .81 | .67 | .60 | .56 | .56 | .54 | .54 | .54 |
-| | recommended plan | .80 | .67 | .60 | .56 | .55 | .42 | .33 | .26 |
-| | recommended / slowed, median (worst team) | .99 (1.00) | .99 (1.00) | 1.00 (1.00) | 1.00 (1.00) | 1.00 (1.00) | .78 (.83) | .60 (.64) | .47 (.55) |
-| | teams (of 5) in which waves deviate at least 1% less | 0 | 0 | 0 | 0 | 0 | **5** | **5** | **5** |
-| 121 / 220 | slowed common speed | .80 | .65 | .56 | .52 | .50 | .50 | .50 | .50 |
-| | recommended plan | .78 | .64 | .55 | .50 | .43 | .32 | .20 | .16 |
-| | recommended / slowed, median (worst team) | .98 (.99) | .98 (.99) | 1.00 (1.00) | .95 (1.00) | .84 (.96) | .65 (.69) | .42 (.45) | .34 (.35) |
-| | teams (of 5) in which waves deviate at least 1% less | **5** | 4 | 0 | 3 | **5** | **5** | **5** | **5** |
-| 225 / 420 | slowed common speed | .80 | .66 | .59 | .54 | .51 | .51 | .51 | .51 |
-| | recommended plan | .72 | .61 | .52 | .45 | .34 | .22 | .16 | .13 |
-| | recommended / slowed, median (worst team) | .91 (.93) | .92 (.93) | .90 (.93) | .83 (.85) | .65 (.69) | .43 (.47) | .33 (.34) | .26 (.30) |
-| | teams (of 5) in which waves deviate at least 1% less | **5** | **5** | **5** | **5** | **5** | **5** | **5** | **5** |
-
-* **The larger the grid, the earlier waves pay.** At x2 they save 40, 58 and 67% in the median with 49, 121 and 225 robots. At 225 robots they win at every target; at 121 in 17 of the 25 cases up to x1.5; at 49 and 16 in none up to there.
-* A plain repetition of the study gave the same picture. The medians of recommended / slowed changed by at most .05, those of single teams a little more; at x1.3 one team of 121 and at x1.5 one of 49 became a win.
-* Against a common speed without any margin all counts are the same, except 3 and 3 instead of 5 and 4 at 121 robots, x1.1 and x1.2.
-* **Five teams are few, and no win found is not a proof that there is none.** Ten more teams of 49 and of 16 were planned at x1.5 (not in the table, not saved): at 49 waves won 3 of 10, with 1, 13 and 15% less deviation, at 16 none. `python checks/grids_planner.py --sides 4 7 --factors 1.5 --teams 15 --file more.csv` plans them again.
-* A slowed common speed gets stuck at about half: everybody then drives at the median preferred speed, and more staleness does not help.
-* If robots cannot be turned round, the best phases found for one common speed (first column of the table under "One common speed") are 12, 20, 26 and 25% below the obvious arrangement with neighbours half a lap apart, and still 42 to 54% staler than opposite turns.
-* All 160 plans and their slowed common speeds were played from positions by a second player that shares no code with the package, on time and with errors of up to 1% of a lap at 98% of the range, and kept their targets.
-* The large grids get their plans from step 6 alone. Between x1.5 and x2 results depend on the team; the planner tries each target alone and can do worse at a larger one.
-
-### Late robots
-
-Waves use whatever the margins leave them, often for an instant at the very edge of the range. So a plan holds against the errors it was made for, and against hardly any more.
-
-* *Without a timing margin* (twelve wave plans for 11 robots, 98% of the range, each robot off by its own fixed amount): with up to 1% of a lap, meetings were lost in nearly every draw, and news was 1.8 times as old as the target allows in the median. Up to .2% of a lap was already too much in more than half of the draws (`checks/late_robots.py`). One common speed with its meetings in the middle of the regions kept its staleness.
-* *With `late=0.01`* every plan of the two studies above kept its target in every draw with errors of up to 1% of a lap and 98% of the range at the same time.
-* *Beyond the margin* the promise breaks at once, not little by little. In runs with errors of up to 1% of a lap, one pair of robots that was 2% further off than stated (.0002 laps more) at a single planned meeting made the oldest news 23% older than allowed in the median and 45% at worst. If all errors may be 2% larger than stated, the peak that can still be guaranteed rises by about 60 to 130%, or no guarantee is left. Such errors have to hit the right meeting: with everybody off by twice the stated error at once the median rise was only .5 to .8%. One common speed loses next to nothing in all these cases. These figures were measured with an earlier version of the planner; their program is not included.
-
-If errors have no firm limit, give more margin than you expect to need, or use the online protocol, in which robots correct their phase at every meeting ([PROTOCOL.md](../online/docs/PROTOCOL.md)). The price of both margins together, for one common speed in a row of 11, is .02 laps of staleness, .4%.
-
-### Point contacts
-
-Rows with half-lap contacts, preferred speeds uniform in [.35, 1.5] divided by the fastest, all robots turning the same way. K − 1 is the allowed peak staleness above the floor of n/2, in laps. One team per size, team deviation in laps per fastest lap time. "Fast" is the closed form and the one-wave program, without search. Measured with an earlier version of the planner; in a check of the first four rows the present one came within 3%:
-
-| robots | K | slowed common speed | fast | wall time | after 30 s (wall) of search |
-|---|---|---|---|---|---|
-| 30 | 3 | 7.88 | 7.75 | .1 s | 7.75 |
-| 30 | 11 | 6.01 | 1.78 | .2 s | 1.74 |
-| 60 | 3 | 19.2 | 15.7 | .2 s | 15.7 |
-| 60 | 11 | 12.8 | 4.21 | .4 s | 4.18 |
-| 1000 | 11 | 351 | 77.2 | 1.6 s with checker | - |
-| 100000 | 1001 | 36456 | 88.4 | 29 s, not replayed | - |
-
-`python examples/chain1000.py` prints the last two rows. With point contacts and 30 robots or more the fast plan is nearly all there is to gain from this search. With contact regions the search still helps there.
-
-### Regions
-
-231 random pairs of circles, Lissajous curves, eights and polygons, some very thin or very wide, against dense sampling: no sampled phase pair wrongly inside a patch, none in range outside the outer hulls. Patches cover 97% of the region in the median. 3 pairs were below 80%, the worst at 43%; such plans are legal, better ones may exist, and the summary carries a note.
-
-## Limits of this code
-
-* **Everybody must keep to the timetable.** There is no reaction to delays here; for execution see [PROTOCOL.md](../online/docs/PROTOCOL.md).
-* **The margins** cover a radio range that is a little too short and robots off schedule by a bounded amount, nothing else: no lost messages, no robot that stops. Plans often use all that the margin leaves them, so with less range than `range_needed` a plan misses its target, often by far.
-* **The search is a heuristic:** "best found", never "optimal", except where the summary says "proved optimal" (S4). Results of a time-limited search vary from run to run and with the speed of the machine.
-* **The slowed common speed is a found value too**, on graphs with cycles. On square grids with free directions the search starts from the pattern of opposite turns, and nothing fresher is known there. If all robots must turn the same way, it came in its normal time within .5% of the best phases known on grids of up to 121 circles and within 5% on 225. On seven other maps with 9 to 40 loops, 2.5 s of search on two threads ended within 1% of the best known on average, except on the largest, 40 circles at random places: 2.5% for the peak and 9% for the time mean, 10% in the worst run. On chains of equal circles it comes within .1% of the limit of S5a.
-* **Free directions:** the waves start from those that are best for one common speed. Up to 80 robots their search may turn more robots round, larger teams keep them.
-* **Size:** above 80 robots there is no local search, above 3000 only chains with point contacts and a common sprint speed (closed form).
-* **Meetings** take no time, always succeed, and all news fits into them, as in the staleness model of the IROS paper. There is no planning mode for a radio that loses messages.
-* The lap counts of `exact_rates=True` change from period to period: use `timetable.unroll`; a saved file holds the first 50 periods.
+- **Open-loop timetables.** Execution assumes robots track the timetable; for closed-loop online execution, see [`PROTOCOL.md`](../online/docs/PROTOCOL.md).
+- **Scoped margins.** Margins guard only against bounded range shrinkage and bounded phase offsets — not dropped packets or halted robots. Because plans exploit the full available margin, dropping below `range_needed` typically misses the staleness target sharply.
+- **Heuristic optimization.** Results are "best found," never "globally optimal" except where S4 certifies optimality. Time-bounded search outcomes vary slightly across runs and hardware speeds.
+- **Approximate common-speed baselines on cyclic graphs.** On square grids with free directions, search starts from alternating turns (the best known). With fixed same-direction turns, default search comes within 0.5% of the best known phases up to 121 circles and within 5% at 225. Across seven other maps (9–40 loops), 2.5 s on two threads averaged within 1% of best known except on 40 randomly placed circles (2.5% peak, 9% mean, 10% worst run). On equal-circle chains, it comes within 0.1% of the S5a bound.
+- **Direction search at scale.** Express waves initialize from the best common-speed directions; local search may flip additional robots up to 80 robots, while larger teams keep those directions fixed.
+- **Scale limits.** Local search caps at 80 robots; above 3,000 robots, only chains with point contacts and a shared sprint speed (closed form) are supported.
+- **Idealized communication.** Following Cha and Shell's staleness model, meetings are instantaneous, lossless, and unlimited in bandwidth (there is no centralized planning mode for lossy radios).
+- **Variable periods under `exact_rates=True`.** Integer lap counts vary from period to period; call `timetable.unroll(...)` for arbitrary horizons (saved files store the first 50 periods).
 
 ## Credits
 
-The schedule combines known ingredients. The value n/2 and the schedule for K = 1: Kingston, Beard and Holt; Pasqualetti, Franchi and Bullo. Lower bounds by fastest relay paths and the inward wave on a tree of loops: Scherer and Rinner. Two opposite waves per period, for sleeping sensors: Lu, Sadagopan, Krishnamachari and Goel, and Keshavarzian, Lee and Venkatraman. Also for sleeping sensors, delay = path + constant × period (Lu et al.) and a lower bound of the same form (Guha, Chau and Basu) were known; least energy for a given delay: Cohen and Kapchits. Neighbours that make different whole numbers of laps between meetings: Yu, Hsieh, Wei and Tanner. The problem, the staleness and deviation measures and the phase-phase regions: Cha and Shell.
+The planner combines established ideas with new analysis: $n/2$ latency and $K = 1$ schedules (Kingston, Beard, and Holt; Pasqualetti, Franchi, and Bullo); fastest-relay lower bounds and inward tree waves (Scherer and Rinner); paired counter-propagating waves and additive $\text{path} + c\cdot\text{period}$ delay bounds for duty-cycled sensors (Lu, Sadagopan, Krishnamachari, and Goel; Keshavarzian, Lee, and Venkatraman), matching lower bounds (Guha, Chau, and Basu), and energy-vs.-delay minimization (Cohen and Kapchits); unequal integer lap ratios between neighbours (Yu, Hsieh, Wei, and Tanner); and the cyclic rendezvous problem, staleness/deviation metrics, and phase–phase regions (Cha and Shell).
 
-To our knowledge the quantified trade-off between staleness and deviation from preferred speed, for robots that never stop, is new; that cost falls as one over the slack was known for sleeping sensors. Details are in [PRIOR_ART.md](PRIOR_ART.md). Corrections are welcome.
+To our knowledge, the quantified staleness-vs.-deviation law for continuously circulating robots is new (though $1/\text{slack}$ scaling was known for sleeping sensors). See [`PRIOR_ART.md`](PRIOR_ART.md) for detailed citations; corrections are welcome.
 
 ## Tests
 
-`python -m pytest` from the top folder (7 to 13 minutes; needs `pip install pytest`). There is one test per statement; tests for phases, directions, margins, steps 6 and 7 and region extraction; random teams under their own limits; every failure found so far (`tests/test_regressions.py`); and planted errors that the checker has to find. `test_frontier_in_any_unit` and `test_large_graph_in_reasonable_time` judge searches limited by wall time and can fail on a busy machine.
+Run `python -m pytest` from the repository root (7–13 minutes; requires `pytest`). The suite covers every statement in `STATEMENTS.md`, phase/direction optimization, margins, Steps 6–7, region extraction, heterogeneous random teams, every previously encountered bug (`tests/test_regressions.py`), and adversarial error injection to verify `checker.py`. Note that `test_frontier_in_any_unit` and `test_large_graph_in_reasonable_time` depend on wall-clock search budgets and may occasionally fail on heavily loaded machines.

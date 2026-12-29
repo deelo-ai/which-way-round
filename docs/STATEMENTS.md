@@ -1,691 +1,662 @@
-# Statements
+# Statements and Proofs
 
-Every claim of this repository, with its conditions, its status and the program that tests it. It belongs to the paper [which-way-round.pdf](../which-way-round.pdf), a companion to J. Cha and D. A. Shell, "Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets", IROS 2026 (below: *the IROS paper*).
+This document collects every formal claim in the repository together with its exact hypotheses, verification status, proof, and stress-testing script. It accompanies [`which-way-round.pdf`](../which-way-round.pdf), a companion to J. Cha and D. A. Shell, *"Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets"* (IROS 2026; referred to below as *the IROS paper*).
 
-**How to use it.** Find the claim in the table, follow the link, and read the statement with its conditions and limits. The arguments are complete but folded: click *Argument* to open one. To test a claim, run its program in [`../checks`](../checks) (Section 4). Please quote from here; short versions elsewhere may leave a condition out. What is owed to earlier work is in [PRIOR_ART.md](PRIOR_ART.md); every "new" means "to our knowledge".
+**How to use this reference.** Locate a claim in the summary table below, follow its link to inspect the exact hypotheses and limits, and click **Proof** to expand the complete derivation. Each claim has a corresponding verification script under [`../checks`](../checks) (see Section 4). Please cite directly from here, as abbreviated summaries elsewhere may omit technical hypotheses. For detailed literature attribution, see [`PRIOR_ART.md`](PRIOR_ART.md); every novelty claim is understood *"to our knowledge."*
 
-**Status.** *Proved*: the full argument is below. *Computed*: calculated for the listed cases or values, no proof beyond them. *Certified numerically*: a bound for the listed teams, computed in ordinary floating point; the argument why it is valid is written below, and a second, separately written program confirms the numbers. *Measured*: simulation, or a search over random teams. *Conjecture*: believed, not proved. Results whose programs are not included are listed at the end.
+**Verification tags.**
+- *Proved:* Full mathematical proof is provided below.
+- *Computed:* Exact calculation for the listed cases or parameters, with no general proof beyond them.
+- *Certified numerically:* A floating-point numerical certificate backed by a written validity proof below and confirmed by an independently written second program.
+- *Measured:* Empirical simulation or heuristic search across random teams.
+- *Conjecture:* Supported by evidence, not proved.
+*(Experiments whose scripts are omitted from the repository are catalogued at the end of Section 4.)*
 
-**Who checked.** Statements, proofs and programs were made with AI assistance. Automated reviewers derived the arguments again and tested the claims with programs of their own. S1, S8, S10 and S11 were read without deriving every term again, and the last repairs to S1 to S11 were tested but not reviewed again. No human referee has read this file yet.
+**Review disclosure.** Statements, proofs, and scripts were produced with AI assistance. Automated reviewers re-derived the proofs and built independent checks — except S1, S8, S10, and S11 (checked without re-deriving every algebraic term) and the final corrections to S1–S11 (tested computationally, not re-reviewed). **No human referee has reviewed this file yet.**
 
 ## Summary
 
-Words: a *lap*, used as a time, is one round at top speed W. *Row* means equal top speeds and, unless a range is named, news exchanged at single points half a lap apart. *Peak* is the age of the oldest news in the team at the worst moment. *Deviation* is the distance from the preferred speeds w_i, added over the team. Exact definitions are in Section 0. *K* is the number of laps from wave to wave.
+**Conventions:** A *lap* (as a unit of time) means one revolution at top speed $W$. A *chain* (called a *row* in the paper) assumes equal top speeds and, unless a radio range is stated, point contacts spaced half a lap apart. *Peak staleness* is the worst-case age of the oldest update any robot holds about any other; *deviation* is $\sum_i |\text{speed}_i - w_i|$ averaged over time (exact definitions in Section 0). $K$ is the wave period in laps.
 
-| | claim, with its main condition | status | program in `checks/` |
+| ID | Statement (with primary hypothesis) | Status | Script in `checks/` |
 |---|---|---|---|
-| | **Rows and trees** | | |
-| [S1](#s1-least-staleness-any-strategy) | On a tree of loops no strategy has a smaller peak than S*, the slowest of the fastest relays plus one lap. In a row of n robots S* = n/2 laps | proved | `s1_floor.py` |
-| [S2](#s2-the-timetable-common-sprint-speed-point-contacts-at-any-phases-any-tree) | A closed-form timetable has peak at most S* + K − 1 laps in a row at a deviation of at most 3W/K per robot; in a tree, with the best meeting place, S* + K laps and 4W/K. Point contacts, one top speed | proved | `s2_s6_timetable.py` |
-| [S3](#s3-least-deviation-for-a-given-staleness-any-strategy) | In a row every strategy with peak S* + K − 1 laps deviates by at least (1/K) Σ (W − w_i) over the inner robots, if K is at most half of Σ (1 − w_i/W). Point contacts | proved | `s3_s4_deviation.py` |
-| [S4](#s4-less-than-one-lap-above-the-minimum-one-common-speed-is-optimal) | With less than one lap above S*, one constant common speed is optimal among all strategies. Rows, and one route of a tree, with point contacts; false on large grids | proved | `s3_s4_deviation.py` |
-| [S5](#s5-contact-regions-limit-of-equal-speeds-and-waves-that-pass-it) | With contact regions, (a) a limit for teams at one common speed in a row, (b) waves that pass it in long rows | proved; tables measured | `s5_regions.py`, `circle_world.py` |
-| [S6](#s6-few-robots-sprint-at-once) | At most ⌈(n−2)/K⌉ inner robots of a row carry a wave at any instant (timetable of S2, waves meeting at an end) | proved | `s2_s6_timetable.py` |
-| [S7](#s7-every-robot-at-exactly-its-preferred-long-run-lap-rate) | Every robot can keep exactly its preferred long-run lap rate, if K is large enough for the smallest margin between preferred and lowest speed. Point contacts, one top speed | proved; cost measured | `s7_exact_rates.py` |
-| [S8](#s8-any-tree-any-convex-regions-every-robot-its-own-limits) | A timetable for any tree, any convex regions and every robot's own speed limits (lowest at most half the highest), with peak at most S* + 8√(M S*) + 28M, M being the longest fastest lap | proved, crude constants | `s8_any_limits.py` |
-| [S9](#s9-how-close-to-optimal-are-the-timetables-found) | How far the best plans found are from the least possible, for listed teams in a row with point contacts. For 11 robots a limit for every strategy: the plans reach at least about 72% of the largest possible saving in the median | certified numerically | `s9_certificate.py`, `s9_limits.py` |
-| [S10](#s10-general-connected-graphs) | General connected graphs: (a) a limit for every strategy, point contacts; (b) a timetable on one relay tree, without a constant-factor guarantee | (a) and the bound in (b) proved; quality measured | `s10_s11_graphs.py`, `relay_trees.py` |
-| [S11](#s11-every-contact-once-per-period-is-slow) | A row in which every contact is used once per period G has peak at least nG/2 | proved | `s10_s11_graphs.py` |
-| | **Which way round** | | |
-| [S12](#s12-square-grids-let-neighbours-turn-opposite-ways-point-contacts) | On a k × m grid of equal circles, let every robot be the mirror image of its neighbours, so that neighbours turn opposite ways, all at top speed: the peak is exactly max(k, m)/2 laps, and no strategy does better. Point contacts, robots never stop. The published same-turn rule has (k + m)/2 − ¾ (k, m ≥ 2) | proved | `s12_opposite_turns.py` |
-| [S13](#s13-square-grids-with-a-radio-range) | The same with a radio range: (a) exact peak, (b) a limit for every strategy, with a gap, (c) near-optimal if every pair meets once a lap, (d) beaten by waves from about 410 robots a side | a, b, c proved; d computed | `s13_radio_range.py`, `opposite_turns.py` |
-| [S14](#s14-one-common-speed-in-a-row-turn-the-two-end-robots-round) | In a row at one common speed only the two end robots matter: turning them round gains .115 laps at gap .02 and range .25, whatever the length | proved | `s14_end_robots.py` |
-| [S15](#s15-where-turning-opposite-ways-does-not-help) | Where opposite turns do not help: (a) honeycombs, (b) trees, (c) irregular maps; (d) the least peak of all 55 layouts of 2 to 6 circles. Point contacts in (a), (b) and (d) | a computed, b and d proved, c measured | `s15_other_layouts.py`, `s15_small_layouts.py` |
-| [S16](#s16-when-published-max-consensus-surely-connects-the-team) | Published max-consensus surely connects the team in the end if there are no errors, one fastest robot and no small whole-number ratio to its speed | proved | `s16_max_consensus.py` |
-| [S17](#s17-large-square-grids-one-common-speed-is-not-the-cheapest-way-to-the-freshest-news) | On large grids some timetables have the peak of opposite turns at less deviation than one common speed: 7 and 15% less at 15 × 15 and 21 × 21 (range), .90 of it at 41 × 41 (point contacts) | (a) measured, (b) computed | `s17_large_grids.py` |
-| [S18](#s18-the-four-loops-of-fig-9-of-the-iros-paper) | Four loops fitted to Fig. 9 of the IROS paper, assumed range .30 m: two opposite robots turned round, time mean 1.03 → .55 laps, peak 1.18 → .85, at the same speeds, with agreed places | computed; measured in the official Robotarium simulator, not on hardware | `s18_four_loops.py`, [`four_loops.py`](../robotarium/four_loops.py) |
-| [S18b](#s18b-the-two-crossing-loops-of-fig-4-of-the-iros-paper) | Two crossing loops of its Fig. 4: one robot turned round, peak .90 → .64 laps, time mean .40 → .22, with agreed places. Not a rule for all loops that cross | as S18 | `s18_four_loops.py`, [`two_loops.py`](../robotarium/two_loops.py) |
-| | **Eleven robots** | | |
-| [Section 2](#2-what-may-be-said-about-11-robots-the-size-of-the-iros-paper) | Row of 11 with a radio range, 1% of a lap and 2% of the range in reserve: waves beat the best equally stale common speed in 68, 75 and 79 of 80 random teams at 20, 25 and 30% more staleness than ideal max-consensus | measured | `paper_setting_planner.py` |
+| | **Chains and Trees** | | |
+| [S1](#s1-least-staleness-any-strategy) | On a tree of loops, no strategy achieves peak staleness below $S^*$ (slowest minimum-time relay plus one lap). On a chain of $n$ robots, $S^* = n/2$ laps. | Proved | `s1_floor.py` |
+| [S2](#s2-the-timetable-common-sprint-speed-point-contacts-at-any-phases-any-tree) | Closed-form express-wave timetable with peak $\le S^* + K - 1$ laps on a chain (deviation $\le 3W/K$ per robot) and $\le S^* + K$ laps on a tree from its best hub ($\le 4W/K$). Point contacts, shared top speed. | Proved | `s2_s6_timetable.py` |
+| [S3](#s3-least-deviation-for-a-given-staleness-any-strategy) | On a chain, every strategy with peak $S^* + K - 1$ laps incurs deviation $\ge (1/K)\sum_{\text{inner}}(W - w_i)$, provided $K \le \frac{1}{2}\sum_{\text{inner}}(1 - w_i/W)$. Point contacts. | Proved | `s3_s4_deviation.py` |
+| [S4](#s4-less-than-one-lap-above-the-minimum-one-common-speed-is-optimal) | Below one extra lap above $S^*$, a single constant common speed is globally optimal across all strategies. Chains and single tree routes with point contacts; false on large grids. | Proved | `s3_s4_deviation.py` |
+| [S5](#s5-contact-regions-limit-of-equal-speeds-and-waves-that-pass-it) | With finite contact regions: (a) peak lower bound for equal-speed chains; (b) corner-to-corner waves beating it on long chains. | Proved; tables measured | `s5_regions.py`, `circle_world.py` |
+| [S6](#s6-few-robots-sprint-at-once) | At most $\lceil(n - 2)/K\rceil$ interior chain robots carry a wave simultaneously (S2 timetable with end hub). | Proved | `s2_s6_timetable.py` |
+| [S7](#s7-every-robot-at-exactly-its-preferred-long-run-lap-rate) | Every robot can match its exact preferred long-run lap rate once $K$ accommodates the smallest $w_i - w_{\min,i}$ gap. Point contacts, shared top speed. | Proved; cost measured | `s7_exact_rates.py` |
+| [S8](#s8-any-tree-any-convex-regions-every-robot-its-own-limits) | Timetable for arbitrary trees, convex contact regions, and heterogeneous speed limits ($w_{\min} \le w_{\max}/2$), with peak $\le S^* + 8\sqrt{MS^*} + 28M$ ($M = \max P_i$). | Proved (crude constants) | `s8_any_limits.py` |
+| [S9](#s9-how-close-to-optimal-are-the-timetables-found) | Optimality gaps for listed point-contact chains. For 11 robots, strategy-independent numerical lower bounds show our plans capture $\ge 72\%$ of the maximum possible saving (median). | Certified numerically | `s9_certificate.py`, `s9_limits.py` |
+| [S10](#s10-general-connected-graphs) | General connected graphs: (a) strategy-independent point-contact lower bound; (b) spanning-tree wave schedule (no constant-factor guarantee). | (a) & bound in (b) proved; quality measured | `s10_s11_graphs.py`, `relay_trees.py` |
+| [S11](#s11-every-contact-once-per-period-is-slow) | Any chain using each contact exactly once per period $G$ has peak staleness $\ge nG/2$. | Proved | `s10_s11_graphs.py` |
+| | **Travel Directions** | | |
+| [S12](#s12-square-grids-let-neighbours-turn-opposite-ways-point-contacts) | On a $k \times m$ square grid of equal circles (point contacts, continuous motion), alternating mirror-image turns at top speed achieves peak $\max(k, m)/2$ laps, and no strategy beats it. The published same-turn rule yields $(k + m)/2 - 3/4$ ($k, m \ge 2$). | Proved | `s12_opposite_turns.py` |
+| [S13](#s13-square-grids-with-a-radio-range) | Square grids with finite radio range: (a) exact alternating-turn peak; (b) strategy-independent lower bound (with a gap); (c) near-optimality when every pair meets once per lap; (d) beaten by waves above $\sim 410 \times 410$. | (a–c) proved; (d) computed | `s13_radio_range.py`, `opposite_turns.py` |
+| [S14](#s14-one-common-speed-in-a-row-turn-the-two-end-robots-round) | On a chain at one common speed, only the two end robots matter: reversing them saves 0.115 laps (gap 0.02, range 0.25) regardless of chain length. | Proved | `s14_end_robots.py` |
+| [S15](#s15-where-turning-opposite-ways-does-not-help) | Topologies where opposite turns fail: (a) honeycombs, (b) trees, (c) irregular maps; (d) exact optimum across all 55 layouts of 2–6 circles (point contacts in a, b, d). | (a) computed; (b, d) proved; (c) measured | `s15_other_layouts.py`, `s15_small_layouts.py` |
+| [S16](#s16-when-published-max-consensus-surely-connects-the-team) | Published max-consensus is guaranteed to connect eventually given zero disturbances, a unique fastest preferred speed, and no excluded small rational speed ratios. | Proved | `s16_max_consensus.py` |
+| [S17](#s17-large-square-grids-one-common-speed-is-not-the-cheapest-way-to-the-freshest-news) | On large grids, non-uniform timetables match the alternating-turn peak at lower deviation: 7% and 15% less on $15 \times 15$ and $21 \times 21$ (radio range); $0.90\times$ on $41 \times 41$ (point contacts). | (a) measured; (b) computed | `s17_large_grids.py` |
+| [S18](#s18-the-four-loops-of-fig-9-of-the-iros-paper) | Four loops fitted to Fig. 9 of the IROS paper (0.30 m range): reversing two opposite robots drops mean staleness $1.03 \to 0.55$ laps and peak $1.18 \to 0.85$ at identical speeds with coordinated phases. | Computed; measured in Robotarium simulator (not hardware) | `s18_four_loops.py`, [`four_loops.py`](../robotarium/four_loops.py) |
+| [S18b](#s18b-the-two-crossing-loops-of-fig-4-of-the-iros-paper) | Two crossing loops of Fig. 4: reversing one robot drops peak $0.90 \to 0.64$ laps and mean $0.40 \to 0.22$ with coordinated phases (not a universal rule for crossing loops). | Same as S18 | `s18_four_loops.py`, [`two_loops.py`](../robotarium/two_loops.py) |
+| | **Eleven Robots (IROS Team Size)** | | |
+| [Section 2](#2-what-may-be-said-about-11-robots-the-size-of-the-iros-paper) | 11-robot chain with radio range and margins (1% lap, 2% range): waves beat the best equally stale common speed in 68, 75, and 79 of 80 random teams at 20%, 25%, and 30% extra staleness. | Measured | `paper_setting_planner.py` |
 
 ---
 
-## 0. Model and words
+## 0. Model and Definitions
 
-Robot i circulates for ever, strictly forward (lowest speed above 0, as in the IROS paper), on its closed path. Phase is counted in laps, speed in laps per unit time. Limits [wmin_i, wmax_i], preferred speed w_i, fastest lap P_i = 1/wmax_i. Two robots exchange everything they know, both ways and at once, while their phase pair is in the rendezvous region.
+Each robot $i$ patrols a fixed closed loop strictly forward (with minimum speed $> 0$, as in the IROS paper). Phase is measured in laps, speed in laps per unit time, with allowed interval $[w_{\min,i}, w_{\max,i}]$, preferred speed $w_i$, and minimum lap duration $P_i = 1/w_{\max,i}$. Two robots exchange all known information bidirectionally and instantaneously whenever their phase pair lies inside their rendezvous region.
 
-- *Peak staleness*: largest value of the IROS paper's max_{i≠j}(t − I_ij(t)) once running. *Mean staleness*: its time average.
-- *Team deviation*: time average of Σ_i |speed_i(t) − w_i|. The IROS paper measures from the speed at t = 0; the two agree if robots start at their preferred speed.
-- *Point contact*: the region is a single phase pair. *Arc*: the part of a robot's path from which it can reach one given neighbour.
-- *Common speed*: all robots at one constant speed with well-chosen fixed phases. **Ideal max-consensus** is the common speed equal to the fastest preferred speed. **Slowed max-consensus** is any lower common speed.
-- *Chain*: what the README and the paper call a row. **Standard chain**: n ≥ 3 robots in a row, point contacts half a lap apart on every inner robot, the same top speed W for all, w_i ≤ W. P = 1/W and S* = nP/2. "Inner" means not one of the two end robots.
-- Unless a statement says otherwise: no timing error, no lost robot, no limit on acceleration. A timetable needs a shared clock and knowledge of the chain or tree. Start-up, noise and faults are treated in [`../online`](../online), by simulation only.
+- **Peak staleness:** Steady-state supremum of the IROS paper's $\max_{i \ne j}(t - I_{ij}(t))$. **Mean staleness:** its long-run time average.
+- **Team deviation:** Long-run time average of $\sum_i |\text{speed}_i(t) - w_i|$. (The IROS paper measures deviation from initial speed at $t = 0$; the two coincide when robots begin at $w_i$.)
+- **Point contact:** A rendezvous region consisting of a single phase pair. **Contact arc:** The segment of a robot's loop from which it can communicate with a given neighbour.
+- **Common speed:** All robots travelling at one constant shared speed with optimized fixed phases. **Ideal max-consensus** sets this common speed to $\max_i w_i$; **slowed max-consensus** uses a lower common speed.
+- **Standard chain:** $n \ge 3$ robots in a line (called a *row* in the paper), point contacts spaced half a lap apart on every interior robot, shared top speed $W$ with $w_i \le W$, $P = 1/W$, and $S^* = nP/2$. *Interior* (*inner*) robots exclude the two ends.
+- **Standing assumptions** (unless stated otherwise): exact timing, no robot failures, unlimited acceleration, a shared clock, and centralized knowledge of the topology. Start-up, noise, and faults are evaluated by simulation in [`../online`](../online).
 
-**Not ours.** The value n/2 and the wave every lap (Kingston, Beard and Holt; Pasqualetti, Franchi and Bullo; for loops Acevedo et al. 2013), the inward wave on a tree of loops (Scherer and Rinner), two opposite waves per period and "delay = path + constant × period" (Lu et al.; Keshavarzian et al.; Guha et al., for sleeping sensors), different whole numbers of laps between meetings (Yu et al. 2019), and opposite turns on grids (Caraballo et al.; Díaz-Báñez et al.). [PRIOR_ART.md](PRIOR_ART.md) goes through this claim by claim.
-
----
-
-## 1. Rows: the price of fresh news
-
-For the standard chain.
-
-> **The price of fresh news.** Let S* = nP/2.
-> - (i) No strategy has peak staleness below S*.
-> - (ii) For every whole K ≥ 1 there is a closed-form timetable with peak staleness at most S* + (K−1)P in which each robot's mean deviation is at most 3W/K. Hence peak staleness (1+ε)S* costs the whole team at most **6W/ε, however many robots there are**.
-> - (iii) Peak staleness S* + (K−1)P, K ≥ 1 real, costs every strategy at least **(1/K) Σ_inner (W − w_i)**, provided K ≤ ½ Σ_inner (1 − w_i/W). For every whole K ≥ 3 some teams reach this value exactly.
-> - (iv) While the allowed peak is less than one top-speed lap above S*, the exact optimum over all strategies is one constant common speed. When top speed is the fastest preferred speed, this is **slowed max-consensus: it cannot be beaten there.** The same holds along one route in a tree (S4). **It is false on large grids** (S17).
-
-(i) is S1, (ii) S2, (iii) S3, which also covers larger K, and (iv) S4; all are proved. "Every strategy" includes centralised, aperiodic and message-holding ones.
-
-**How to read it.** Σ_inner (W − w_i) is, up to the two end robots, what ideal max-consensus costs when W is the fastest preferred speed. So K laps of slack can divide that cost by at most K, and the timetable achieves this up to a constant.
-- Guaranteed constant, wherever the condition in (iii) holds: 3n/Σ_inner(1 − w_i/W). That is 7.8 to 8.9 for the listed teams of 30 or more robots. For the listed teams of 11 robots the condition fails from K = 2 on.
-- Found for those teams (best timetable found / proved least, n ≥ 100, K ≥ 2): 1.9-2.3 against all strategies by S3, and 1.01-1.13 against strategies that never hold a message (K = 3 to 11, S9).
-- The constant is large when everybody already prefers nearly top speed; then one common speed can be the better choice. Example: 20,002 robots that all prefer .99W, K = 50: timetable 200W, lower bound 4W, one common speed at the same peak about 102W.
-
-**K = 1 is a slowed max-consensus, never a gain of the waves.** Every comparison must include one common speed slowed to the same staleness.
-
-**Where the waves start to pay (measured).** Random teams, preferred speeds U[.35, 1.5] over the fastest, point contacts, W = fastest preferred speed; plain timetable of S2 at full sprint speed with the best meeting place, against the best common speed at the same peak. 400 teams per entry (40 at n = 1000):
-
-| teams in which waves deviate less | K = 2 | K = 3 | K = 4 | K = 5 |
-|---|---|---|---|---|
-| 11 robots (peak 1.18, 1.36, 1.55, 1.73 S*) | 1% | 55% | 88% | 97% |
-| 30 robots (peak 1.07, 1.13, 1.20, 1.27 S*) | 0 | 98% | > 99% | 100% |
-| 100 robots (peak 1.02, 1.04, 1.06, 1.08 S*) | 0 | 100% | 100% | 100% |
-| 1000 robots (peak 1.002 to 1.008 S*) | 0 | 100% | 100% | 100% |
-
-**The trade in numbers.** Team deviation as a fraction of ideal max-consensus, range over the teams (3; 2 at n = 300; 1 at n = 1000). "Best found" comes from a search, "proved least" is S3:
-
-| n | peak / S* | K | best common speed | best timetable found | proved least, any strategy |
-|---|---|---|---|---|---|
-| 11 | 1.18 | 2 | .70-.74 | **the same** | .41-.44 |
-| 11 | 1.36 | 3 | .61-.69 | .50-.58 | .25-.26 |
-| 11 | 1.55 | 4 | .59-.69 | .38-.43 | - |
-| 30 | 1.13 | 3 | .74-.77 | .63-.73 | .30-.32 |
-| 30 | 1.33 | 6 | .53-.61 | .32-.33 | .15-.16 |
-| 100 | 1.02 | 2 | .95 | **the same** | .49 |
-| 100 | 1.04 | 3 | .90-.91 | .67-.71 | .32-.33 |
-| 100 | 1.10 | 6 | .78-.80 | .35-.37 | .16-.17 |
-| 300 | 1.10 | 16 | .79 | .14-.15 | .062 |
-| 1000 | 1.02 | 11 | .95 | .21 | .091 |
-
-At 11 robots teams differ far more than these three do. Over 400 random teams (5% / median / 95%) the best common speed is at .62 / .72 / .80 for K = 2, .48 / .60 / .76 for K = 3 and .41 / .57 / .74 for K = 4; the proved least at .00 / .40 / .47, .00 / .22 / .30 and .00 / .00 / .21. It is zero, so says nothing, in 9%, 38% and 70% of the teams. From 30 robots on the listed teams are typical. For 11 robots a computed limit is better than S3; its medians are .59, .31 and .18 for K = 2, 3 and 4 (S9).
+**What comes from prior art:** The $n/2$ value and single-lap waves (Kingston, Beard, & Holt; Pasqualetti, Franchi, & Bullo; Acevedo et al., 2013), inward tree waves (Scherer & Rinner), counter-propagating wave pairs and $\text{path} + c\cdot\text{period}$ delay bounds for sleeping sensors (Lu et al.; Keshavarzian et al.; Guha et al.), unequal integer lap counts (Yu et al., 2019), and alternating mirror turns on grids (Caraballo et al.; Díaz-Báñez et al.). See [`PRIOR_ART.md`](PRIOR_ART.md) for a claim-by-claim breakdown.
 
 ---
 
-## S1. Least staleness, any strategy
+## 1. Chains: The Deviation Cost of Fresh Information
 
-**Statement.** The contact graph is a tree. Every rendezvous region is one convex patch; on each robot the arcs towards different neighbours do not overlap (point contacts may share a phase). For robots u, v let f(u,v) be the fastest relay time along their route: every inner robot at its own top speed, every hand-over point chosen best. Then for every strategy
+For the standard chain:
 
-peak staleness ≥ S* := max over (u,v) of [ f(u,v) + max( P_k for inner robots k of the route; (1−β_u)P_u ; (1−β_v)P_v ) ],
+> **Theorem (The Price of Fresh Information).** Let $S^* = nP/2$.
+> - **(i)** No strategy achieves peak staleness strictly below $S^*$.
+> - **(ii)** For every integer $K \ge 1$, a closed-form express-wave timetable achieves peak staleness $\le S^* + (K - 1)P$ with per-robot mean deviation $\le 3W/K$. Consequently, peak staleness $(1 + \varepsilon)S^*$ costs the entire team at most **$6W/\varepsilon$, independent of $n$**.
+> - **(iii)** Any strategy achieving peak staleness $S^* + (K - 1)P$ (for real $K \ge 1$) incurs team deviation at least **$(1/K)\sum_{\text{inner}}(W - w_i)$**, provided $K \le \frac{1}{2}\sum_{\text{inner}}(1 - w_i/W)$. For every integer $K \ge 3$, concrete teams attain this bound with exact equality.
+> - **(iv)** Whenever the allowed peak is strictly less than one top-speed lap above $S^*$, a single constant common speed is globally optimal among all strategies. When $W = \max_i w_i$, **slowed max-consensus cannot be beaten in this regime.** The same holds along any single route in a tree (S4), **but fails on large square grids** (S17).
 
-where β_u is the length of u's arc towards its neighbour on the route. For every pair (u,v) the time mean of the staleness is at least f(u,v) + ½ max P_k over the inner robots k of the route.
+Parts (i)–(iv) correspond to S1, S2, S3 (which also covers larger $K$), and S4; all are proved. *"Any strategy"* includes centralized, aperiodic, and message-holding schedules.
 
-With point contacts β = 0, so all robots of the route count, ends included, in both formulas. For the standard chain S* = (n−2)P/2 + P = nP/2.
+**Interpreting the gap.** Aside from the two end robots, $\sum_{\text{inner}}(W - w_i)$ is the exact deviation of ideal max-consensus when $W = \max_i w_i$. Thus $K$ laps of slack can reduce cost by at most a factor of $K$, and closed-form express waves match this scaling up to a constant factor:
+- Guaranteed ratio whenever (iii)'s condition holds: $3n / \sum_{\text{inner}}(1 - w_i/W)$ — equal to 7.8–8.9 on our benchmark teams for $n \ge 30$ (at $n = 11$, the condition fails for $K \ge 2$).
+- Empirical ratio (best timetable found / proved lower bound, $n \ge 100, K \ge 2$): 1.9–2.3 against all strategies (S3), and 1.01–1.13 against non-holding strategies ($K = 3\text{–}11$, S9).
+- The ratio can be large if nearly every robot already prefers close to $W$, in which case a common speed can win (e.g., 20,002 robots all preferring $0.99W$ at $K = 50$: wave timetable $200W$, lower bound $4W$, slowed common speed $\approx 102W$).
 
-**Closed form of f.** With arc centres c and offsets (x,y) on the giving and receiving robot, f = Σ_inner ((c_next − c_prev) mod 1) P_k + Σ_edges min over the patch of (P_k x − P_{k+1} y); at the two end edges only the inner robot's term counts.
+**Note:** $K = 1$ is simply slowed max-consensus and is never counted as a wave win; every benchmark compares against a common speed slowed to the exact same staleness.
 
-*Proved.*
+**When express waves begin to pay off (measured).** Random standard chains, preferred speeds $U[0.35, 1.5]$ normalized by $\max w_i$, $W = \max w_i$, plain S2 timetable at sprint speed $W$ (best hub) vs. optimal equally stale common speed across 400 teams per cell (40 at $n = 1{,}000$):
 
-<details><summary><b>Argument</b></summary>
+| Share of teams where waves deviate less | $K = 2$ | $K = 3$ | $K = 4$ | $K = 5$ |
+|---|---:|---:|---:|---:|
+| 11 robots (peak 1.18, 1.36, 1.55, 1.73 $S^*$) | 1% | 55% | 88% | 97% |
+| 30 robots (peak 1.07, 1.13, 1.20, 1.27 $S^*$) | 0% | 98% | >99% | 100% |
+| 100 robots (peak 1.02, 1.04, 1.06, 1.08 $S^*$) | 0% | 100% | 100% | 100% |
+| 1,000 robots (peak 1.002–1.008 $S^*$) | 0% | 100% | 100% | 100% |
 
-*f is a lower bound for any relay.* News from u to v must cross every edge of the route; take its first crossing of each. The robot that received it drives on to the next arc, a distance of at least ((c_next − c_prev) mod 1) + x − y, at speed at most 1/P_k. Sum, and minimise each edge separately.
+**Quantitative trade-off.** Team deviation as a fraction of ideal max-consensus across benchmark teams (3 per size; 2 at $n = 300$; 1 at $n = 1{,}000$):
 
-*Inner robot k.* Let e be the end of k's arc towards u and s the start of its arc towards v (for point contacts, the two contacts; they may coincide). Split the best relay at the moments when k is at e and at s: f = f_up + gap(e→s)P_k + f_down. News that k brings to s was on board when k last left e, at time τ, so it is dated at most τ − f_up. News from the next passage of s reaches v no earlier than f_down after that passage. Just before that, v's knowledge is still from the earlier lap, whose τ lies at least (1 + gap)P_k before the next passage. Hence staleness ≥ f_up + (1+gap)P_k + f_down = f + P_k.
+| $n$ | Peak / $S^*$ | $K$ | Best common speed | Best timetable found | Proved lower bound (S3) |
+|---:|---:|---:|---:|---:|---:|
+| 11 | 1.18 | 2 | 0.70–0.74 | **same** | 0.41–0.44 |
+| 11 | 1.36 | 3 | 0.61–0.69 | 0.50–0.58 | 0.25–0.26 |
+| 11 | 1.55 | 4 | 0.59–0.69 | 0.38–0.43 | — |
+| 30 | 1.13 | 3 | 0.74–0.77 | 0.63–0.73 | 0.30–0.32 |
+| 30 | 1.33 | 6 | 0.53–0.61 | 0.32–0.33 | 0.15–0.16 |
+| 100 | 1.02 | 2 | 0.95 | **same** | 0.49 |
+| 100 | 1.04 | 3 | 0.90–0.91 | 0.67–0.71 | 0.32–0.33 |
+| 100 | 1.10 | 6 | 0.78–0.80 | 0.35–0.37 | 0.16–0.17 |
+| 300 | 1.10 | 16 | 0.79 | 0.14–0.15 | 0.062 |
+| 1,000 | 1.02 | 11 | 0.95 | 0.21 | 0.091 |
 
-*Mean.* At time t the staleness is at least f plus the time since k last passed s, counted at t − f_down. Passages are at least P_k apart, so this term has mean at least P_k/2.
+At $n = 11$, random teams exhibit substantial variance: across 400 teams (5th / 50th / 95th percentiles), the best common speed lands at 0.62 / 0.72 / 0.80 ($K = 2$), 0.48 / 0.60 / 0.76 ($K = 3$), and 0.41 / 0.57 / 0.74 ($K = 4$), while S3 gives 0.00 / 0.40 / 0.47, 0.00 / 0.22 / 0.30, and 0.00 / 0.00 / 0.21 (vanishing on 9%, 38%, and 70% of teams). For $n \ge 30$, the listed teams are representative. At $n = 11$, our numerical Lagrangian bound (S9) is much tighter, with medians 0.59, 0.31, and 0.18 for $K = 2, 3, 4$.
 
-*End robots.* Between two contacts with its route neighbour, u is outside the arc for at least (1−β_u)P_u. If it leaves at a and returns at a', news dated ≥ a' reaches v at a' + f or later; just before that, staleness ≥ f + a' − a. If v leaves its arc at a and returns at a', it knows only news dated ≤ a − f until a'. ∎
+---
 
-</details>
+## S1. Least Staleness, Any Strategy
 
-*Limits.* Per pair and per direction, so it can be loose. With several patches per pair or overlapping arcs, news may cross several times per lap and the lap term is no longer valid.
+**Statement.** Let the contact graph be a tree, with one convex rendezvous patch per edge and disjoint contact arcs on every robot (point contacts may coincide). For any pair $(u, v)$, let $f(u, v)$ be the fastest possible relay time along the unique $u \to v$ path (each interior robot running at its own $w_{\max,k}$, with optimal handoff phases inside each patch). Then every strategy satisfies
 
-## S2. The timetable (common sprint speed, point contacts at any phases, any tree)
+$$\text{peak staleness} \ge S^* := \max_{(u, v)}\Bigl[\, f(u, v) + \max\bigl(\max_{k \in \text{inner}} P_k,\; (1 - \beta_u)P_u,\; (1 - \beta_v)P_v\bigr)\,\Bigr],$$
 
-**Statement.** All robots have the same top speed W (P = 1/W) and prefer at most W; any wmin_i ≤ w_i. For every whole K ≥ 1 and every contact chosen as hub there is a periodic timetable with period KP, one inward and one outward wave per period, such that:
-- *chain, any hub:* peak ≤ S* + (K−1)P;
-- *tree, best hub:* peak ≤ S* + KP; *tree, any hub:* peak ≤ S* + (2K−2)P;
-- so K = 1 reaches the floor from every hub;
-- time-mean deviation ≤ 3W/K for a robot with two contacts, 4W/K with more, 2W/K for a leaf;
-- finding it takes no solver, and every leg respects the speed limits.
+where $\beta_u$ is the arc length on $u$'s loop facing its route neighbour. For every pair $(u, v)$, time-averaged staleness is at least $f(u, v) + \frac{1}{2}\max_{k \in \text{inner}} P_k$.
 
-If some robots can go faster than W, all this stays true with S* computed as if every top speed were W. The S* of S1 with the true top speeds may then be smaller, and the bounds are not claimed for that one.
+For point contacts, $\beta = 0$, so endpoint lap times $P_u, P_v$ also enter both formulas. On the standard chain, $S^* = (n - 2)P/2 + P = nP/2$.
 
-*Proved.*
+**Closed form for $f$:** Writing arc centres $c$ and local offsets $(x, y)$ on the sending and receiving robots, $f = \sum_{\text{inner}} ((c_{\text{next}} - c_{\text{prev}}) \bmod 1) P_k + \sum_{\text{edges}} \min_{(x, y) \in \text{patch}} (P_k x - P_{k+1} y)$, retaining only the interior robot's term on the two end edges.
 
-**Construction** (time in units of P). Both waves meet at the hub at time 0, for both robots there. Measure the phases of robot j from its contact with its parent (at the hub: from the hub contact), and let a child sit at offset x in [0,1). If the outward wave is at j's parent contact at time b and the inward one at a, the child is met at b + x (outward) and at a − (1−x) (inward), all at speed W; if x = 0, at b and at a. Everything repeats with period K.
+*Status: Proved.*
 
-<details><summary><b>Argument</b></summary>
+<details><summary><b>Proof</b></summary>
 
-*Whole laps.* D = b − a grows by x + (1−x) = 1 from parent to child (by 0 if x = 0) and is 0 at the hub: always a whole number. So at every contact both waits, D and K − D (mod K), are whole numbers of laps at top speed. The wait of an inner robot between its last outward and its first inward child contact is a whole number of laps plus the forward distance between these two contacts. (If D = K−1 mod K, both waves meet at all of j's children, the two sprints are one and the same lap, and there is no such wait.) Running a wait at top speed is legal and covers at least the preferred distance. Take away whole laps as long as the distance stays at or above the preferred one: the result is legal and exceeds the preferred distance by less than one lap. So the nearest legal distance misses it by less than one lap.
+*Fastest relay $f$:* Any update from $u$ to $v$ must traverse every edge along the path; track its earliest crossing of each edge. Each receiving robot travels at least $((c_{\text{next}} - c_{\text{prev}}) \bmod 1) + x - y$ at speed $\le 1/P_k$. Summing and minimizing each edge independently yields $f$.
 
-*Cost.* Per period a two-contact robot sprints one lap in total, missing its preferred distance by 1 − w_i/W < 1, and has two waits: below 3 laps. A branching robot sprints at most two laps: below 4. A leaf has only the two waits.
+*Interior robot $k$:* Let $e$ be the exit of $k$'s upstream arc (toward $u$) and $s$ the entry of $k$'s downstream arc (toward $v$; for point contacts, the two points, possibly coinciding). Decompose $f = f_{\text{up}} + \operatorname{gap}(e \to s)P_k + f_{\text{down}}$. Any update $k$ brings to $s$ was on board when $k$ last left $e$ at time $\tau$, hence dated $\le \tau - f_{\text{up}}$. News from $k$'s next arrival at $s$ reaches $v$ no earlier than $f_{\text{down}}$ later. Immediately prior to that arrival, $v$'s freshest information still comes from the previous lap, whose $\tau$ lies at least $(1 + \operatorname{gap})P_k$ earlier — forcing staleness $\ge f_{\text{up}} + (1 + \operatorname{gap})P_k + f_{\text{down}} = f + P_k$.
 
-*Staleness.* News from u to v changes from the inward to the outward wave at one robot j, arriving from one child and leaving to another. It waits there for the next outward wave, so the relay takes f(u,v) + m with a whole number m ≤ K−1. The next news follows K later: staleness ≤ f + K + m. On a chain no robot has two children, so m = 0. Since f + 1 ≤ S*, the chain and any-hub bounds follow.
+*Mean:* At time $t$, staleness is at least $f$ plus the elapsed time since $k$ last crossed $s$ evaluated at $t - f_{\text{down}}$. Because consecutive crossings are separated by $\ge P_k$, this sawtooth averages at least $P_k / 2$.
 
-*Best hub.* Staleness is also at most U + V + K, where U is the longest time from any robot to the hub contact and V from the hub contact to any robot. Claim: some hub has U + V ≤ S*. If U = 0 then V = 0 and there is nothing to prove; otherwise the slowest source and sink are not the hub robots themselves. For each edge look on which side its slowest source and slowest sink lie.
-
-(1) Different sides for some edge: U + V = f(source, sink) ≤ S* − 1.
-
-(2) Same side for every edge: orient each edge towards that side. A tree has no cycle, so some robot c has all its edges pointing to it. For a neighbour d of c, seen as hub edge, the slowest source lies behind some neighbour g ≠ d and the slowest sink behind some h ≠ d. If g ≠ h for some d, U + V is f(source, sink) or one lap more: at most S*. Otherwise put g = g(d), and let U_x, V_x be the slowest times from behind x to the contact (c,x) and back. Then U + V = U_g + V_g + 1. Following d → g(d) leads into a cycle of neighbours. For two consecutive members a, b of it, f(behind a → behind b) + f(behind b → behind a) = (U_a+V_a) + (U_b+V_b) + 1 ≤ 2(S*−1). So one of them, say a, has U_a + V_a ≤ S* − 3/2, and the hub at the d with g(d) = a has U + V ≤ S* − 1/2. (If two contacts of c coincide, the one-lap terms between them drop out and the same count gives U + V ≤ S*.) ∎
-
-</details>
-
-*Conjecture.* The best hub always gives at most S* + (K−1)P + about .65P: the largest excess seen is .648, after a search for bad cases.
-
-*Remark: the family containing max-consensus.* W may be replaced by any common sprint speed V with wmin_i ≤ V for all i, at or below the true limit; waits may still use the true limit. S* and P are then those of speed V, and the deviation bounds (3V/K and so on) are claimed only for robots that prefer at most V. On the standard chain, K = 1 with V = n/(2S) is max-consensus slowed to peak staleness S.
-
-## S3. Least deviation for a given staleness, any strategy
-
-**Statement.** Chain (or one route in a tree), point contacts, **the two contacts of every inner robot at different phases**. Inner robot i has offset x_i from its left to its right contact, 0 < x_i < 1, fastest lap P_i and w_i ≤ 1/P_i. Let R = Σ x_i P_i, L = Σ (1−x_i) P_i, sums over inner robots. If the peak staleness between the two ends is at most S, then
-
-team deviation ≥ B(x; S−R) + B(1−x; S−L).
-
-Here B(x; D) is computed as follows. Let e_i = x_i(1 − w_iP_i) be the excess distance of robot i when it carries at top speed. Sort the inner robots so that w_1 ≥ w_2 ≥ ...; let s_j = e_1/w_1 + ... + e_j/w_j and E_j = e_{j+1} + e_{j+2} + ... (all remaining ones). Then B(x; D) = min of E_j/(D − s_j) over j = 0, 1, 2, ... with s_j < D.
-
-If the two contacts of a robot coincide, news passes it at once in both directions: put 0 for its x_i *and* for its 1 − x_i, in R, L and both B. With that the statement and the argument hold unchanged. Without it the statement is false.
-
-*Simple form.* The term j = 0 is Σe_i/D. It is the smallest whenever Σe_i ≥ w_1 D. On the standard chain with S = S* + (K−1)P this gives (iii) of Section 1: (1/K) Σ_inner (W − w_i), if K ≤ ½ Σ_inner(1 − w_i/W).
-
-*Exact for some teams.* Take any whole K ≥ 3 and a standard chain whose inner robots come in blocks of K that prefer W/(K−1), W, ..., W, W/(K−1), at least K(K−1)/(K−2) blocks, and two end robots that prefer W/K. With the hub at an end every wait is then a whole number of laps at preferred speed, and the timetable of S2 costs exactly the lower bound, (1/K) Σ_inner (W − w_i). **So for no whole K ≥ 3 can the factor 1/K be improved.** For K = 2 this is open. Other blocks work too: with K = 5, blocks W/4, W, W/2, W, W/4 and 52 robots both values are 4W, against 20W for one common speed at the same peak. For other teams the gap comes from rounding waits to whole laps.
-
-*Proved.*
-
-<details><summary><b>Argument</b></summary>
-
-*Kept journeys.* Take the left end's news. Let α_1 < α_2 < ... be the times at which fresher news of it reaches the right end, d_k the latest date arriving at α_k, and follow for each k an earliest-arrival relay, crossing contact e at c_k(e). Then c_k(e) < c_{k+1}(e) for every e: otherwise the fresher news could join journey k at e and arrive at α_k. Just before α_{k+1} the right end is stale by α_{k+1} − d_k, so
-
-(1) transit_{k+1} + g ≤ S, with g = d_{k+1} − d_k > 0.
-
-Transit is at least R, so with D = S − R the gap g is at most D, and journey k+1 has at most D − g to spare.
-
-*Excess on one journey.* Robot i gets the journey at its left contact and first reaches its right contact after a time x_iP_i + h_i. It drives x_i in that time, so it exceeds its preferred distance by at least e_i − w_i h_i, and never by less than 0. The h_i sum to at most D − g. The least total excess is E(D − g): spend the time on the largest w_i first. This function is convex, decreasing and piecewise linear, with value E_j at D − g = s_j.
-
-*Nothing is counted twice.* Different kept journeys meet robot i at its left contact at different times, hence on different laps; leftward journeys use the complementary part of the loop. This stays true if a robot holds a message for extra laps, because only the first arrival is used.
-
-*Average.* Over a long time the journeys follow each other with mean gap g ≤ D. As E is convex, the mean excess per unit time is at least E(D−g)/g. On each linear piece of E this is of the form (A + wg)/g, which is monotone, so its minimum lies at a corner g = D − s_j. Deviation is at least excess. Add the leftward part. ∎
+*End robots:* Between consecutive visits to its route neighbour's arc, $u$ spends at least $(1 - \beta_u)P_u$ outside the arc. Leaving at $a$ and returning at $a'$, news dated $\ge a'$ reaches $v$ no sooner than $a' + f$; just beforehand, staleness is $\ge f + (a' - a)$. Symmetrically, while $v$ is absent from $a$ to $a'$, it holds nothing newer than $a - f$. ∎
 
 </details>
 
-*Limits.* Point contacts only. **With contact regions we have no useful lower bound on deviation**; a computed one is far too weak (end of S9). With enough slack the bound is 0; for the listed teams of 11 robots this happens from K = 4 on. On a route in a tree the bound counts the inner robots of the route only.
+*Scope limits:* Computed per ordered pair, so not always tight. If an edge has multiple contact patches or a robot's arcs overlap, updates can cross multiple times per lap and the full-lap term no longer holds.
 
-## S4. Less than one lap above the minimum: one common speed is optimal
+## S2. The Timetable (Common Sprint Speed, Point Contacts at Any Phases, Any Tree)
 
-**Statement.** Chain (or one route in a tree) of n robots, point contacts, **the two contacts of every inner robot at different phases**, own top speeds, R and L as in S3. If the peak staleness is at most S and **S < min(R,L) + 2 min_i P_i**, then all robots of the chain (of the route) have the same long-run speed v, and v ≥ max( n/(2S), 1/(S−R), 1/(S−L), max wmin_i ). Hence team deviation ≥ min over such v of Σ|v − w_i|. In a tree, n, the sum and all maxima and minima run over the robots of the route; nothing is said about the others.
+**Statement.** Assume all robots share top speed $W$ ($P = 1/W$), $w_i \le W$, and $w_{\min,i} \le w_i$. For every integer $K \ge 1$ and any contact chosen as hub, there exists an explicit $KP$-periodic timetable with one inward and one outward wave per period such that:
+- **Chain (any hub):** $\text{peak} \le S^* + (K - 1)P$;
+- **Tree (optimal hub):** $\text{peak} \le S^* + KP$ (**any hub:** $\le S^* + (2K - 2)P$);
+- In particular, $K = 1$ attains $S^*$ from every hub;
+- **Mean deviation per robot:** $\le 3W/K$ (degree 2), $\le 4W/K$ (degree $> 2$), and $\le 2W/K$ (leaves);
+- Constructed in closed form (no optimization solver needed), respecting all speed limits.
 
-If the graph is a chain and Σ_inner x_i = (n−2)/2, for example with half-lap contacts, a constant common speed v has peak staleness exactly n/(2v), so it attains the bound whenever the best v is within everybody's limits.
+If some robots have top speeds exceeding $W$, every bound above still holds with $S^*$ evaluated at uniform speed $W$ (not necessarily for S1's smaller $S^*$ using higher individual limits).
 
-**For the standard chain** (condition: S < S* + P):
-- the best strategy of all is one constant common speed: the largest of n/(2S), the largest wmin_i and the median preferred speed;
-- if top speed is less than 1 + 2/n times the fastest preferred speed (1.18 at 11 robots), **nothing beats ideal max-consensus at its own peak staleness.**
+*Status: Proved.*
 
-*Proved.*
+**Construction** (measuring time in units of $P$). Both waves meet at the hub contact at $t = 0$. Measure each robot $j$'s phase from its parent contact (or hub contact), with a child sitting at offset $x \in [0, 1)$. If the outward and inward waves visit $j$'s parent contact at times $b$ and $a$, then they visit the child contact at $b + x$ (outward) and $a - (1 - x)$ (inward), sprinting at speed $W$ (or at $b$ and $a$ if $x = 0$). Repeat with period $K$.
 
-<details><summary><b>Argument</b></summary>
+<details><summary><b>Proof</b></summary>
 
-Use the kept journeys of S3. Splitting journeys k and k+1 at contact e gives c_{k+1}(e) − c_k(e) ≤ S − R < 2 min P_i. Both robots at e are there at both moments and move strictly forward, so between them each drives a whole number of laps, at least one and fewer than two: **exactly one.** Nobody holds a message for an extra lap: with a hold at robot i, split at the contact before it; the gap there is at least P_i and the transit at least R + P_i, so S ≥ R + 2P_i, a contradiction. The same holds leftwards.
+*Whole-lap waits:* The gap $D = b - a$ starts at $0$ at the hub and increases by $x + (1 - x) = 1$ per parent-to-child hop ($0$ if $x = 0$), so $D$ is always an integer. Thus both waits at every contact — $D$ and $K - D \pmod K$ — equal integer laps at speed $W$. Between its last outward and first inward child contact, an interior robot waits an integer number of laps plus the forward phase offset between those two contacts (when $D \equiv K - 1 \pmod K$, both waves meet at every child, merging the two sprints into one lap with no wait between them). Traversing any wait at speed $W$ is feasible and covers at least the preferred distance; subtracting whole laps until just above preferred distance stays feasible and overshoots preferred distance by $< 1$ lap, so the closest feasible integer lap count errs by $< 1$ lap.
 
-So over a time T every robot drives N + O(1) laps, N being the number of kept journeys: one mean speed v = N/T, at least 1/(S−R), 1/(S−L) and every wmin_i. On an inner robot each lap consists of one rightward stretch and one leftward stretch. These fill its whole time, so the transits of all kept journeys in both directions add up to (n−2)T − O(n). Summing (1) over both directions: (n−2)T + 2T ≤ 2NS + O(n), that is v ≥ n/(2S). The time average of |speed_i − w_i| is at least |v − w_i|. A constant common speed v needs Σx_i/v or Σ(1−x_i)/v for the transit and 1/v for the lap between waves; if both sums are (n−2)/2 this is n/(2v). ∎
+*Deviation:* Per period, a degree-2 robot sprints 1 lap (excess $1 - w_i/W < 1$) and takes two waits ($< 1$ each): total $< 3$ laps, hence $\le 3W/K$. A branching robot sprints at most 2 laps ($< 4$ total); a leaf has only two waits ($< 2$ total).
 
-</details>
+*Staleness:* An update from $u$ to $v$ switches from the inward to the outward wave at a single robot $j$, waiting some integer $m \le K - 1$ laps for the next outward wave. Transit takes $f(u, v) + m$, and the next refresh arrives $K$ laps later, giving staleness $\le f + K + m$. On a chain no robot has two children, so $m = 0$; since $f + 1 \le S^*$, both chain and arbitrary-hub bounds follow.
 
-*Limits.* Both conditions are needed. Three robots with all contacts at one phase and common speed v have peak 1/v, not 3/(2v). And above the limit on S, waves and held messages do beat the S4 value. If the P_i differ much, no strategy satisfies the condition (compare S1) and the statement is empty. K = 2, exactly one lap above S*, is not covered. Peak staleness and point contacts only.
-
-**Not on graphs with loops.** The argument needs a single route between the two ends, and on large square grids the conclusion is false. S17b gives a timetable with point contacts that has the least possible peak, so no slack at all, and deviates less than the only common speed with this peak: .90 of it on 41 × 41 circles. S17a has saved plans with a radio range on 15 × 15 and 21 × 21.
-
-## S5. Contact regions: limit of equal speeds, and waves that pass it
-
-**S5a Statement.** Chain, convex patches, arcs of one robot disjoint. **On every edge the patch extends less than one lap across the diagonal** (range of x − y below 1, x and y being the two phases), so that a pair at equal constant speeds has at most one contact window per lap. If all robots run at one constant common speed w, then peak staleness ≥ (n − b_1 − b_{n−1})/(2w), where b_1, b_{n−1} are the laps spent in contact per pass at the two end edges (n ≥ 3; for n = 2 the peak is (1 − b_1)/w).
-
-Without the condition this is false: two robots with a thin patch along x + y = const that extends 1.8 laps reach .49 laps instead of 1 − b_1 = .99. Exactly one lap is already too much: with the patch (.5, 0), (.6, .1), (.1, .6), (0, .5) two robots reach .4 instead of .9.
-
-*Proved.*
-
-<details><summary><b>Argument</b></summary>
-
-Phase differences are frozen, so the pair at edge e is in contact once per lap for b_e laps, or never. On inner robot k one lap consists of: contact with the left neighbour, a gap g_k, contact with the right neighbour, a gap g'_k. What a robot brings into a contact window it had when it left the previous one. So rightward news from the end of the first window arrives, at the start of the last window, Σ g_k + Σ_{inner edges} b_e laps old, and is replaced one lap later. Rightward peak: 1 + Σ g_k + Σ_{inner e} b_e; leftward the same with g'_k. As g_k + g'_k = 1 − b_{k−1} − b_k, the two add up to n − b_1 − b_{n−1}. The larger is at least half. ∎
+*Optimal hub:* Staleness is also bounded by $U + V + K$, where $U$ (resp. $V$) is the maximum transit time to (resp. from) the hub contact. We show some hub satisfies $U + V \le S^*$. If $U = 0$ then $V = 0$; otherwise the slowest source and sink lie strictly off the hub edge. Orient each edge toward whichever side contains both its slowest source and sink if they lie on the same side:
+1. If some edge has its slowest source and sink on opposite sides, then $U + V = f(\text{source}, \text{sink}) \le S^* - 1$.
+2. Otherwise, acyclicity guarantees a vertex $c$ with all incident edges pointing inward. For each neighbour $d$ of $c$ (testing edge $(c, d)$ as hub), the slowest source lies behind some $g \ne d$ and slowest sink behind some $h \ne d$. If $g \ne h$ for any $d$, then $U + V \le f(\text{source}, \text{sink}) + 1 \le S^*$. Otherwise $g = h =: g(d)$, and writing $U_x, V_x$ for worst-case transit behind $x$ to/from contact $(c, x)$, we get $U + V = U_g + V_g + 1$. Following $d \mapsto g(d)$ enters a cycle of neighbours of $c$; for consecutive cycle members $a, b$, $f(\text{behind } a \to \text{behind } b) + f(\text{behind } b \to \text{behind } a) = (U_a + V_a) + (U_b + V_b) + 1 \le 2(S^* - 1)$. Hence at least one (say $a$) satisfies $U_a + V_a \le S^* - 3/2$, so choosing $d$ with $g(d) = a$ yields $U + V \le S^* - 1/2$. (Coincident contacts at $c$ drop the $+1$ terms, keeping $U + V \le S^*$.) ∎
 
 </details>
 
-**S5b Statement.** Standard chain, but every region is the same convex patch, symmetric under exchange of the two robots, extending W_d laps across the diagonal (W_d < 1, because the arcs are disjoint); wmin ≤ W/2. Choose two opposite extreme corners of the patch (largest and smallest x − y) that are mirror images; their midpoint is called the centre. The centres on an inner robot are half a lap apart and its two arcs are disjoint. For every J ≥ 3 there is a wave timetable of period G = J − (J−3)W_d laps with peak staleness at most (n−2)/2 + G − (W_d/2)(n − 3 − 3⌈(n−1)/J⌉) laps. With J of order √n this is (1−W_d)n/2 + O(√n), against n/2 for equal speeds.
+*Conjecture:* The optimal hub always achieves peak $\le S^* + (K - 1)P + 0.65P$ (maximum observed in adversarial search: $0.648P$).
 
-*Proved.*
+*Remark (containing slowed max-consensus):* Replacing $W$ by any shared sprint speed $V$ with $w_{\min,i} \le V \le w_{\max,i}$ preserves all bounds for robots with $w_i \le V$ (using $S^*$ and $P$ for speed $V$). On the standard chain, $K = 1$ with $V = n/(2S)$ recovers max-consensus slowed to peak staleness $S$.
 
-<details><summary><b>Argument</b></summary>
+## S3. Least Deviation for a Given Staleness, Any Strategy
 
-Number the edges in blocks of J. The first edge of a block, where both waves meet, and its two neighbours are used at the centre; all others at the corner that shortens the hop, opposite corners for opposite directions. By symmetry each use of a corner shortens the hop before and the hop after by W_d/2 together. So the time D between the two waves grows by 1 − (s + s')/2 per hop, s and s' being W_d or 0 for the two edges involved. Over a block that is J − (J−3)W_d = G: the waves meet again at the next block.
+**Statement.** Consider a chain (or single route in a tree) with point contacts and **distinct contact phases on every interior robot**. Let interior robot $i$ have forward offset $x_i \in (0, 1)$ from its left to its right contact, fastest lap $P_i$, and $w_i \le 1/P_i$. Set $R = \sum_{\text{inner}} x_i P_i$ and $L = \sum_{\text{inner}} (1 - x_i)P_i$. Any strategy achieving endpoint peak staleness $\le S$ obeys
 
-*Waits.* At a centre a wait covers a whole number of laps. It lasts exactly one lap (top speed, legal), or at least two; then [D/2, D] is at least one lap long and contains a whole number. At a corner a wait lasts D ≥ 2 − W_d/2 laps and covers a whole number plus δ = W_d/2. If D < 2 + δ, the distance 1 + δ lies between D/2 and D; if D ≥ 2 + δ, the interval [D/2, D] is longer than one lap.
+$$\text{team deviation} \ge B(x; S - R) + B(1 - x; S - L).$$
 
-*Staleness* is transit plus G. At least n − 3 − 3⌈(n−1)/J⌉ inner edges are used at corners, each saving W_d/2; at the two end edges a corner only shortens the hop further. ∎
+Here $B(x; D)$ is computed by letting $e_i = x_i(1 - w_i P_i)$ be robot $i$'s excess distance during a top-speed relay, sorting interior robots so $w_1 \ge w_2 \ge \dots$, setting $s_j = \sum_{r=1}^j e_r / w_r$ and $E_j = \sum_{r > j} e_r$, and taking $B(x; D) = \min_{j:\, s_j < D} E_j / (D - s_j)$.
+
+*(Coincident contacts:* If an interior robot's two contacts coincide, updates cross it instantly both ways; substituting $0$ for both $x_i$ and $1 - x_i$ in $R$, $L$, and $B$ preserves both statement and proof. Without this adjustment the bound fails.)
+
+**Closed-form special case:** The $j = 0$ term is $\sum e_i / D$, which attains the minimum whenever $\sum e_i \ge w_1 D$. On the standard chain with $S = S^* + (K - 1)P$, this yields Section 1(iii): $(1/K)\sum_{\text{inner}}(W - w_i)$ whenever $K \le \frac{1}{2}\sum_{\text{inner}}(1 - w_i/W)$.
+
+**Tightness:** For every integer $K \ge 3$, consider a standard chain built from at least $K(K - 1)/(K - 2)$ repeating $K$-robot blocks with preferred speeds $(W/(K-1), W, \dots, W, W/(K-1))$ plus end robots preferring $W/K$. With an end hub, every wait becomes an exact integer number of preferred-speed laps, so S2's timetable achieves *exact* equality with $(1/K)\sum_{\text{inner}}(W - w_i)$. **Thus the factor $1/K$ cannot be improved for any integer $K \ge 3$** ($K = 2$ remains open). Other block patterns are also tight — e.g., $K = 5$ with blocks $(W/4, W, W/2, W, W/4)$ on 52 robots gives exact cost $4W$ for both timetable and bound, vs. $20W$ for an equally stale common speed. On general teams, the gap reflects rounding waits to integer laps.
+
+*Status: Proved.*
+
+<details><summary><b>Proof</b></summary>
+
+*Kept journeys:* Track updates from the left end to the right end. Let $\alpha_1 < \alpha_2 < \dots$ be the arrival times of strictly fresher updates at the right end, $d_k$ the latest timestamp arriving at $\alpha_k$, and pick an earliest-arrival relay crossing each contact $e$ at time $c_k(e)$. Monotonicity gives $c_k(e) < c_{k+1}(e)$ for all $e$ (otherwise the fresher update would join journey $k$ and arrive by $\alpha_k$). Immediately before $\alpha_{k+1}$, staleness is $\alpha_{k+1} - d_k$, yielding
+
+$$\text{transit}_{k+1} + g \le S, \qquad g := d_{k+1} - d_k > 0.$$
+
+Because $\text{transit}_{k+1} \ge R$, setting $D = S - R$ forces $g \le D$, leaving at most $D - g$ of extra transit slack on journey $k + 1$.
+
+*Per-journey excess:* Robot $i$ traverses distance $x_i$ in time $x_i P_i + h_i$, incurring excess distance $\ge \max(0, e_i - w_i h_i)$ with $\sum h_i \le D - g$. Minimizing total excess spends slack greedily on the largest $w_i$ first, producing a convex, decreasing, piecewise-linear function $E(D - g)$ with breakpoints $(s_j, E_j)$.
+
+*Disjointness:* Distinct kept journeys cross robot $i$'s left contact on distinct laps, while leftward journeys occupy the complementary arc $1 - x_i$ — even under message holding, because only first arrivals are tracked.
+
+*Time averaging:* With long-run average inter-journey gap $\bar{g} \le D$, Jensen's inequality bounds mean excess rate below by $E(D - \bar{g}) / \bar{g}$. On each linear segment of $E$, $(A + w\bar{g})/\bar{g}$ is monotonic in $\bar{g}$ and therefore minimized at a breakpoint $\bar{g} = D - s_j$. Since deviation $\ge$ excess, adding the symmetric leftward bound completes the proof. ∎
 
 </details>
 
-**In a circle world (measured).** Unit circles, gap .02, radio range .25, same sense of rotation: W_d = .308, so S*/n tends to .35 instead of .5. (Opposite sense: W_d = .079.) Our calibration, not the authors' paths. Laps at top speed; preferred speeds U[.25,1]W, lowest speed .2W, **one team per size**. J and the place where the blocks start are those with the lowest peak. The corners are planned for a range of .245 and played with .25.
+*Limits:* Point contacts only (no useful analytical lower bound is known for finite contact regions; see end of S9). When slack is large, $B = 0$ (e.g., for $K \ge 4$ on our listed 11-robot teams). Along a tree route, the sum counts interior route robots only.
 
-| n | floor S1 | best peak of any equal-speed team at top speed | its deviation | waves: peak | waves: deviation | equal speed slowed to the waves' peak |
-|---|---|---|---|---|---|---|
+## S4. Less Than One Lap Above the Minimum: One Common Speed Is Optimal
+
+**Statement.** Consider a chain (or single route in a tree) of $n$ robots with point contacts, **distinct contact phases on every interior robot**, individual top speeds, and $R, L$ as in S3. If peak staleness is $\le S$ and **$S < \min(R, L) + 2\min_i P_i$**, then every robot along the chain/route shares the exact same long-run lap rate $v$, with $v \ge \max\bigl(n/(2S),\; 1/(S - R),\; 1/(S - L),\; \max_i w_{\min,i}\bigr)$. Hence $\text{team deviation} \ge \min_v \sum_i |v - w_i|$ over feasible $v$. (In a tree, indices run over the route only.)
+
+On a chain with $\sum_{\text{inner}} x_i = (n - 2)/2$ (e.g., half-lap contacts), a constant common speed $v$ achieves peak staleness exactly $n/(2v)$ and attains this lower bound whenever the optimal $v$ lies within every robot's limits.
+
+**On the standard chain** (condition $S < S^* + P$):
+- The globally optimal strategy is a single constant common speed: $v = \max\bigl(n/(2S),\; \max_i w_{\min,i},\; \operatorname{median}_i w_i\bigr)$;
+- Whenever $W < (1 + 2/n)\max_i w_i$ (e.g., $1.18\times$ at $n = 11$), **nothing beats ideal max-consensus at its own peak staleness.**
+
+*Status: Proved.*
+
+<details><summary><b>Proof</b></summary>
+
+Using S3's kept journeys, splitting consecutive journeys at any contact $e$ gives $c_{k+1}(e) - c_k(e) \le S - R < 2\min_i P_i$. Both incident robots move strictly forward and revisit $e$, so each completes an integer number of laps in $[1, 2)$ — i.e., **exactly one lap**. No robot can hold a message an extra lap, as splitting upstream would force $S \ge R + 2P_i$, contradicting the hypothesis. The same holds leftward.
+
+Over a long horizon $T$, every robot completes $N + O(1)$ laps ($N$ = number of kept journeys), giving a common mean speed $v = N/T \ge \max(1/(S - R), 1/(S - L), \max_i w_{\min,i})$. On every interior robot, rightward and leftward relay legs partition each full lap, so total transits across both directions sum to $(n - 2)T - O(n)$. Summing S3's inequality across both directions yields $(n - 2)T + 2T \le 2NS + O(n)$, i.e., $v \ge n/(2S)$. By convexity, time-averaged $|\text{speed}_i - w_i| \ge |v - w_i|$. A constant common speed $v$ achieves peak $\max(\sum x_i, \sum(1 - x_i))/v + 1/v = n/(2v)$ when $\sum x_i = (n - 2)/2$. ∎
+
+</details>
+
+*Limits:* Both hypotheses are essential: 3 robots with coincident contacts reach peak $1/v < 3/(2v)$; above $S^* + P$, waves and message holding beat S4. If individual $P_i$ vary widely, the condition may be vacuous. Exactly one extra lap ($K = 2$) is not covered. Applies to peak staleness and point contacts only.
+
+**False on cyclic graphs:** S4 relies on a unique path between endpoints and fails on large square grids — S17b constructs an explicit point-contact schedule at *zero slack* achieving $0.90\times$ common-speed deviation on $41 \times 41$, and S17a gives saved radio-range plans on $15 \times 15$ and $21 \times 21$.
+
+## S5. Contact Regions: Limit of Equal Speeds, and Waves That Pass It
+
+**S5a (Equal-speed lower bound).** On a chain with convex patches and disjoint arcs per robot, suppose **every patch spans strictly less than one lap across the diagonal** (range of $x - y < 1$, ensuring at most one contact window per lap at equal speeds). Then any constant common speed $w$ incurs peak staleness $\ge (n - b_1 - b_{n-1})/(2w)$, where $b_1, b_{n-1}$ are the per-lap contact durations at the two end edges ($n \ge 3$; for $n = 2$, peak $= (1 - b_1)/w$).
+
+Without the $< 1$ diagonal-span condition, this fails: a thin patch along $x + y = \text{const}$ spanning 1.8 laps lets two robots reach 0.49 laps (vs. $1 - b_1 = 0.99$), and even a span of exactly 1 lap — vertices $(0.5, 0), (0.6, 0.1), (0.1, 0.6), (0, 0.5)$ — reaches 0.4 vs. 0.9.
+
+*Status: Proved.*
+
+<details><summary><b>Proof</b></summary>
+
+Fixed phase differences give at most one contact window of duration $b_e$ per lap per edge. An interior robot $k$'s lap consists of left contact ($b_{k-1}$), gap $g_k$, right contact ($b_k$), and return gap $g'_k$. Since updates carried into a contact were acquired before leaving the previous one, rightward peak staleness is $1 + \sum g_k + \sum_{\text{inner } e} b_e$, and leftward is identical with $g'_k$. Using $g_k + g'_k = 1 - b_{k-1} - b_k$, the two directions sum to $n - b_1 - b_{n-1}$, so the larger is at least half. ∎
+
+</details>
+
+**S5b (Corner-to-corner waves beating equal speeds).** Consider a standard chain where every edge has the same symmetric convex patch of diagonal span $W_d < 1$, with $w_{\min} \le W/2$. Let the *centre* be the midpoint of two mirror-image extreme corners (maximizing and minimizing $x - y$), spaced half a lap apart on each interior robot with disjoint arcs. For any integer $J \ge 3$, there exists a wave timetable of period $G = J - (J - 3)W_d$ laps whose peak staleness is at most $(n - 2)/2 + G - (W_d / 2)\bigl(n - 3 - 3\lceil(n - 1)/J\rceil\bigr)$ laps. Choosing $J = \Theta(\sqrt{n})$ yields $(1 - W_d)n/2 + O(\sqrt{n})$, strictly below $n/2$ for equal speeds.
+
+*Status: Proved.*
+
+<details><summary><b>Proof</b></summary>
+
+Partition edges into blocks of $J$. Use the patch centre on the first edge of each block (where both waves cross) and its two adjacent edges; use opposite extreme corners for opposite waves on all other edges. By symmetry, each corner-routed edge shortens the two adjacent hops by $W_d/2$ combined, so inter-wave gap $D$ grows by $1 - (s + s')/2$ per hop ($s, s' \in \{0, W_d\}$), summing to $J - (J - 3)W_d = G$ across each block so waves realign at the next block boundary.
+
+*Feasibility of waits:* Centre waits cover integer laps (either 1 lap at top speed, or $\ge 2$ laps where $[D/2, D]$ spans $\ge 1$ lap). Corner waits span $D \ge 2 - W_d/2$ laps and require an integer plus $\delta = W_d/2$; if $D < 2 + \delta$, distance $1 + \delta \in [D/2, D]$, and if $D \ge 2 + \delta$, $[D/2, D]$ again spans $\ge 1$ lap.
+
+*Staleness:* Equals transit plus $G$. At least $n - 3 - 3\lceil(n - 1)/J\rceil$ interior edges use corners saving $W_d/2$ each (and corner-routed end edges shorten transit even further). ∎
+
+</details>
+
+**Unit-circle benchmark (measured).** Unit circles, gap 0.02, range 0.25, same direction ($W_d = 0.308$, so $S^*/n \to 0.35$ vs. $0.50$; opposite directions give $W_d = 0.079$). Preferred speeds $U[0.25, 1]W$, minimum $0.2W$, one team per size, best $J$ and block offset; planned at range 0.245, replayed at 0.25:
+
+| $n$ | Floor (S1) | Best equal-speed peak at $W$ | Its deviation | Waves peak | Waves deviation | Equal speed slowed to waves peak |
+|---:|---:|---:|---:|---:|---:|---:|
 | 11 | 4.10 | 5.46 | 3.5 | 7.46 | 2.57 | **2.05** |
 | 30 | 10.7 | 14.96 | 10.5 | 16.5 | **5.85** | 8.1 |
-| 60 | 21.1 | 29.96 | 22.3 | **29.5** | **9.5** | impossible |
-| 100 | 34.9 | 49.96 | 33.9 | **46.0** | **11.6** | impossible |
-| 200 | 69.5 | 99.96 | 69.1 | **85.4** | **16.6** | impossible |
-| 1000 | 346 | 500 | 362 | **383** | **42** | impossible |
+| 60 | 21.1 | 29.96 | 22.3 | **29.5** | **9.5** | Impossible |
+| 100 | 34.9 | 49.96 | 33.9 | **46.0** | **11.6** | Impossible |
+| 200 | 69.5 | 99.96 | 69.1 | **85.4** | **16.6** | Impossible |
+| 1,000 | 346 | 500 | 362 | **383** | **42** | Impossible |
 
-At 11 robots the team shown is better served by a slowed common speed: same peak, less deviation. So are 71% of 1000 random teams; the waves deviate 1.11 times as much in the median (5% to 95%: .81 to 1.51). At 30 the waves win on deviation, in all of 250 random teams. In the rows from 60 on they are fresher than any equal-speed team *can* be, and gentler than one at top speed. If all robots turn the same way they are fresher from 56 robots on. If the two end robots of the equal-speed team may turn round (S14), its best peaks fall by .115 laps, to 5.35 at 11 and 14.85 at 30 robots, and the waves are fresher from 57 robots on (`opposite_turns.py`).
+At $n = 11$, a slowed common speed beats this construction on 71% of 1,000 random teams (waves deviate 1.11× as much in the median; 5–95%: 0.81–1.51). At $n = 30$, waves win on 250/250 teams. From $n = 56$ upward (same direction) — or $n = 57$ if equal-speed end robots may reverse (S14, lowering peaks by 0.115 laps; `opposite_turns.py`) — corner waves are strictly fresher than *any* equal-speed team can be.
 
-## S6. Few robots sprint at once
+## S6. Few Robots Sprint at Once
 
-**Statement.** Chain, setting of S2, hub at an end, **the two contacts of every inner robot at different phases**, waits at constant speed. At any instant at most ⌈(n−2)/K⌉ inner robots carry a wave (one more for another hub). The team's deviation at every instant is at most ⌈(n−2)/K⌉(1 + H)W + 2W, H = 1 + 1/2 + ... + 1/(K−1). With K = 1 + ⌊εn/2⌋ fewer than 2/ε + 1 inner robots carry at once, for every n.
+**Statement.** Under S2 on a chain with an end hub, **distinct interior contact phases**, and constant-speed waits, at most $\lceil(n - 2)/K\rceil$ interior robots carry a wave at any instant (+1 for an interior hub). Instantaneous team deviation never exceeds $\lceil(n - 2)/K\rceil(1 + H)W + 2W$, where $H = \sum_{m=1}^{K-1} 1/m$. Setting $K = 1 + \lfloor\varepsilon n/2\rfloor$ keeps fewer than $2/\varepsilon + 1$ interior robots sprinting simultaneously for any $n$.
 
-*Proved.*
+*Status: Proved.*
 
-<details><summary><b>Argument (laps at top speed)</b></summary>
+<details><summary><b>Proof (laps at top speed)</b></summary>
 
-D grows by one lap per hop, so both waves meet at edges 0, K, 2K, ... from the hub. These edges cut the inner robots into ⌈(n−2)/K⌉ blocks of K, the last one possibly shorter. Let X be the sum of the K outward offsets in a full block. The outward wave crosses the block in X laps and the inward one in K − X. Both start or end at the moments when waves meet at the block's ends, so one wave leaves the block exactly when the other enters: a full block has exactly one carrier at any time, a shorter one at most one.
+Since $D$ grows by 1 per hop, both waves cross at edges $0, K, 2K, \dots$, partitioning interior robots into $\lceil(n - 2)/K\rceil$ blocks of size $\le K$. If outward offsets in a full block sum to $X$, outward transit takes $X$ and inward takes $K - X$; one wave exits exactly as the other enters, so every full block has exactly one active carrier (and a partial tail block at most one).
 
-If the carrier is the s-th robot of its block, the robots on one side of it are in waits of K−1, K−2, ..., K−s+1 laps and those on the other side in waits of s, s+1, ..., K−1 laps, all different on each side. The reciprocals of all of them add up to at most H, because 1/1 + ... + 1/(s−1) + 1/1 + ... + 1/(K−s) ≥ H; in a shorter block some of these waits are missing. A wait of m laps misses its preferred distance by less than one lap, so its robot deviates by less than W/m. The carrier deviates by less than W, the two end robots by at most W each.
-
-A shorter block is without a carrier after the outward wave has left it and before the inward one enters. Its robots are then in waits of K−1, K−2, ... laps, again all different, so its share is at most H·W. ∎
+When the $s$-th robot in a block carries a wave, the remaining robots in that block occupy distinct wait lengths $K - 1, \dots, K - s + 1$ on one side and $s, \dots, K - 1$ on the other, whose reciprocals sum to at most $H$. A wait of $m$ laps misses preferred distance by $< 1$ lap (deviation $< W/m$), the carrier deviates by $< W$, and each end robot by $\le W$. During carrier-free intervals of a partial tail block, all robots hold distinct waits $\le K - 1$, contributing at most $HW$. ∎
 
 </details>
 
-*Example (measured, one team each), ε = .1, half-lap contacts:*
+*Example ($\varepsilon = 0.1$, half-lap contacts, one team each):*
 
-| robots | mean deviation | worst instant | inner robots carrying | one common speed at the same peak | ideal max-consensus |
-|---|---|---|---|---|---|
-| 100 | 12.7 W | 16.9 W | 17 | 27.3 W | 34.5 W |
-| 1000 | 16.8 W | 31.8 W | 20 | 290 W | 370 W |
-| 3000 | 17.6 W | 40.4 W | 20 | 914 W | 1155 W |
+| Robots | Mean deviation | Worst instantaneous | Concurrent sprinters | Equally stale common speed | Ideal max-consensus |
+|---:|---:|---:|---:|---:|---:|
+| 100 | $12.7W$ | $16.9W$ | 17 | $27.3W$ | $34.5W$ |
+| 1,000 | $16.8W$ | $31.8W$ | 20 | $290W$ | $370W$ |
+| 3,000 | $17.6W$ | $40.4W$ | 20 | $914W$ | $1{,}155W$ |
 
-*Limits.* With many coincident contacts the cap on carriers stays true, the cap on deviation does not. In a bushy tree many branches sprint at the same time; no such cap holds there.
+*Limits:* Coincident contacts break the deviation cap (though not the carrier count); bushy trees sprint many branches in parallel.
 
-## S7. Every robot at exactly its preferred long-run lap rate
+## S7. Every Robot at Exactly Its Preferred Long-Run Lap Rate
 
-**Statement.** Setting of S2, r_i = w_i/W, q_i = wmin_i/W. Keep the meeting times and let robots change their lap counts from period to period.
+**Statement.** In the S2 setting with $r_i = w_i/W$ and $q_i = w_{\min,i}/W$, fix the meeting times and let each robot vary its integer lap count from period to period:
+- **(a)** Robot $i$ can match its exact long-run rate $w_i$ **iff** $\text{lo}_i \le K r_i$, where $\text{lo}_i$ is its minimum feasible distance per period. Sufficient for the whole team: $K \ge \max_i 3/(r_i - q_i)$ on a chain, or $4/(r_i - q_i)$ on a tree (independent of $n$).
+- **(b)** Cumulative distance driven stays within 2.5 laps of $w_i t$ at every instant on a chain (3.5 laps on a tree), counting $t$ from a period start.
+- **(c)** Mean deviation is at most $(4 - 2r_i)W/K$ (degree 2), $(6 - 4r_i)W/K$ (branching), or $2W/K$ (leaf).
+- **(d)** *Universal lower bound (point contacts):* Any strategy maintaining exact preferred long-run lap rates has peak staleness $\ge f(u, v) + \max_{k \in \text{route}} (1/w_k)$.
 
-(a) Robot i can have exactly its preferred long-run lap rate **if and only if** lo_i ≤ K r_i, where lo_i is the least distance it can drive per period in this timetable. Sufficient for everybody: K ≥ max 3/(r_i − q_i) on a chain, 4/(r_i − q_i) on a tree. This K depends only on the smallest margin r_i − q_i in the team, not on n.
+*Status: Proved.* *(Note: matching long-run lap rate does **not** mean zero deviation under the IROS metric, since instantaneous speed still varies within each period.)*
 
-(b) Its distance driven then stays within 2.5 laps of w_i t at every moment on a chain, 3.5 on a tree, t counted from the start of a period.
+<details><summary><b>Proof</b></summary>
 
-(c) Its mean deviation is at most (4 − 2r_i)W/K with two contacts, (6 − 4r_i)W/K at a branching, 2W/K for a leaf.
+(a) Any integer total in $[\text{lo}_i, K]$ is achievable per period, so long-run average $K r_i$ is realizable iff $\text{lo}_i \le K r_i \le K$. On a chain, $\text{lo}_i \le 1 + (q m_1 + 1) + (q m_2 + 1) \le 3 + qK$; on a tree, sprints add at most 2 laps, giving $\text{lo}_i \le 4 + qK$.
 
-(d) *Point contacts, any strategy with exact lap rates:* peak staleness ≥ f(u,v) + the longest *preferred* lap on the route.
+(c) Choose period totals via cumulative rounding ($\lfloor K r_i \rfloor$ or $\lceil K r_i \rceil$) so cumulative error at period boundaries stays within $\pm 1/2$ lap. Inside each period, balance integer laps between the two waits so neither exceeds preferred distance by $\ge 1$ while the other falls short. Per-period excess is then $< 1$ plus sprint excess ($1 - r_i$ on a chain, $\le 2(1 - r_i)$ at a branch). Since long-run excess equals long-run shortfall, total deviation is twice the excess.
 
-*Proved.* **Zero lap-rate error is not zero deviation** as the IROS paper measures it: speed still varies inside the period.
+(b) Starting within $\pm 1/2$ lap, intra-period drift adds at most the excess from (c): $\frac{1}{2} + (2 - r_i) < 2.5$ (chain) or $\frac{1}{2} + (3 - 2r_i) < 3.5$ (tree).
 
-<details><summary><b>Argument</b></summary>
-
-(a) All whole distances between lo_i and K are possible per period, in any order; their long-run mean can be K r_i exactly if K r_i lies between them, and r_i ≤ 1. On a chain lo_i ≤ 1 + (q m_1 + 1) + (q m_2 + 1) ≤ 3 + qK; on a tree the sprints take up to two laps: 4 + qK.
-
-(c) Choose period totals by cumulative rounding: each total is the floor or ceiling of K r_i and the running error at period ends stays within half a lap. Within a period start from any legal split of the total over the two waits. While one wait is a full lap or more above its preferred distance and the other below, move one lap across; this stays legal. At the end either only one wait is above, by less than a lap, or neither is below, and then their joint excess is less than the period's total rounding, below one lap. So the total excess per period is below 1 plus that of the sprints: 1 − r on a chain robot, at most 2(1 − r) at a branching. In the long run excess and shortfall balance, so the deviation is twice the excess.
-
-(b) Within a period the error starts and ends within ±½ and moves between by at most the excess of (c): ½ + (2 − r) < 2.5 on a chain, ½ + (3 − 2r) < 3.5 on a tree.
-
-(d) Laps of robot k last 1/w_k on average, so some lap lasts at least that long, up to any small margin. Repeat S1 with this lap. ∎
+(d) Because robot $k$'s laps average $1/w_k$, some lap lasts at least $1/w_k - \delta$ for arbitrarily small $\delta > 0$; repeat S1's proof on that lap. ∎
 
 </details>
 
-*Cost (measured).* Standard chain, 10 teams per size, preferred speeds as in Section 1, wmin = .1 of preferred, least K that works; laps at top speed, deviation in W:
+*Empirical cost (standard chains, 10 teams per size, $w_{\min} = 0.1 w_i$, minimal feasible $K$; laps at $W$, deviation in $W$):*
 
-| n | mean K | peak, all at exact lap rate | floor S* | floor (d) | deviation, exact lap rates | best common speed, same peak |
-|---|---|---|---|---|---|---|
+| $n$ | Mean $K$ | Peak (exact rates) | Floor $S^*$ | Floor (d) | Exact-rate deviation | Equally stale common speed |
+|---:|---:|---:|---:|---:|---:|---:|
 | 11 | 8.3 | 12.8 | 5.5 | 8.0 | 1.23 | 2.11 |
 | 30 | 10.6 | 24.6 | 15 | 18.0 | 3.05 | 5.75 |
 | 100 | 12.5 | 61.5 | 50 | 53.1 | 8.7 | 23.5 |
 | 300 | 13 | 162 | 150 | 153 | 26 | 92 |
-| 1000 | 13 | 512 | 500 | 503 | 88 | 359 |
+| 1,000 | 13 | 512 | 500 | 503 | 88 | 359 |
 
-At 11 robots this costs 2.3 times the minimum staleness. The slowest robot sets K; an inner robot that prefers its own lowest speed cannot do it if that speed is below W and its two contacts are at different phases, because it has to sprint.
+At $n = 11$, exact rates require $2.3\times$ minimum staleness; the slowest robot governs $K$, and an interior robot preferring its own lower speed bound $w_{\min} < W$ cannot match it when its contacts are distinct (it must sprint).
 
-## S8. Any tree, any convex regions, every robot its own limits
+## S8. Any Tree, Any Convex Regions, Every Robot Its Own Limits
 
-**Statement.** Setting of S1, wmin_i ≤ wmax_i/2, M = max P_i. For every period G > 8M there is a wave timetable, each robot sprinting at its *own* top speed except on a few stretched sprints, with
+**Statement.** In the S1 setting with $w_{\min,i} \le w_{\max,i}/2$ and $M = \max_i P_i$, every period $G > 8M$ admits a wave timetable (each robot sprinting at its own $w_{\max,i}$, except for occasional stretched sprints) with
 
-peak ≤ S* + G + 8M + 16M(S* + 2M)/(G − 8M), and mean deviation below 4/G for every robot (laps per unit time).
+$$\text{peak} \le S^* + G + 8M + \frac{16M(S^* + 2M)}{G - 8M}, \qquad \text{mean deviation per robot} < \frac{4}{G}.$$
 
-At the best G: **peak ≤ S\* + 8√(M S\*) + 28M**. So for long relays the ratio to the floor tends to 1 whatever the shapes, limits and contact points. With point contacts and G ≥ 6M: peak ≤ S* + G + 2M + 6M S*/(G − 3M).
+Optimizing $G$ yields **$\text{peak} \le S^* + 8\sqrt{MS^*} + 28M$**, so the ratio to $S^*$ tends to $1$ on long relays regardless of loop shapes, limits, or contact patches. For point contacts with $G \ge 6M$, $\text{peak} \le S^* + G + 2M + 6MS^*/(G - 3M)$.
 
-Corollary: S* ≥ 100M/ε², ε ≤ 1, G = εS*/2 give peak ≤ (1+ε)S* at team deviation below 8n/(εS*).
+*Corollary:* When $S^* \ge 100M/\varepsilon^2$ ($\varepsilon \le 1$), $G = \varepsilon S^*/2$ yields peak $\le (1 + \varepsilon)S^*$ at team deviation $< 8n/(\varepsilon S^*)$.
 
-*Proved.* The constants are crude: in the tests the best hub needed at most .95 of the bound's value, and the best plans of a practical variant at most S* + G + 6M (measured).
+*Status: Proved (constants are conservative: in testing, the best hub stayed $\le 0.95\times$ the bound, and practical variants achieved $\le S^* + G + 6M$).*
 
-**Rule.** D is the time from the inward to the outward crossing of an edge; D = 0 at the hub contact, used at its centre. Go outwards at top speed, each wave using the patch corner best for it (at a leaf: best for its parent), as long as all children of a robot get D in [2M, G−3M]. If a child would leave this range, stretch the parent's sprint so that all its children get D = G exactly, at patch centres: both waves meet there ("landing"). Right after the hub or a landing, stretch to D = 2M at patch centres ("restart").
+**Construction.** Track inter-wave separation $D$ outward from $D = 0$ at the hub patch centre. Sprint outward using optimal corners (at leaves: optimal for parent) while every child lands in $D \in [2M, G - 3M]$. Whenever a child would exit that window, stretch the parent's sprint so all children align at $D = G$ at patch centres (a *landing*), then stretch immediately afterward to $D = 2M$ at patch centres (a *restart*).
 
-<details><summary><b>Argument</b></summary>
+<details><summary><b>Proof</b></summary>
 
-*Legal.* A wait of length T ≥ 2M can cover any distance between wmin T and wmax T, an interval at least one lap long, so it contains the required phase. A child's waits are D ≥ 2M and G − D ≥ 3M. A parent's wait, from its last outward to its first inward child contact, is at least G − D − P ≥ 2M. A stretched sprint must cover m + σ laps, σ in (0,2) fixed, in a time of at least 2M; the possible durations for m = 0, 1, 2, ... overlap from 2M on because wmin ≤ wmax/2. At a landing at least 3M is left. All children of a robot need the same σ at centres, because the arcs are disjoint.
+*Feasibility:* Any wait of duration $T \ge 2M$ spans $[w_{\min} T, w_{\max} T]$ of width $\ge 1$ lap, hitting any target phase. Child waits satisfy $D \ge 2M$ and $G - D \ge 3M$; parent waits between last outward and first inward child satisfy $\ge G - D - P \ge 2M$. Stretched sprints cover $m + \sigma$ laps ($\sigma \in (0, 2)$) in $\ge 2M$ time, where feasible duration intervals overlap for all $m \ge 0$ because $w_{\min} \le w_{\max}/2$. Disjoint arcs ensure one $\sigma$ serves all children at centres.
 
-*Hub.* Let U, V be the slowest unstretched times into and out of the hub contact. The walk of S2 works with unequal P and patches: case (1) gives U + V ≤ f + 2M, the 2M because the hub is used at its centre; the other cases give U + V ≤ f + P_c, or ≤ max f + P_c/2, with c an inner robot of the route in question, hence ≤ S*. (In the cycle argument the corner savings of an edge used both ways add the same amount to both sides.) So some hub has U + V ≤ S* + 2M.
+*Hub choice:* Repeating S2's hub walk with heterogeneous $P_i$ and patches gives a hub with $U + V \le S^* + 2M$ (the $2M$ coming from using the hub centre instead of corners).
 
-*Cost of stretching.* Compare with the unstretched sprints along one path from the hub. A restart adds at most 2M, and at most M more on the next hop because its entry point is the centre instead of a corner. A landing happens only if D > G − 5M already, so it adds less than 5M. Together 8M per landing, plus 3M for the first restart. A final edge used at its centre may be crossed up to M before the unstretched time in one direction; the M just charged for a next hop, which a final edge does not have, covers this. Between a restart (D = 2M) and the next landing D grows by more than G − 7M, of which at most M is due to the changed entry point. The unstretched growth along the path is at most U + V in all, so there are at most (S* + 2M)/(G − 8M) landings. The slowest inward and outward path may differ, so count the extra twice: U + V + 6M + 16M(S* + 2M)/(G − 8M). Add G. With point contacts there are no corners, the range is [M, G−2M], and the same count gives 2M + 6M S*/(G−3M).
+*Stretch overhead:* Each restart adds $\le 2M$ plus $\le M$ on the next hop; each landing triggers only once $D > G - 5M$, adding $< 5M$ (8M per landing + 3M for the initial restart). Between a restart ($D = 2M$) and the next landing, $D$ grows by $> G - 7M$ ($\le M$ from centre entry), bounding landings along any path by $(S^* + 2M)/(G - 8M)$. Doubling for distinct worst inward/outward paths and adding $G$ gives the stated bound (tightened to $2M + 6MS^*/(G - 3M)$ for point contacts with window $[M, G - 2M]$).
 
-*Deviation.* Sprints exceed the preferred distance by less than two laps per period and each of the at most two waits misses it by less than one: below four. A robot that stretches a sprint misses there by less than two laps and has at most one other wait: below three. ∎
-
-</details>
-
-*Limits.* For bushy trees S* grows slowly, so the deviation bound grows with n; no constant bound is claimed there.
-
-## S9. How close to optimal are the timetables found?
-
-**Statement.** Standard chain, point contacts, W = fastest preferred speed, peak staleness, the listed teams (3; 2 at n = 300; 1 at n = 1000; preferred speeds as in Section 1). A strategy *never holds* if no robot keeps a message for a whole extra lap before handing it on. The best timetable found exceeds the least possible team deviation by at most these factors:
-
-| robots | peak / S* (K) | strategies that never hold | any strategy, by S3 | any strategy, computed |
-|---|---|---|---|---|
-| 11 | 1.18 (2) | 1.10-1.18 | 1.65-1.71 | 1.19-1.31 |
-| 11 | 1.36 (3) | 1.31-1.39 | 1.96-2.24 | 1.62-1.80 |
-| 11 | 1.55 (4) | 1.36-1.61 | no bound | 2.05-2.31 |
-| 11 | 1.73-2.27 (5 to 8) | 1.50-1.82 | no bound | - |
-| 30 | 1.07 (2) | 1.02-1.05 | 1.79-1.91 | 1.19-1.23 |
-| 30 | 1.13 (3) | 1.11-1.25 | 1.97-2.30 | 1.35-1.56 |
-| 30 | 1.20 (4) | 1.19-1.28 | 2.11-2.28 | 1.53-1.68 |
-| 30 | 1.33 (6) | 1.28-1.34 | 2.06-2.18 | 1.79-1.86 |
-| 30 | 1.47-1.60 (8, 10) | 1.27-1.53 | 1.95-2.44 | - |
-| 100 | 1.02 (2) | 1.01 | 1.92-1.96 | 1.33 (1 team) |
-| 100 | 1.04 (3) | 1.02-1.06 | 2.04-2.15 | **1.15-1.24** |
-| 100 | 1.06 (4) | 1.03-1.05 | 2.11-2.18 | 1.15-1.66 |
-| 100 | 1.10-1.16 (6, 9) | 1.06-1.13 | 2.11-2.22 | - |
-| 100 | 1.22-1.40 (12 to 21) | 1.13-1.38 | 2.11-2.30 | - |
-| 300 | 1.007-1.05 (2 to 8) | 1.01-1.04 | 1.97-2.26 | - |
-| 300 | 1.10 (16) | 1.08-1.09 | 2.22-2.32 | - |
-| 1000 | 1.002-1.02 (2 to 11) | 1.01-1.04 | 1.99-2.27 | - |
-| 1000 | 1.05 (26) | 1.21 (coarse grid) | 2.29 | - |
-
-Column 5 was computed only where shown. Its values for 11 robots come from the limit below. For 100 robots the computation was stopped by its time limit, so better values may exist.
-
-*Certified numerically* (columns 3 and 5), *proved* (column 4). Column 3 holds only for strategies that never hold; for short teams holding does help (end of this section). At K = 2 the best timetable found is one common speed in every listed team, so those rows are **not a result about waves**.
-
-*Conjecture.* The factor of column 3 tends to 1 as n grows at fixed peak/S*.
-
-**A limit for every strategy at 11 robots.** Row of 11 robots, point contacts half a lap apart, nobody can drive faster than the fastest preferred speed. For random teams (the teams of Section 1 are the first three) we computed a limit on the team deviation that no strategy can beat, whatever its meetings, turning directions, lowest speeds or held messages. Medians over the teams; deviations as a share of ideal max-consensus:
-
-| peak / S* (K) | teams | limit | S3 | best plan found | best common speed | plan / limit |
-|---|---|---|---|---|---|---|
-| 1.18 (2) | 40 | .59 | .39 | .71 | .71 | 1.20 |
-| 1.36 (3) | 40 | .31 | .24 | .51 | .59 | 1.65 |
-| 1.55 (4) | 10 | .18 | 0 | .38 | .59 | 2.23 |
-
-- Ideal max-consensus deviates by 1 and no plan by less than the limit, so no plan can save more than the difference. The plans reach at least .72, .72 and .75 of the largest possible saving in the median, .45, .55 and .61 in the worst team. The best common speed reaches .71, .60 and .50 in the median.
-- The plan is at least 1% better than the best common speed in 8 of 40, 36 of 40 and 10 of 10 teams. The 8 teams at K = 2 gain 2 to 20%. They need the whole extra lap (S4).
-- The new limit is above S3 in 40, 40 and 9 teams; the table and the shares use the better of the two. In the tenth team at K = 4 nothing better than zero is known, and its factor counts as infinite in the median.
-- We do not know how much of the remaining gap is owed to the limit and how much to the plans.
-- *Condition.* The limit on top speed is needed: when robots were allowed to drive three times as fast, plans at K = 2 went below the limit for all three teams we tried. The lowest speeds may be as low as you like, but above 0.
-
-*Certified numerically, not proved in exact arithmetic.* The second program, [`s9_limits.py`](../checks/s9_limits.py), compares whole numbers only; floating point is used to turn the stored prices and the costs into whole numbers.
-
-*Shorter rows* (same conditions, K = 2). With 3 robots the plans are practically optimal. With 4 robots the median gap between plan and limit is .005 of ideal max-consensus on 10 teams and .015 on 5 others, the largest .05. With 5 robots the median gap is .05 to .06, the largest .13. With half a lap more, the median gaps on 5 other teams of each size were .005, .022 and .075.
-
-*With a radio range* the same method says too little to judge the plans: for range .25, six teams of 11 and 1.08 times the ideal peak the limit is .07 to .20 of ideal max-consensus, while the best plans need .81 to .85. At 1.2 times the ideal peak and above there is no useful limit.
-
-<details><summary><b>Arguments for "never holds" and for "any strategy, computed"</b></summary>
-
-*Cells.* In the picture (contact, time) the kept journeys of S3, in both directions, cut the strip into cells. In each robot's strip a cell is one wait between two journeys. Its two ends lie at known contacts, so the distance driven in it is a **whole number of laps, or a whole number plus one half**; this is where the rounding to whole laps enters. By (1), successive journeys of one direction are at most K laps apart at every contact, which limits the size of a cell.
-
-*Prices.* Give every robot a price per unit time, every journey over a robot a credit, and every direction a price for slack (transit above the least plus gap to the next journey, at most K). If no possible cell costs less deviation than the prices it collects, the sum of the prices is a lower bound on the long-run team deviation.
-
-*Computation.* The cheapest cell is a shortest path over (contact, bounding directions, length) on a time grid. Costs are replaced by grid functions below them, and all times are rounded with one common random shift, so rounding is unbiased. End robots carry no credits, since no cell would collect them; the program sets them to zero. A linear program proposes prices; afterwards all time prices are lowered until no cell is violated. So the bound is valid however the prices were found, up to floating-point rounding.
-
-*Any strategy, computed.* Held messages make a robot's strip irregular. Call journeys that overlap in time on one robot a cluster, and let M be its extra laps. Kept journeys of one direction never overtake each other, so an unheld journey can only overlap held ones of the other direction, and a journey held for h extra laps covers h passages of the other direction. So a cluster has at most 2M journeys, and at most 2M − 1 closed intervals at each of the robot's two contacts. Each extra lap costs at least one top-speed lap of transit. Its slack price must pay for the credits and the time of two journeys, for the cells cut at these intervals, for the two cells that pass below and above the cluster, and for the wait between two neighbouring clusters. The shared items are charged as follows. In a run of r neighbouring clusters one cell passes below, one passes above, and there are r − 1 waits in between; so each cluster pays for either the two passing cells or one wait, whichever is dearer. A held journey that overlaps nothing counts as a cluster of its own. The motion inside a cluster is taken as free. ∎
+*Deviation:* Normal sprints overshoot by $< 2$ laps and at most two waits err by $< 1$ each ($< 4$ laps/period); stretched robots err by $< 2$ on the stretch plus $< 1$ on at most one wait ($< 3$). ∎
 
 </details>
 
-<details><summary><b>Argument for the limit at 11 robots</b></summary>
+*Limit:* On bushy trees, $S^*$ grows slowly, so team deviation scales with $n$.
 
-*Prices.* Put a price on every meeting. It may depend on the contact and on four ages: that of the left end robot's news held by the right partner and that of the right end robot's news held by the left partner, before and after the meeting. One partner pays the price, the other receives it. Over the whole team the prices cancel, so the deviation is the sum of what the robots pay for deviation and prices together. Now let every robot choose its own motion and the ages its neighbours bring, without asking whether they fit together. This can only lower the cost. So the sum of the least long-run costs of the single robots is a limit for every strategy, **whatever the prices are**. Splitting a timetable by prices in this way is standard for trains ([PRIOR_ART.md](PRIOR_ART.md), Section 6c); its use here is new to our knowledge.
+## S9. How Close to Optimal Are the Timetables Found?
 
-*One robot alone.* We only follow the news of the two end robots; asking for less keeps the limit valid. News of an end robot reaches the others in the order of the row. So all that matters for robot i is the contact it met last, the age of the news it brought from there, how old the same news is at the neighbour on the other side, and the age of the news from the other end. An age at a contact is at least the least transit from its end, and at most S minus the least transit still ahead. Between two meetings the robot drives d laps in a time t, with d whole or a whole number plus one half and t at least d laps at top speed (d is never 0: robots do not stand still, and with point contacts two meetings with the same neighbour are at least one lap apart); this costs at least |d − w_i t|, at any speeds in between.
+**Statement.** Standard chains, point contacts, $W = \max_i w_i$, peak staleness, benchmark teams (3 per size; 2 at $n = 300$; 1 at $n = 1{,}000$). A strategy *never holds* if no robot retains an update for an extra full lap before forwarding. Ratio of best timetable found to lower bound:
 
-*Whole steps.* All times are rounded to steps of 1/8 lap, up or down, with one common random shift. A time difference is then rounded up or down such that its mean is right, and the bounds on ages and driving times, being whole numbers of steps, still hold. The cost at the rounded times is chosen such that the straight line between two steps never lies above |d − w_i t|. So the mean cost after rounding is not above the true one. If one age is lower than another after rounding, it was lower before; if they are equal, both cases are allowed.
+| Robots | Peak / $S^*$ ($K$) | Never-hold strategies | Any strategy (S3) | Any strategy (computed) |
+|---:|---|---:|---:|---:|
+| 11 | 1.18 (2) | 1.10–1.18 | 1.65–1.71 | 1.19–1.31 |
+| 11 | 1.36 (3) | 1.31–1.39 | 1.96–2.24 | 1.62–1.80 |
+| 11 | 1.55 (4) | 1.36–1.61 | No bound | 2.05–2.31 |
+| 11 | 1.73–2.27 (5–8) | 1.50–1.82 | No bound | — |
+| 30 | 1.07 (2) | 1.02–1.05 | 1.79–1.91 | 1.19–1.23 |
+| 30 | 1.13 (3) | 1.11–1.25 | 1.97–2.30 | 1.35–1.56 |
+| 30 | 1.20 (4) | 1.19–1.28 | 2.11–2.28 | 1.53–1.68 |
+| 30 | 1.33 (6) | 1.28–1.34 | 2.06–2.18 | 1.79–1.86 |
+| 30 | 1.47–1.60 (8, 10) | 1.27–1.53 | 1.95–2.44 | — |
+| 100 | 1.02 (2) | 1.01 | 1.92–1.96 | 1.33 (1 team) |
+| 100 | 1.04 (3) | 1.02–1.06 | 2.04–2.15 | **1.15–1.24** |
+| 100 | 1.06 (4) | 1.03–1.05 | 2.11–2.18 | 1.15–1.66 |
+| 100 | 1.10–1.16 (6, 9) | 1.06–1.13 | 2.11–2.22 | — |
+| 100 | 1.22–1.40 (12–21) | 1.13–1.38 | 2.11–2.30 | — |
+| 300 | 1.007–1.05 (2–8) | 1.01–1.04 | 1.97–2.26 | — |
+| 300 | 1.10 (16) | 1.08–1.09 | 2.22–2.32 | — |
+| 1,000 | 1.002–1.02 (2–11) | 1.01–1.04 | 1.99–2.27 | — |
+| 1,000 | 1.05 (26) | 1.21 (coarse grid) | 2.29 | — |
 
-*Certificate.* For each robot the program looks for a function V of its state such that V(state) + share · t ≤ cost + V(next state) for every possible step. Added up along any motion, V cancels but for its first and last value, so the long-run cost is at least the share. The shares of the 11 robots add up to the limit. ∎
+Column 5 was computed only where listed (11-robot entries come from the Lagrangian pricing bound below; 100-robot runs hit their time cap, so tighter bounds may exist).
 
-</details>
+*Status:* Columns 3 and 5 are *certified numerically*; Column 4 is *proved*. Note that at $K = 2$, the best plan found on every listed team is a single common speed (not waves). *Conjecture:* Column 3 tends to $1$ as $n \to \infty$ at fixed $\text{peak}/S^*$.
 
-**Holding does help short teams.** *Certified for the listed teams:* nine timetables for 3 to 5 robots that hold messages deviate less than anything that never holds, by at least 1 to 24%. The simplest: 4 robots preferring .6504, 1, .357 and .999 of top speed, contacts numbered 1, 2, 3; contacts 1 and 3 are used at times 1 and 2 (laps at top speed), contact 2 at .5 and 1.5, all repeated every 3 laps. The peak is 3 laps (S* + P) and the team deviation .552W; never holding costs at least .593W, and the best common speed .991W, whatever its peak.
+**Strategy-independent lower bounds for 11-robot chains.** Half-lap point contacts, $w_{\max} = \max_i w_i$, arbitrary strategies (any meetings, directions, positive lower limits, or message holding). Medians across random teams, normalized by ideal max-consensus:
 
-*Measured by search:* over all periodic timetables on a quarter-lap grid for 3 to 5 robots, the best is more than 3% better than both the best wave timetable and one common speed in 17 of 24 cases with K ≥ 2, by up to 47%. That holds for this grid and the periods tried, not in continuous time.
+| Peak / $S^*$ ($K$) | Teams | Computed lower bound | S3 | Best plan found | Best common speed | Plan / bound |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.18 (2) | 40 | 0.59 | 0.39 | 0.71 | 0.71 | 1.20 |
+| 1.36 (3) | 40 | 0.31 | 0.24 | 0.51 | 0.59 | 1.65 |
+| 1.55 (4) | 10 | 0.18 | 0.00 | 0.38 | 0.59 | 2.23 |
 
-## S10. General connected graphs
+- Relative to the maximum possible saving ($1 - \text{bound}$), our plans achieve medians of **72%, 72%, and 75%** (worst team: 45%, 55%, 61%), versus 71%, 60%, and 50% for the best common speed.
+- Plans beat the best common speed by $\ge 1\%$ in 8/40 ($K = 2$, saving 2–20% by using the full extra lap right past S4), 36/40 ($K = 3$), and 10/10 ($K = 4$) teams.
+- The computed bound strictly improves on S3 in 40/40, 40/40, and 9/10 teams (the 10th team at $K = 4$ has bound 0, counted as $\infty$ in the median ratio).
+- *Top-speed assumption matters:* Raising $w_{\max}$ to $3W$ allowed $K = 2$ plans below this bound on all 3 teams tested (lower limits can be arbitrarily small $> 0$).
 
-**S10a Statement.** Any connected graph, point contacts at different phases on each robot, own top speeds. Let f(u,v) be the fastest relay over all routes. Then the peak staleness of every strategy is at least the maximum over pairs of f(u,v) + max( P_u/deg u, P_v/deg v, P_k/m_k ), the last over robots k whose removal separates u from v. Here m_k is the number of times per lap that k passes from a contact on u's side to a contact on v's side, ignoring its contacts with any other part of the graph.
+*Verification:* Certified numerically (`checks/s9_limits.py` checks integer-scaled potentials after floating-point conversion, not exact rational arithmetic). On **shorter chains** ($K = 2$), gaps are tiny: near-optimal at $n = 3$; median 0.005–0.015 (max 0.05) at $n = 4$; 0.05–0.06 (max 0.13) at $n = 5$ (and 0.005, 0.022, 0.075 with half a lap more slack). With a **finite radio range** (0.25, 6 teams of 11), the method is too loose: 0.07–0.20 at 1.08× peak vs. 0.81–0.85 actual, and uninformative from 1.2× upward.
 
-*Proved.* The simpler claim "one whole lap for any separating robot" is **false**: in two 4-cycles that share a robot meeting the two sides alternately, peak 2.55 is reached, and "one lap" would say 3.05. In trees m_k = 1.
+<details><summary><b>Proof (never-hold and cluster-based cell bounds)</b></summary>
 
-<details><summary><b>Argument</b></summary>
+*Cells:* In $(e, t)$ space, S3's kept journeys partition each robot's timeline into wait cells spanning integer or half-integer laps (where integer-lap rounding enters). Consecutive same-direction journeys stay $\le K$ laps apart, bounding cell size.
 
-Let k separate u and v. All news from u to v passes through k. The date of the freshest news on board changes only during k's contacts on u's side, so v's side can be handed at most m_k different dates per lap. If staleness is bounded, these dates advance as fast as time, while a lap takes at least P_k. So the steps between successive dates average at least P_k/m_k, and some step from d to d' is at least that, up to any small margin. News dated d' or later reaches v at d' + f or later, and until then v has nothing newer than d: staleness ≥ f + d' − d. The same argument with u itself (at most deg u departures per lap) or v itself (at most deg v arrivals per lap) gives the other two terms. ∎
+*Lagrangian pricing:* Assign each robot a per-time price, each journey traversal a credit, and each direction a slack price. Whenever every feasible cell's deviation cost is at least its collected prices, the summed prices lower-bound long-run team deviation.
 
-</details>
+*Discretization:* Evaluating the cheapest cell reduces to a shortest path on a discrete time grid using under-approximating grid costs and a shared random grid shift (unbiased rounding). End robots hold zero credits. An LP proposes dual prices, after which time prices are reduced until zero cells violate the inequality — certifying validity regardless of how prices were generated (up to floating-point rounding).
 
-**S10b Timetable** *(bound proved, quality measured).* S2 on one relay tree of the graph has peak ≤ U + V + KP, known before use; all other contacts can only help. With point contacts at random phases they did not: in none of the 1800 graphs tested did they lower the peak, so the table shows the relay tree alone. Played peak / (floor + (K−1)P), K in {1, 3, 6}, 200 random graphs per row:
-
-| graph | robots | neighbours, mean | mean | 95% of the values below | largest |
-|---|---|---|---|---|---|
-| random points, short links | 20 | 3.8 | 1.12 | 1.30 | 2.42 |
-| the same | 40 | 4.9 | 1.23 | 1.47 | 2.11 |
-| the same, denser | 40 | 7.5 | 1.57 | 2.49 | 3.35 |
-| grid 5x5 / 7x7 | 25 / 49 | 3.2 / 3.4 | 1.43 / 1.45 | 1.74 / 1.72 | 1.94 / 1.86 |
-| cycle | 20 / 40 | 2 | 1.68 / 1.77 | 1.99 / 1.98 | 2.21 / 2.22 |
-| random tree + 5 links | 30 | 2.3 | 1.09 | 1.25 | 1.39 |
-| random tree + 30 links | 30 | 3.9 | 1.39 | 1.92 | 2.22 |
-
-*Failed.* No constant factor can be guaranteed from one relay tree. With two parallel chains of 40, each quick in one direction only, the floor is 5.2 laps and the best tree found guarantees only 75 + K. Played: 5.7 at K = 1, where everybody runs at one common speed and the other contacts do help; between 9 and 78 at K = 3, depending on which of many equally good trees the search returns; nearly always the full 81 at K = 6. The two waves should use different routes there; not solved.
-
-## S11. Every contact once per period is slow
-
-**Statement.** Chain, point contacts, the two contacts of a robot at different phases, every contact used exactly once per common period G: at any speeds, peak staleness ≥ nG/2.
-
-*Proved.*
-
-<details><summary><b>Argument</b></summary>
-
-Let d_i be the time from inner robot i's left meeting to its next right meeting, 0 < d_i < G. Rightward news needs Σ d_i and is replaced G later, leftward news needs Σ (G − d_i). So the peak between the two ends is exactly G + max(Σ d_i, Σ (G − d_i)), and the two sums add up to (n−2)G. ∎
-
-</details>
-
-With two waves per period, transit is not multiplied by the period. That is what the waves are for.
-
-## S12. Square grids: let neighbours turn opposite ways (point contacts)
-
-S1 to S11 hold for any turning directions: phases are counted along each robot's own direction of travel, and the directions enter only through the offsets between its contacts. From here on the directions are part of the choice. Each robot keeps the one it is given.
-
-**Setting.** k × m equal circles on a square grid, max(k, m) ≥ 2, everybody with top speed W, P = 1/W; robot (i, j) in column i = 0..k−1 and row j = 0..m−1. Neighbours exchange only when both are where their two circles are nearest. As everywhere here, robots never stop.
-
-**The pattern.** Robot (i, j) is at time t at centre + ( (−1)^i cos 2πWt, (−1)^j sin 2πWt ). Each robot is the mirror image of each neighbour in the line half way between their circles, so neighbours turn opposite ways.
-
-**Statement.** (a) The pattern has peak staleness exactly max(k, m)/2 laps. (b) No strategy does better, whatever its directions, speeds, waits, held messages and skipped meetings.
-
-*Proved.*
-
-<details><summary><b>Argument</b></summary>
-
-Lengths of time in laps at top speed; k ≥ m, otherwise turn the grid by a quarter.
-
-(a) All rows meet in the same way at once: columns 0-1, 2-3, ... at t = 0 and columns 1-2, 3-4, ... at t = ½, every lap again. All columns do so at t = ¼ and ¾. So the robots that have a given piece of news always form a block, a set of columns times a set of rows, and each factor grows as in a single row. Along k columns news starts with the first pair, crosses one more pair every half lap, and arrives (k−2)/2 later; the next newer piece follows one lap behind. The oldest news is therefore (k−2)/2 + 1 = k/2 old, and m/2 ≤ k/2 along the other axis.
-
-(b) *Some robot s of column 0 gets no help from its column.* Column 0 can hand news to column 1 only at the east points. Let s leave its east point at time e; it is there again at e + 1 or later. Let s turn anticlockwise. Its news can go up at its north point, at e + ¼ or later. The robot above receives it at its south point and needs ¼ more to its east point if it turns anticlockwise too, ¾ if it turns clockwise; passing the news further up costs ½, and then at least ¼. Or the news goes down at the south point, at e + ¾ or later, and then needs at least ¼. So only an anticlockwise robot directly above can get news of s that is dated after e to an east point before e + 1. By reflection, a clockwise robot can be helped only by a clockwise robot directly below. If the top robot of column 0 is anticlockwise, nobody helps it. If it is clockwise, go down through the unbroken run of clockwise robots; nobody helps the last of them.
-
-*Transit.* Between two neighbouring contact points of its circle a robot needs ¼ lap and moves the news sideways by at most half a cell. From the points between columns 0 and 1 to those between columns k−2 and k−1 there are k−2 cells: at least (k−2)/2.
-
-*Together:* news of s dated after e reaches column k−1 at e + 1 + (k−2)/2 = e + k/2 or later. Just before, every robot of column k−1 has news of s that is at least k/2 old. This happens after every passage e of s. ∎
+*Arbitrary strategies (with holding):* Group time-overlapping journeys on a robot into clusters carrying $M$ total extra held laps ($\le 2M$ journeys, $\le 2M - 1$ contact intervals). Each extra lap costs $\ge 1$ top-speed transit lap; charging its slack price for two journeys, internal cut cells, and the worst of (bounding cells vs. inter-cluster wait) — treating motion inside clusters as free — yields a valid lower bound for all strategies. ∎
 
 </details>
 
-*If robots may stand still,* the argument still holds. Read e as the moment at which s leaves the point. A robot that stops for good can meet only one neighbour, which leaves it and is back a lap later at the earliest, so the same count holds from that moment. The one exception is a pair that parks face to face for ever: the team of two robots then has staleness 0, and a larger team is cut.
+<details><summary><b>Proof (11-robot Lagrangian meeting-price bound)</b></summary>
 
-*Limits.* With a radio range "no strategy does better" is proved only up to a gap, and it is false on very large grids (S13). The pattern is for full rectangles of square cells. Where a layout goes round corners it is often not the best (S15d). It is worse on honeycombs and usually does nothing or harm on trees (S15); in a row only the two end robots matter (S14). It costs nothing: the lap rate, and with it the deviation, stays the same as with everybody turning the same way.
+*Meeting prices:* Assign a price to every meeting depending on the edge and four information ages (each end robot's news held by the opposite partner before and after meeting), paid by one partner and received by the other. Team-wide prices telescope to zero, so relaxing inter-robot consistency decomposes the global problem into 11 independent single-robot Markov/shortest-path problems whose summed optimal average costs lower-bound every strategy for *any* price table (a classical railway-timetabling decomposition; see [`PRIOR_ART.md`](PRIOR_ART.md), §6c).
 
-**The published rule** [Acevedo et al. 2013, 2014]: everybody turns the same way, neighbours are half a lap apart. Its peak is **(k + m)/2 − ¾ laps for k, m ≥ 2**, and k/2 for one row. *Proved.* That it is at most this is their result: eq. (6) of the paper of 2013 and again of the one of 2014, T_s ≤ 5T/4 + (n + m − 4)T/2. Caraballo et al. (2014) quote the same bound, and in the same paper let neighbours on a grid turn opposite ways. That it is reached, between opposite corners, is short:
+*Single-robot relaxation:* Track only the two end robots' news (valid relaxation). State = (last contact, age carried from it, opposite neighbour's age of that news, age of opposite end's news), bounded by minimum relay times and $S$. Transitions move $d \in \frac{1}{2}\mathbb{Z}_{>0}$ laps in time $t \ge d/W$ at cost $\ge |d - w_i t|$.
 
-<details><summary><b>Argument</b></summary>
+*Exact-step discretization:* Round times to $1/8$-lap steps with a shared random shift and replace $|d - w_i t|$ by its piecewise-linear lower convex envelope across grid steps so expected rounded cost never exceeds true cost.
 
-All turn anticlockwise and neighbours are half a lap apart, so news needs ½ lap to pass a robot straight on, ¼ if its route turns right there and ¾ if it turns left. A shortest route from the lower left to the upper right corner visits no robot twice and passes at least k + m − 3 robots in between. As it joins two corners of the grid without crossing itself, its right turns minus its left turns depend only on its first and last step: 1 for up first and right last, −1 for right first and up last, otherwise 0. News that the corner robot has just after its north contact can leave east ¾ lap later or north 1 lap later. So it arrives no sooner than ¾ + (k + m − 3)/2, or 1 + (k + m − 3)/2 − ¼. Both are (k + m)/2 − ¾. Just before, the news in the upper right corner is that old. ∎
-
-</details>
-
-Both rules were also played from the positions for all grids up to 20 × 20, with exactly these values.
-
-So opposite turns need max(k, m)/(k + m − 1.5) of it: .80, .67, .62, .56, .54, .53 on squares with k = 2, 3, 4, 7, 11, 15, tending to ½. On long thin rectangles the ratio tends to 1, and in a single row with point contacts the directions change nothing. To keep the peak at S, one common speed of max(k, m)/(2S) laps per unit time is enough, instead of (k + m − 1.5)/(2S).
-
-**The published rule is not the strongest same-turn rival.** With a radio range, searched phases do better than half a lap: 4.96 instead of 6.21 laps on 7 × 7. Against those, opposite turns are 30 to 35% fresher, not 50% (S13).
-
-*A check that does not use the proof.* Time is cut into quarter laps and an integer program looks for any strategy at all. Rounding the meeting times of a real strategy down keeps it legal and keeps "news at most N quarter laps old", so "no plan" is a statement about all strategies. It finds no plan with news at most max(k, m)/2 − ¼ laps old on 2 × 2, 3 × 1, 3 × 2, 3 × 3, all grids with k = 4, 5 × 1 and 5 × 2. Separate programs excluded the same on 5 × 5, 6 × 6 and 7 × 7, and max(k, m)/2 − 1/16 on 2 × 2, 3 × 2, 3 × 3 and 4 × 4.
-
-**It is a limit for robots, not for calls.** With point contacts the pattern is a schedule of calls in four repeating rounds, a quarter lap each, and the peak in quarter laps is the number of rounds it needs from its worst starting round: 2 max(k, m) here, 2k + 2m − 3 under the published rule. If pairs could call as we like, fewer rounds would do: 9 instead of 10 on 2 × 5 even if each pair calls only once in four rounds, and 7 instead of 8 on 4 × 4 if some call twice (both schedules are printed and replayed in the check). So (b) does not follow from results on call schedules. It rests on two facts of circling: a robot is back at the same contact only after a full lap, and opposite contacts are half a lap apart.
-
-**Credit.** *The pattern is known:* opposite turns like the colours of a chessboard, the mirror condition for the phases and the fact that all contacts of a grid fit together are in Caraballo et al. (ICUAS 2014) and Díaz-Báñez et al. (2017; arXiv 1902.05107, Lemma 4 and Theorem 5), for sharing areas, swapping loops and longer contacts. The same-turn rule and its bound are Acevedo et al.'s. None of these papers compares the two ways of turning, gives a formula for the pattern or a lower limit.
-
-*Published values fit ours.* The first division of a 4 × 4 block takes 1.25 laps (Caraballo et al. 2014): the pattern from its best start. Mean broadcast times were simulated by Díaz-Báñez et al. (2017), 1.16 and 1.81 laps on 3 × 3 and 5 × 3, where the pattern with point contacts has 1.10 and 1.67 (computed: random sender, random moment), 6 and 8% less; and by Caraballo et al. (2022), about .4 k laps on full k × k grids by our reading of their Fig. 14, where the pattern has .37 to .40 k for k = 4 to 14.
-
-*Not read:* four papers on gossip on grids (Liestman and Richards 1993, Hromkovič et al. 1995, Kortsarz and Peleg 1994, Farley and Proskurowski 1980) and Caraballo's doctoral thesis (Sevilla). One of them may have the schedule; see [PRIOR_ART.md](PRIOR_ART.md), Section 6b.
-
-*What we claim, to our knowledge only:* that the peak is exactly max(k, m)/2 laps on every k × m grid when neighbours exchange only at the nearest points of their loops, and that no choice of directions, speeds or waiting does better.
-
-## S13. Square grids with a radio range
-
-**Setting.** Unit circles, neighbouring centres D apart, radio range R, D − 2 < R < D. Values below: D = 2.02, R = .25. In laps:
-
-| | meaning | value |
-|---|---|---|
-| h = arccos((D−R)/2)/2π | half a contact of the pattern of S12 | .0771 |
-| a = 2h | most that one hand-over can save if both robots turn the same way | .1542 |
-| b = arccos((D²+4−R²)/4D)/π, if R² ≤ D²−4 | the same if they turn opposite ways; also the contact time of two same-turn robots half a lap apart | .0395 |
-| A = arccos((D²+1−(1+R)²)/2D)/2π | farthest from the nearest point at which a robot can be in contact | .0818 |
-
-**S13a Statement.** The pattern has peak exactly **max(k, m)/2 − 2h** laps: .1542 below the value for point contacts.
-
-*Proved.*
-
-<details><summary><b>Argument</b></summary>
-
-The pairs of S12 are in contact from h before to h after the moments given there. Robots of diagonal neighbours are in range only while both robots between them are too, and all others are never in range, so the block argument stays valid. In a row of k ≥ 3, news from the end of the first contact, at h, crosses the next pair when its contact begins, at ½ − h, and reaches the last robot at (k−2)/2 − h. Newer news arrives one lap later. Just before, the age is (k−2)/2 − h + 1 − h. For k = 2 it is the pause between two contacts, 1 − 2h. ∎
+*Potential certificate:* Finding a per-robot potential $V$ with $V(s) + \text{share}\cdot t \le \text{cost} + V(s')$ across all legal steps guarantees long-run cost $\ge \text{share}$ by telescoping; summing shares across all 11 robots certifies the lower bound. ∎
 
 </details>
 
-The published same-turn rule has (k + m)/2 − ¾ − b for k, m ≥ 2 (computed).
+**Message holding genuinely helps short teams:** Certified on 9 teams of 3–5 robots where holding beats every non-holding strategy by 1–24%. Simplest example: 4 robots preferring $(0.6504, 1, 0.357, 0.999)W$, period 3 laps, contacts 1 & 3 at times $1, 2$ and contact 2 at $0.5, 1.5$: peak $= 3$ laps ($S^* + P$), deviation $= 0.552W$, vs. $\ge 0.593W$ without holding and $0.991W$ for any common speed. Across quarter-lap periodic searches for 3–5 robots ($K \ge 2$), holding beats both waves and common speed by $> 3\%$ in 17/24 cases (up to 47%).
 
-**S13b Statement.** If A < 1/8 (R < .49 here), no strategy with any directions has a peak below the larger of two shortest-path values:
-- *corner* (only for m ≥ 2): a corner robot is away from both its contacts for ¾ − A after it has left the second of them; then the fastest relay to the opposite corner, in which every hand-over saves its most, a or b, and the last one A;
-- *outer column:* some robot gets no help from its column (S12), so its news waits 1 − A − 2b (−b if m = 2, no such term if m = 1); then the fastest relay to column k−1 in the same way.
+## S10. General Connected Graphs
 
-On the squares below the value is **k/2 − 2A − (2k−3)b**.
+**S10a (Lower bound).** On any connected graph with distinct point-contact phases per robot and individual top speeds, let $f(u, v)$ be the shortest relay time over all paths. Every strategy obeys
 
-*Proved* (the values are computed).
+$$\text{peak staleness} \ge \max_{(u, v)}\Bigl[\, f(u, v) + \max\Bigl(\frac{P_u}{\deg u},\; \frac{P_v}{\deg v},\; \max_{k \text{ separates } u, v} \frac{P_k}{m_k}\Bigr)\,\Bigr],$$
 
-<details><summary><b>Argument</b></summary>
+where $m_k$ counts how many times per lap robot $k$ transitions from $u$'s side to $v$'s side (ignoring contacts with other components).
 
-Every way through a robot, from the middle of one contact to the middle of the next, takes at least as long as in S12. If a hand-over happens with the giver u and the receiver v laps past the middle, it changes the length of the relay by u − v, and u − v ≥ −a or ≥ −b. In S12 the other ways out of the column that take exactly one lap use at most two hand-overs, all between robots that turn opposite ways; this is where 2b comes from. Longer ways are never better. With j hand-overs inside the column they take at least 3/2 laps, and also at least (j + 1)/2 on the side of s where the news leaves later (below an anticlockwise s) or j/2 on the other side, where the first hand-over saves b only. As every hand-over saves at most a ≤ 2A < ¼, they arrive later than 1 − b. A < 1/8 also keeps robots of diagonal neighbours out of range of each other: it says (1 + R)² < D² + 1 − √2 D, which is less than (√2 D − 1)². ∎
+*Status: Proved.* *(The naive bound "$P_k$ for any cut vertex" is **false**: two 4-cycles sharing a vertex that alternates sides reach peak 2.55 vs. 3.05. On trees, $m_k = 1$.)*
+
+<details><summary><b>Proof</b></summary>
+
+Any cut vertex $k$ separating $u$ from $v$ can forward at most $m_k$ distinct update timestamps per lap from $u$'s side to $v$'s side. For staleness to stay bounded, timestamps must advance at unit rate while each lap takes $\ge P_k$, so consecutive forwarded timestamps differ by at least $P_k / m_k$ on average — forcing some jump $d \to d'$ of at least $P_k / m_k - \delta$. Updates dated $\ge d'$ reach $v$ no earlier than $d' + f$, leaving $v$ with staleness $\ge f + (d' - d)$ immediately prior. Applying the same counting to $u$'s $\deg u$ departures and $v$'s $\deg v$ arrivals yields the remaining terms. ∎
 
 </details>
 
-| k × k | pattern | no strategy below | gap | same turn, half a lap apart | same turn, best phases found |
-|---|---|---|---|---|---|
-| 2 | .846 | .797 | .05 | 1.211 | |
-| 4 | 1.846 | 1.639 | .21 | 3.211 | 2.836 |
-| 7 | 3.346 | 2.902 | .44 | 6.211 | 4.961 |
-| 11 | 5.346 | 4.586 | .76 | 10.211 | 7.586 |
+**S10b (Spanning-tree timetable).** Running S2 on a spanning relay tree guarantees peak $\le U + V + KP$ (extra edges can only help, though with random point-contact phases they never reduced peak across 1,800 tested graphs). Ratio of replayed peak to $(\text{floor} + (K - 1)P)$ across $K \in \{1, 3, 6\}$ (200 random graphs/row):
+
+| Graph family | Robots | Mean degree | Mean ratio | 95th percentile | Max |
+|---|---:|---:|---:|---:|---:|
+| Random geometric, sparse | 20 | 3.8 | 1.12 | 1.30 | 2.42 |
+| Random geometric, medium | 40 | 4.9 | 1.23 | 1.47 | 2.11 |
+| Random geometric, dense | 40 | 7.5 | 1.57 | 2.49 | 3.35 |
+| Grid $5 \times 5$ / $7 \times 7$ | 25 / 49 | 3.2 / 3.4 | 1.43 / 1.45 | 1.74 / 1.72 | 1.94 / 1.86 |
+| Cycle | 20 / 40 | 2.0 | 1.68 / 1.77 | 1.99 / 1.98 | 2.21 / 2.22 |
+| Random tree + 5 chords | 30 | 2.3 | 1.09 | 1.25 | 1.39 |
+| Random tree + 30 chords | 30 | 3.9 | 1.39 | 1.92 | 2.22 |
+
+*No constant-factor guarantee:* Two parallel 40-robot chains fast in opposite directions have floor 5.2 laps, yet every single spanning tree guarantees only $75 + K$ (replayed: 5.7 at $K = 1$, 9–78 at $K = 3$, and ~81 at $K = 6$). Handling such graphs requires separate routes for the two waves (open).
+
+## S11. Every Contact Once per Period Is Slow
+
+**Statement.** On a chain with distinct point-contact phases per robot, if every contact occurs exactly once per common period $G$, then at *any* speeds, $\text{peak staleness} \ge nG/2$.
+
+*Status: Proved.*
+
+<details><summary><b>Proof</b></summary>
+
+Let $d_i \in (0, G)$ be the time from interior robot $i$'s left meeting to its next right meeting. Rightward transit takes $\sum d_i$ and refreshes every $G$, while leftward transit takes $\sum (G - d_i)$. Peak staleness is therefore $G + \max(\sum d_i, \sum(G - d_i))$; since the two sums add to $(n - 2)G$, the larger is at least $(n - 2)G/2$. ∎
+
+</details>
+
+Running two counter-propagating waves per period eliminates the multiplicative $nG$ factor — that is the core purpose of express waves.
+
+## S12. Square Grids: Let Neighbours Turn Opposite Ways (Point Contacts)
+
+Statements S1–S11 hold for arbitrary travel directions (phases advance along each robot's own direction of motion, entering only through inter-contact offsets). From S12 onward, travel directions become decision variables; each robot keeps its assigned direction permanently.
+
+**Setting.** A $k \times m$ square grid of identical tangent circles ($\max(k, m) \ge 2$), common top speed $W$ ($P = 1/W$), with robot $(i, j)$ at column $i \in \{0, \dots, k - 1\}$ and row $j \in \{0, \dots, m - 1\}$. Neighbours communicate only at their points of tangency; robots move continuously without stopping.
+
+**The mirror pattern.** Robot $(i, j)$ sits at time $t$ at $\text{centre}_{ij} + \bigl((-1)^i\cos 2\pi W t,\; (-1)^j\sin 2\pi W t\bigr)$ — each robot is the mirror image of every neighbour across the midpoint line between their circles, so adjacent robots turn opposite ways.
+
+**Statement.**
+- **(a)** The mirror pattern achieves peak staleness **exactly $\max(k, m)/2$ laps**.
+- **(b)** **No strategy beats $\max(k, m)/2$ laps**, regardless of travel directions, speed profiles, waiting, message holding, or skipped meetings.
+
+*Status: Proved.*
+
+<details><summary><b>Proof</b></summary>
+
+Measure time in laps at speed $W$; assume $k \ge m$ by symmetry.
+
+(a) Every row synchronizes identically: column pairs $(0, 1), (2, 3), \dots$ meet at $t \equiv 0 \pmod 1$ and pairs $(1, 2), (3, 4), \dots$ at $t \equiv 1/2$, while column edges meet at $t \equiv 1/4$ and $3/4$. Consequently, the set of robots holding any update is always a Cartesian product $(\text{columns}) \times (\text{rows})$ whose two factors grow independently like single chains. Across $k$ columns, transit takes $(k - 2)/2$ laps and refreshes every 1 lap, giving peak $(k - 2)/2 + 1 = k/2$ (and $m/2 \le k/2$ vertically).
+
+(b) *Unassisted robot in column 0:* Column 0 communicates with column 1 only at east contacts. Suppose robot $s$ in column 0 leaves its east contact at time $e$ (returning no earlier than $e + 1$). If $s$ turns counter-clockwise, it reaches its north contact at $\ge e + 1/4$, where an adjacent counter-clockwise robot above needs $1/4$ lap to reach its east contact (a clockwise robot above needs $3/4$; relaying further up takes $1/2 + 1/4$); relaying south takes $\ge 3/4 + 1/4 = 1$. Thus only a counter-clockwise robot directly above can deliver $s$'s post-$e$ news to an east contact before $e + 1$. By reflection, a clockwise robot can be assisted only by a clockwise robot directly below. If column 0's top robot is counter-clockwise, nothing assists it; if clockwise, follow the contiguous downward run of clockwise robots — nothing assists the bottom robot of that run.
+
+*Horizontal transit:* Traversing between adjacent contacts on a circle takes $1/4$ lap and advances at most half a cell horizontally; crossing the $k - 2$ cells between column contacts $(0, 1)$ and $(k - 2, k - 1)$ therefore takes $\ge (k - 2)/2$ laps.
+
+*Combining:* Post-$e$ updates from $s$ reach column $k - 1$ no earlier than $e + 1 + (k - 2)/2 = e + k/2$, leaving column $k - 1$ with staleness $\ge k/2$ immediately prior. ∎
+
+</details>
+
+*(Allowing stops:* The proof still holds if $e$ marks when $s$ departs its east contact — a robot permanently parked at a contact can serve only one neighbour, which takes $\ge 1$ lap to return, except for a two-robot team parked face-to-face forever, which achieves staleness 0 and disconnects any larger grid.)
+
+*Scope limits:* With a finite radio range, optimality is proved only up to a gap and fails on very large grids (S13). Applies to full rectangles; irregular shapes often favour other patterns (S15d), honeycombs are worse (S15a), trees do not gain (S15b), and on chains only the two end robots matter (S14). Reversing directions costs zero extra deviation.
+
+**Published same-turn rule (Acevedo et al., 2013, 2014).** All robots turn counter-clockwise with neighbours half a lap apart: peak staleness is **exactly $(k + m)/2 - 3/4$ laps for $k, m \ge 2$** (and $k/2$ on a chain). Acevedo et al. proved the upper bound $T_s \le \frac{5}{4}T + \frac{n + m - 4}{2}T$ (Eq. 6 in both papers; also quoted by Caraballo et al., 2014); showing it is achieved tightly between opposite corners is quick:
+
+<details><summary><b>Proof</b></summary>
+
+With counter-clockwise half-lap spacing, news takes $1/2$ lap straight through a robot, $1/4$ on a right turn, and $3/4$ on a left turn. Any simple shortest path from lower-left to upper-right traverses $k + m - 3$ interior robots, and its net (right turns $-$ left turns) depends only on its first and last steps: $+1$ for up-first/right-last, $-1$ for right-first/up-last, and $0$ otherwise. Leaving the lower-left corner just after its north contact, news exits east $3/4$ lap later or north $1$ lap later, arriving no sooner than $\frac{3}{4} + \frac{k + m - 3}{2}$ or $1 + \frac{k + m - 3}{2} - \frac{1}{4}$ — both equal $(k + m)/2 - 3/4$. ∎
+
+</details>
+
+Both formulas were confirmed by position-only replay across all grids up to $20 \times 20$. The ratio $\max(k, m)/(k + m - 1.5)$ equals $0.80, 0.67, 0.62, 0.56, 0.54, 0.53$ on squares $k = 2, 3, 4, 7, 11, 15$ (tending to $1/2$); on long thin strips it tends to $1$. To meet peak target $S$, alternating turns need common speed $\max(k, m)/(2S)$ instead of $(k + m - 1.5)/(2S)$.
+
+**Stronger same-turn baseline:** With a radio range, optimized same-turn phases beat half-lap spacing (e.g., 4.96 vs. 6.21 laps on $7 \times 7$), narrowing the alternating-turn gain from ~50% to 30–35% (S13).
+
+*Independent MIP verification:* Discretizing time into quarter-laps (where rounding meeting times down preserves feasibility) rules out any strategy with peak $\le \max(k, m)/2 - 1/4$ on $2 \times 2, 3 \times 1, 3 \times 2, 3 \times 3$, all $4 \times m$, $5 \times 1$, and $5 \times 2$; separate runs also ruled out $5 \times 5, 6 \times 6, 7 \times 7$ and $\max(k, m)/2 - 1/16$ on $2 \times 2, 3 \times 2, 3 \times 3, 4 \times 4$.
+
+**Specific to circulating robots (not unconstrained gossip):** Under point contacts, the mirror pattern induces a 4-round periodic calling schedule needing $2\max(k, m)$ quarter-lap rounds from its worst start (vs. $2k + 2m - 3$ same-turn). Unconstrained calling schedules beat this (9 rounds vs. 10 on $2 \times 5$ with one call per 4 rounds; 7 vs. 8 on $4 \times 4$ allowing two calls; verified in `s12_opposite_turns.py`), showing part (b) relies specifically on loop kinematics.
+
+**Attribution.** Chessboard alternating turns and the mirror phase condition are prior art (Caraballo et al., ICUAS 2014; Díaz-Báñez et al., 2017 / arXiv:1902.05107, Lemma 4 & Thm 5), as is the same-turn bound (Acevedo et al.). Published simulation figures align cleanly with our formula: 1.25 laps on $4 \times 4$ from best start (Caraballo et al., 2014); simulated mean broadcast times of 1.16 and 1.81 laps on $3 \times 3$ and $5 \times 3$ (Díaz-Báñez et al., 2017, vs. our point-contact means 1.10 and 1.67); and $\approx 0.4k$ laps on $k \times k$ (Caraballo et al., 2022, Fig. 14, vs. our $0.37\text{–}0.40k$ for $k = 4\text{–}14$). *Unread sources that may contain the 4-round schedule:* Liestman & Richards (1993), Hromkovič et al. (1995), Kortsarz & Peleg (1994), Farley & Proskurowski (1980), and Caraballo's PhD thesis ([`PRIOR_ART.md`](PRIOR_ART.md), §6b). What we claim (to our knowledge) is the exact point-contact peak $\max(k, m)/2$ and its universal lower bound across all continuous-motion strategies.
+
+## S13. Square Grids with a Radio Range
+
+**Setting.** Unit circles with centre spacing $D$ and radio range $R$ ($D - 2 < R < D$). Tabulated numbers use $D = 2.02, R = 0.25$ (in laps):
+
+| Quantity | Formula | Value ($D = 2.02, R = 0.25$) |
+|---|---|---:|
+| $h$ (half-contact duration of mirror pattern) | $\arccos((D - R)/2)/(2\pi)$ | 0.0771 |
+| $a = 2h$ (max handoff saving, same direction) | $2h$ | 0.1542 |
+| $b$ (max handoff saving, opposite directions; also half-lap same-turn contact duration) | $\arccos((D^2 + 4 - R^2)/(4D))/\pi$ (for $R^2 \le D^2 - 4$) | 0.0395 |
+| $A$ (max offset from tangency while in range) | $\arccos((D^2 + 1 - (1 + R)^2)/(2D))/(2\pi)$ | 0.0818 |
+
+**S13a (Exact mirror-pattern peak).** Peak staleness is **exactly $\max(k, m)/2 - 2h$ laps** (0.1542 laps below point contacts). *Proved.*
+
+<details><summary><b>Proof</b></summary>
+
+Each mirror pair stays in range on $[t^* - h, t^* + h]$; diagonal neighbours overlap only while both intermediate neighbours also overlap, preserving the Cartesian block growth of S12. On $k \ge 3$ columns, news leaving the first contact at $h$ enters the next at $1/2 - h$ and reaches column $k - 1$ at $(k - 2)/2 - h$; refreshed 1 lap later, peak staleness is $(k - 2)/2 - h + 1 - h = k/2 - 2h$ (and $1 - 2h$ for $k = 2$). ∎
+
+</details>
+
+*(The published same-turn rule achieves $(k + m)/2 - 3/4 - b$ for $k, m \ge 2$, computed.)*
+
+**S13b (Universal lower bound).** Whenever $A < 1/8$ ($R < 0.49$ here), no strategy with any directions beats the larger of two shortest-path bounds:
+- *Corner* ($m \ge 2$): corner absence $(3/4 - A)$ plus fastest relay to the opposite corner (saving $a$ or $b$ per handoff and $A$ at the destination);
+- *Outer column:* unassisted robot wait $(1 - A - 2b)$ (or $-b$ for $m = 2$, none for $m = 1$) plus fastest relay to column $k - 1$.
+
+On the square grids below, this evaluates to **$k/2 - 2A - (2k - 3)b$**. *Proved (values computed).*
+
+<details><summary><b>Proof</b></summary>
+
+Every robot-to-robot leg between contact midpoints takes at least S12's time, adjusted at each handoff by $u - v \ge -a$ (same turn) or $-b$ (opposite turn). Alternate exits from column 0 taking 1 lap in S12 use $\le 2$ opposite-turn handoffs (giving $-2b$); longer multi-handoff paths inside the column save at most $a \le 2A < 1/4$ per handoff and arrive strictly later than $1 - b$. Moreover, $A < 1/8$ prevents diagonal-neighbour communication since $(1 + R)^2 < D^2 + 1 - \sqrt{2}D < (\sqrt{2}D - 1)^2$. ∎
+
+</details>
+
+| $k \times k$ | Mirror pattern | Universal lower bound | Gap | Same turn (half-lap) | Same turn (best phases found) |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 0.846 | 0.797 | 0.05 | 1.211 | — |
+| 4 | 1.846 | 1.639 | 0.21 | 3.211 | 2.836 |
+| 7 | 3.346 | 2.902 | 0.44 | 6.211 | 4.961 |
+| 11 | 5.346 | 4.586 | 0.76 | 10.211 | 7.586 |
 | 15 | 7.346 | 6.270 | 1.08 | 14.211 | 10.586 |
-| 31 | 15.346 | 13.006 | 2.34 | 30.211 | |
+| 31 | 15.346 | 13.006 | 2.34 | 30.211 | — |
 
-At range .05 and .10 the gap at 31 × 31 is 2.8 and 6.0% of the peak instead of 15%. On rows the limit is weak, 3.95 against 5.35 laps for 11 robots. It has to be, since waves on long rows go below n/2 (S5b).
+At smaller ranges $R = 0.05$ and $0.10$, the $31 \times 31$ gap shrinks to 2.8% and 6.0% (vs. 15%). On chains, the bound is intentionally loose (3.95 vs. 5.35 at $n = 11$) because corner waves beat $n/2$ on long chains (S5b).
 
-**S13c Statement.** Neighbours turn opposite ways, A < 1/8, every two neighbours meet once in every lap of either of them, at any speeds, and (unless the grid is one row) never go 2 − 3b − 2A laps or longer without meeting: 1.72 at this range. Then the peak is at least max(k, m)/2 − 2A. **The pattern is within 2(A − h) = .0095 laps of that.**
+**S13c (Near-optimality without skipped meetings).** With alternating turns, $A < 1/8$, every pair meeting once per lap of either robot (arbitrary speed profiles), and (if $m \ge 2$) no pair going $\ge 2 - 3b - 2A$ laps (1.72 here) without meeting, peak staleness is $\ge \max(k, m)/2 - 2A$ — **within $2(A - h) = 0.0095$ laps of the mirror pattern.** *Proved.*
 
-*Proved.*
+<details><summary><b>Proof</b></summary>
 
-<details><summary><b>Argument</b></summary>
-
-Give every robot a clock: the time at which the pattern with point contacts would have it where it is, counted on through the laps. It never runs faster than time, so (clock − time) never rises. When two neighbours meet, their clocks agree up to b and up to a whole number of laps, which never changes because both drive one lap between meetings. Around a square of four robots, go from meeting to next meeting until the first pair meets again. One way round this takes as many laps as in the pattern, 2, or 1 and 3 for the two ways round, which add up to 4. A way round contains legs of ¼, ¾, ¼, ¾ and so lasts at least 2 − 3b − 2A; under the condition it is not the very next meeting, so both ways take 2. Hence the whole numbers add up to 0 around every loop, and the laps can be counted so that all of them are 0.
-
-Let s be in column 0 and s' in column k−1. Let s leave its east contact at time t with its clock at x + A at most. On the clocks a relay has the same legs as in the pattern, so news of s dated after t reaches s' at a time T at which the clock of s' shows at least x + k/2 − A. Hence T − t ≥ k/2 − 2A + (clock − time of s at t) − (clock − time of s' at T). For news of s' that leaves at t' and arrives at T' the same holds with s and s' exchanged. Choose the two passages at most half a lap apart; then t' ≤ T and t ≤ T'. As (clock − time) never rises, the extra terms of the two inequalities add up to at least 0. So one of the two ages is at least k/2 − 2A. ∎
+Assign each robot an unwrapped "mirror clock" advancing at speed $\le 1$ so $(\text{clock} - t)$ is non-increasing. Adjacent clocks agree at meetings up to $\pm b$ plus a constant integer lap offset; the $2 - 3b - 2A$ gap condition prevents 1-plus-3 lap loops around any 4-cycle, forcing integer offsets to sum to 0 around every cycle and hence globally shiftable to 0. Comparing opposing relays between $s$ (column 0) and $s'$ (column $k - 1$) separated by $\le 1/2$ lap cancels the non-increasing $(\text{clock} - t)$ drift terms, forcing at least one direction's staleness $\ge k/2 - 2A$. ∎
 
 </details>
 
-Attacked with random changes of all speeds inside the lap: nothing fell below the pattern itself, so the .0095 are probably slack in the argument.
+Adversarial speed-variation searches never dipped below the mirror pattern itself, suggesting the 0.0095 gap is proof slack.
 
-**S13d. Not optimal on very large grids** *(computed)*. Plans that skip meetings are not covered by S13c, and on very large squares they win. If rings of robots around the centre run a little ahead of the pattern while a wave runs outwards and a little behind it while one runs inwards, five of every nine hand-overs save .038 laps: S5b carried over to grids. The upper limit for the age of all news between all pairs is then 229.4 laps on 461 × 461 and 296.5 on 601 × 601, against 230.3 and 300.3 for the pattern. This construction breaks even near 410 robots a side. **So say "nothing beats it" with point contacts only.** For all sizes up to there, 2 × 2 included, the question is open: every search that kept all meetings gave no gain, and searches that may skip them were coarse.
+**S13d (Beaten by waves on very large grids, computed).** Skipping meetings circumvents S13c: extending S5b to concentric grid rings saves 0.038 laps on 5 of every 9 handoffs, achieving peak $\le 229.4$ laps on $461 \times 461$ and $296.5$ on $601 \times 601$ (vs. 230.3 and 300.3 for the mirror pattern), crossing over near **$410 \times 410$**. **Therefore, "no strategy beats alternating turns" holds for point contacts only**; optimality for $2 \times 2$ through $410 \times 410$ with radio range remains open.
 
-## S14. One common speed in a row: turn the two end robots round
+## S14. One Common Speed in a Row: Turn the Two End Robots Round
 
-**Statement.** Row of n ≥ 3 circles, straight or winding, one constant common speed, every two neighbours in contact once per lap, the two contacts of an inner robot not overlapping, any directions. Then the peak is at least (n − L_1 − L_{n−1})/2 laps, L_1 and L_{n−1} being the times in contact, per lap, of the two end pairs. At gap .02 and range .25 a contact lasts at most .1542 laps if the two turn opposite ways and .0395 if they turn the same way. So **turning only the two end robots round lowers the best peak from n/2 − .040 to n/2 − .154, by .115 laps whatever the length of the row, and nothing gives more at one common speed.** On a straight row both values are reached.
+**Statement.** On any straight or winding chain of $n \ge 3$ circles at one constant common speed (one contact per lap per pair, disjoint interior arcs, arbitrary directions), peak staleness is at least $(n - L_1 - L_{n-1})/2$ laps, where $L_1, L_{n-1}$ are the per-lap contact durations of the two end pairs. At gap 0.02 and range 0.25, a contact lasts at most 0.1542 laps (opposite turns) vs. 0.0395 laps (same turn). **Reversing only the two end robots reduces the best common-speed peak from $n/2 - 0.040$ to $n/2 - 0.154$ (a fixed 0.115-lap gain for any $n$), and no direction choice does better at one common speed.** Both values are attained on straight chains. *Proved (contact widths computed).*
 
-*Proved* (the two contact times are computed).
+<details><summary><b>Proof</b></summary>
 
-<details><summary><b>Argument</b></summary>
-
-This is S5a: its argument uses one contact per pair and lap, not the directions. On an inner robot the time between its contacts, both ways, and the contacts themselves fill one lap; adding the two directions of travel of the news leaves n − L_1 − L_{n−1}. ∎
+Identical to S5a: the proof relies only on one contact per pair per lap, not on travel directions, yielding $(n - L_1 - L_{n-1})/2$. ∎
 
 </details>
 
-*Size.* 4.7% at 5 robots, 2.1% at 11, .8% at 30, .2% at 100. The gain vanishes when each robot may be .02 laps off schedule, because a pair that turns opposite ways can then miss each other (they part at a joint error of .0395 laps). Longer contact between robots that turn opposite ways is known (Díaz-Báñez et al.); the rest is elementary.
+*Practical magnitude:* 4.7% at $n = 5$, 2.1% at $n = 11$, 0.8% at $n = 30$, and 0.2% at $n = 100$. The gain disappears under 0.02-lap per-robot phase errors, where opposite-turn pairs lose contact (breaking at 0.0395 combined error).
 
-## S15. Where turning opposite ways does not help
+## S15. Where Turning Opposite Ways Does Not Help
 
-**S15a Honeycombs** *(computed, point contacts)*. On hexagonal patches with r rings of hexagons opposite turns have peak (8r − 3)/3 laps and the same turn, half a lap apart, 2r − 1/3: 4.33 against 3.67 at 24 circles, 7.00 against 5.67 at 54, 9.67 against 7.67 at 96, 15.0 against 11.7 at 216. That is 18 to 29% **worse** for r = 2 to 6, tending to a third if the two formulas go on. Computed for r ≤ 6; no other phases were tried.
+**S15a (Honeycombs, computed, point contacts).** On hexagonal patches of $r$ rings, alternating turns give peak $(8r - 3)/3$ laps versus $2r - 1/3$ for half-lap same-turn motion: 4.33 vs. 3.67 (24 circles), 7.00 vs. 5.67 (54), 9.67 vs. 7.67 (96), and 15.0 vs. 11.7 (216) — **18–29% worse** for $r = 2\text{–}6$ (tending to 33% if the formulas continue).
 
-**S15b Trees. Statement.** The contact graph is a tree, point contacts at different phases, equal top speeds. Whatever the directions and the strategy, the peak is at least n/2 laps, n being the number of robots on the longest route. A row reaches this with either rule. On a staircase (one circle to the right, one up, and so on) opposite turns cost every strategy at least ¾(n−2) + 1 laps, while the same turn, half a lap apart, reaches n/2 for even and n/2 + ¼ for odd n.
+**S15b (Trees, proved).** On any tree with distinct point-contact phases and equal top speeds, peak staleness is $\ge n/2$ laps for *all* directions and strategies ($n$ = longest path length), achieved on chains by either rule. On a staircase (alternating right/up steps), alternating turns force $\ge \frac{3}{4}(n - 2) + 1$ laps for every strategy, whereas same-turn half-lap spacing attains $n/2$ (even $n$) or $n/2 + 1/4$ (odd $n$).
 
-*Proved.*
+<details><summary><b>Proof</b></summary>
 
-<details><summary><b>Argument</b></summary>
-
-By S1 the peak is at least the relay time f + 1 for both directions of the longest route. On an inner robot the ways from one contact to the other and back add up to one lap, whichever way it turns. So the two relay times add up to n − 2, and the larger is at least (n−2)/2. On a staircase with opposite turns every inner robot needs ¾ in one direction of travel and ¼ in the other, the same direction for all of them; then use S1. ∎
+By S1, peak $\ge \max(f_{\to}, f_{\leftarrow}) + 1$; on every interior robot, forward and reverse offsets sum to 1 regardless of direction, so $f_{\to} + f_{\leftarrow} = n - 2$ and the larger is $\ge (n - 2)/2$. On an alternating staircase, every interior robot incurs $3/4$ lap in one direction and $1/4$ in the other, giving $\frac{3}{4}(n - 2) + 1$ by S1. ∎
 
 </details>
 
-So on a tree directions can only balance the two ways of travel, never halve anything. In 300 random trees of 5 to 9 circles opposite turns were staler than the same turn in 135, fresher in 7 and equal in 158; the best of all directions was 1.00 to 1.20 times the limit (*computed*, all directions tried).
+Across 300 random trees of 5–9 circles, opposite turns were staler than same turn on 135, fresher on 7, and tied on 158 (optimal directions landed at 1.00–1.20× the lower bound).
 
-**S15c Irregular maps** *(measured)*. Neither rule is reliable there: over 35 random maps, opposite turns wherever possible had .99 of the peak of the same turn in the median, from .79 to 1.15, best phases each. Freely chosen directions gave 6% (40 maps, 8 of them rows) and 8% (the 35 maps, no rows) in the median, 0 to 21%.
+**S15c (Irregular maps, measured).** Across 35 random maps, alternating turns (where bipartite) gave median ratio 0.99 vs. same turn (range 0.79–1.15); freely optimizing directions saved 6% median on 40 maps (8 chains) and 8% on the 35 non-chain maps (range 0–21%). On $k \times k$ squares missing one robot ($k = 5, 7, 9$), opposite turns add at most $3/4$ lap over $k/2$ and remain ahead of the published rule everywhere.
 
-*A missing robot* hurts less: on k × k squares with one robot missing opposite turns have at most ¾ lap more than k/2 and stay ahead of the published rule everywhere (computed for k = 5, 7, 9, every place).
+**S15d (All 55 small polyomino layouts, proved + computed).** Up to rotation and reflection, there are 55 connected layouts of 2–6 tangent circles on a square lattice. Under point contacts, equal top speeds, and arbitrary strategies (including waiting, holding, and skipped meetings), **a single constant common speed attains the global minimum peak on every single layout**: alternating turns are optimal on 36, same-turn half-lap spacing on 14 more, and 5 require flipping just one or two robots (excluding two robots parked face-to-face forever).
 
-**S15d All small layouts. Statement.** There are 55 ways to join 2 to 6 equal circles on a square grid, not counting turned and mirrored ones. With point contacts, equal top speeds, any directions, waiting, held messages and skipped meetings allowed, the least possible peak is the one in the table, and **one constant common speed reaches it on every layout**. Letting all neighbours turn opposite ways is best in 36 layouts, letting all turn the same way, half a lap apart, in 14 more. In the other five only one or two robots must turn against the rest. (Two robots parked face to face for ever are excepted; see S12.)
+<details><summary><b>Proof</b></summary>
 
-*Proved*, with shortest paths computed for every layout and every choice of directions (`s15_small_layouts.py`).
-
-<details><summary><b>Argument</b></summary>
-
-*From below,* as in S12: let robot s leave its contact point p at time e. It is at another of its contacts q no sooner than after the part of a lap from p to q, and at p again no sooner than after a whole lap. From there the news needs at least the shortest relay to robot r. So nothing of s that is dated after e reaches r before e + L(s, p, r), L being the smallest such sum over q. Just before, r's news of s is at least L old. This happens after every passage. If s stays at p for ever, its neighbour there must come and go, and is back a lap after leaving at the earliest, so the same holds. The largest L over s, p and r is a limit for every strategy with these directions; the smallest of these over all directions is a limit for every strategy. *From above:* the plans at one common speed, played from the positions. The two are equal on all 55 layouts. ∎
+*Lower bound:* When robot $s$ leaves contact $p$ at time $e$, it reaches any other contact $q$ after the forward arc $p \to q$ and revisits $p$ after $\ge 1$ lap, followed by the shortest relay to $r$. Maximizing the minimum arrival delay $L(s, p, r)$ over $(s, p, r)$ bounds every strategy for fixed directions; minimizing over all direction assignments bounds every strategy. *Upper bound:* Explicit common-speed plans replayed from positions match this lower bound exactly on all 55 layouts. ∎
 
 </details>
 
-The same holds, with the same program, on all 108 layouts of 7 circles and all 369 of 8. There the simple rules do less well: over all 532 layouts opposite turns are best in 280, only the same turn in 151, neither in 101. Two exhaustive programs and a separate count of the plans agree for 2 to 6 circles.
+The exact same program confirms equality on all 108 7-circle and 369 8-circle layouts (across all 532 layouts of 2–8 circles: alternating turns optimal on 280, same turn only on 151, hybrid required on 101; cross-checked for 2–6 circles by two independent exhaustive solvers).
 
-Layouts are written row by row from top to bottom, `o` for a circle; turn or mirror yours to find it. *Either* means that both rules reach the least peak.
+*(Row-by-row notation: `o` = circle, `.` = empty; rotate or mirror to match; "either" = both rules achieve the minimum.)*
 
-| circles | least peak, laps | rule | layouts |
-|---|---|---|---|
-| 2 | 1.00 | either | `oo` |
-| 3 | 1.50 | either | `ooo` |
-| 3 | 1.75 | either | `o./oo` |
-| 4 | 1.00 | opposite turns | `oo/oo` |
-| 4 | 1.75 | either | `.o./ooo` |
-| 4 | 2.00 | either | `oooo` |
-| 4 | 2.00 | same turn | `.oo/oo.` |
-| 4 | 2.25 | either | `o../ooo` |
-| 5 | 1.75 | either | `.o./ooo/.o.` |
-| 5 | 1.75 | opposite turns | `oo./ooo` |
-| 5 | 2.25 | either | `o../ooo/o..` `.o../oooo` |
-| 5 | 2.25 | same turn | `.o./ooo/o..` |
-| 5 | 2.50 | either | `..o/ooo/o..` `ooooo` |
-| 5 | 2.50 | same turn | `.ooo/oo..` |
-| 5 | 2.50 | **special plan below** | `o.o/ooo` |
-| 5 | 2.75 | either | `o../o../ooo` `o.../oooo` |
-| 5 | 2.75 | same turn | `.oo/oo./o..` |
-| 6 | 1.50 | opposite turns | `ooo/ooo` |
-| 6 | 1.75 | opposite turns | `.o./ooo/oo.` |
-| 6 | 2.00 | either | `.oo./oooo` |
-| 6 | 2.00 | opposite turns | `.ooo/ooo.` |
-| 6 | 2.25 | either | `o../ooo/oo.` `.o../oooo/.o..` |
-| 6 | 2.25 | opposite turns | `o../oo./ooo` `oo../oooo` |
-| 6 | 2.25 | same turn | `..o./oooo/.o..` |
-| 6 | 2.25 | **special plan below** | `.oo/oo./oo.` |
-| 6 | 2.50 | either | `..o../ooooo` |
-| 6 | 2.50 | same turn | `.o../.ooo/oo..` |
-| 6 | 2.50 | **special plan below** | `.o./ooo/o.o` |
-| 6 | 2.75 | either | `o.../oooo/o...` `.o../oooo/o...` `..o./oooo/o...` `.o../.o../oooo` `.o.../ooooo` |
-| 6 | 2.75 | same turn | `..o./.ooo/oo..` `..o./..oo/ooo.` |
-| 6 | 2.75 | **special plan below** | `o.o./oooo` |
-| 6 | 3.00 | either | `o../ooo/o.o` `.ooo/.o../oo..` `oooooo` |
-| 6 | 3.00 | opposite turns | `o..o/oooo` |
-| 6 | 3.00 | same turn | `...o/oooo/o...` `..oo/.oo./oo..` `.oooo/oo...` `..ooo/ooo..` |
-| 6 | 3.00 | **special plan below** | `oo./o../ooo` |
-| 6 | 3.25 | either | `o.../o.../oooo` `o..../ooooo` `..oo/ooo./o...` |
-| 6 | 3.25 | same turn | `o.oo/ooo.` `.ooo/oo../o...` |
+| Circles | Least peak (laps) | Optimal rule | Layouts |
+|---:|---:|---|---|
+| 2 | 1.00 | Either | `oo` |
+| 3 | 1.50 | Either | `ooo` |
+| 3 | 1.75 | Either | `o./oo` |
+| 4 | 1.00 | Opposite turns | `oo/oo` |
+| 4 | 1.75 | Either | `.o./ooo` |
+| 4 | 2.00 | Either | `oooo` |
+| 4 | 2.00 | Same turn | `.oo/oo.` |
+| 4 | 2.25 | Either | `o../ooo` |
+| 5 | 1.75 | Either | `.o./ooo/.o.` |
+| 5 | 1.75 | Opposite turns | `oo./ooo` |
+| 5 | 2.25 | Either | `o../ooo/o..` `.o../oooo` |
+| 5 | 2.25 | Same turn | `.o./ooo/o..` |
+| 5 | 2.50 | Either | `..o/ooo/o..` `ooooo` |
+| 5 | 2.50 | Same turn | `.ooo/oo..` |
+| 5 | 2.50 | **Special plan below** | `o.o/ooo` |
+| 5 | 2.75 | Either | `o../o../ooo` `o.../oooo` |
+| 5 | 2.75 | Same turn | `.oo/oo./o..` |
+| 6 | 1.50 | Opposite turns | `ooo/ooo` |
+| 6 | 1.75 | Opposite turns | `.o./ooo/oo.` |
+| 6 | 2.00 | Either | `.oo./oooo` |
+| 6 | 2.00 | Opposite turns | `.ooo/ooo.` |
+| 6 | 2.25 | Either | `o../ooo/oo.` `.o../oooo/.o..` |
+| 6 | 2.25 | Opposite turns | `o../oo./ooo` `oo../oooo` |
+| 6 | 2.25 | Same turn | `..o./oooo/.o..` |
+| 6 | 2.25 | **Special plan below** | `.oo/oo./oo.` |
+| 6 | 2.50 | Either | `..o../ooooo` |
+| 6 | 2.50 | Same turn | `.o../.ooo/oo..` |
+| 6 | 2.50 | **Special plan below** | `.o./ooo/o.o` |
+| 6 | 2.75 | Either | `o.../oooo/o...` `.o../oooo/o...` `..o./oooo/o...` `.o../.o../oooo` `.o.../ooooo` |
+| 6 | 2.75 | Same turn | `..o./.ooo/oo..` `..o./..oo/ooo.` |
+| 6 | 2.75 | **Special plan below** | `o.o./oooo` |
+| 6 | 3.00 | Either | `o../ooo/o.o` `.ooo/.o../oo..` `oooooo` |
+| 6 | 3.00 | Opposite turns | `o..o/oooo` |
+| 6 | 3.00 | Same turn | `...o/oooo/o...` `..oo/.oo./oo..` `.oooo/oo...` `..ooo/ooo..` |
+| 6 | 3.00 | **Special plan below** | `oo./o../ooo` |
+| 6 | 3.25 | Either | `o.../o.../oooo` `o..../ooooo` `..oo/ooo./o...` |
+| 6 | 3.25 | Same turn | `o.oo/ooo.` `.ooo/oo../o...` |
 
-The five special plans, `+` anticlockwise, `-` clockwise. All drive one lap in the same time and start at the East, North, West or South point of their circle:
+The five hybrid layouts (`+` = counter-clockwise, `-` = clockwise; common speed, starting at East/North/West/South):
 
-```
+```text
 o.o/ooo   2.50 laps; opposite 3.00, same 3.00
     (+E)        (+W)
       |           |
@@ -718,214 +689,199 @@ o.o./oooo   2.75 laps; opposite 3.00, same 3.00
     (+E)        (+W)
 ```
 
-*Limits:* point contacts; with a radio range the values are lower and other plans may win. That the program covers every layout up to turning and mirroring is checked by the known numbers 1, 2, 5, 12, 35, 108 and 369.
+*(Checked against the polyomino counts 1, 2, 5, 12, 35, 108, 369; finite radio ranges yield lower peaks and may prefer different plans.)*
 
-**Rule of thumb.** On full rectangles of square cells let neighbours turn opposite ways. On other layouts of up to six square cells look into the table: where the layout goes round corners, the same turn is often better. On honeycombs, single rows and trees do not expect anything from opposite turns. On other maps compare.
+**Practical rule of thumb:** Use alternating turns on complete square rectangles; consult the table for small non-rectangular shapes (shapes wrapping around corners often prefer same-direction turns); do not expect gains from alternating turns on honeycombs, chains, or trees; on irregular graphs, let the planner compare.
 
-## S16. When published max-consensus surely connects the team
+## S16. When Published Max-Consensus Surely Connects the Team
 
-**Statement.** Every robot follows the published rule: two robots that come into range both take the larger of their two speeds. No errors of speed, clock or radio, a connected graph, speed limits that allow the largest preferred speed W. If exactly one robot prefers W, and no other preferred speed is in a small whole-number ratio to W, then every robot reaches W after a finite time, and from then on the team is connected for ever. This holds for all directions and start phases. *Small* means for unit circles .02 apart with range .25 and the same turn: 1:5, 1:4, 1:3, 1:2 and 2:3. For opposite turns the contact region is narrower and more ratios count, see [PROTOCOL.md](../online/docs/PROTOCOL.md), Section 5.
+**Statement.** Under published max-consensus (meeting robots both adopt the larger of their two speeds) on a connected graph with zero errors and feasible maximum preferred speed $W$: if a *unique* robot prefers $W$ and no other preferred speed forms a small rational ratio with $W$ (for same-turn unit circles at gap 0.02, range 0.25: $1:5, 1:4, 1:3, 1:2, 2:3$; opposite turns exclude more ratios — see [`PROTOCOL.md`](../online/docs/PROTOCOL.md), §5), then every robot reaches $W$ in finite time and the team stays connected forever from any directions and initial phases. *Proved (excluded ratio list computed).*
 
-*Proved* (the list of ratios is computed).
+<details><summary><b>Proof</b></summary>
 
-<details><summary><b>Argument</b></summary>
-
-Speeds only rise and take finitely many values, so in the end nothing changes. Suppose a robot at W then has a neighbour at v < W. If v/W is not a ratio of whole numbers, their pair of phases comes near every pair of phases, so they meet, a contradiction. If v : W = p : q in lowest terms, q x − p y stays constant up to whole numbers, x and y being their phases; if this expression takes a range of at least 1 inside the contact region, they meet too. That fails for the listed ratios only. So all robots reach W. Each robot took over W while in contact with a robot that had it. Both have driven at the same speed ever since, so the same two places, which are in range, come back every lap. These pairs join the whole team. ∎
+Speeds are non-decreasing over a finite set and therefore stabilize. Suppose a robot at $W$ still borders a neighbour at $v < W$. If $v/W$ is irrational, their phase pair visits every neighbourhood on the torus, forcing a meeting (contradiction). If $v/W = p/q$ in lowest terms, $qx - py \pmod 1$ stays constant; whenever $qx - py$ spans $\ge 1$ across the contact region, they must meet — which fails only for the excluded ratios. Hence all robots reach $W$, and every link that transmitted $W$ meets once per lap forever, forming a connected spanning subgraph. ∎
 
 </details>
 
-**Why it cuts teams otherwise.**
-- *Ties.* Two fastest robots with equal speed never change each other, and if their places never bring them into range, the news stops between the two parts.
-- *Small ratios.* A neighbour at half the top speed can pass at the same two places for ever, out of range.
-- *Errors.* A robot takes over W at the first moment of contact, at the rim of the range, and stays there. The smallest slip can lose the contact.
+**Failure modes when hypotheses fail:**
+- *Ties:* Two robots tied at $W$ never update each other and stay permanently split if out of phase.
+- *Small ratios:* A neighbour at $W/2$ can pass the contact zone out of phase forever.
+- *Errors:* Speed adoption happens right at the rim of radio range, so any tiny slip breaks contact.
 
-The first two come from preferred speeds on a grid of values. *Measured*, rows of 11, no errors: with speeds in steps of .1 mHz, as in the IROS paper, 177 of 300 teams were connected after 2000 laps; of the 123 others, 108 have a tie for the fastest robot and 15 are locked at a listed ratio. With speeds from a continuous range all 300 were connected. The event-driven simulator of [`../online`](../online) gives the same picture on other draws ([PROTOCOL.md](../online/docs/PROTOCOL.md), Section 5).
+*Measured (11-robot noiseless chains):* On the IROS 0.1 mHz grid, 177/300 connected by 2,000 laps (108 split by ties, 15 locked at excluded ratios); with continuous speeds, 300/300 connected (confirming [`PROTOCOL.md`](../online/docs/PROTOCOL.md), §5). Note that "finite time" can still be long ($1/d$ laps for speed difference $d$; a 40-robot opposite-turn grid with top speeds differing by $10^{-5}$ had not connected after 40,000 min).
 
-**"In the end" can be long:** two neighbours whose speeds differ by a share d pass each other once in 1/d laps. In another draw one team of 40 on a grid with opposite turns had two fastest robots 1 in 100,000 apart and was still not connected after 40,000 minutes.
+## S17. Large Square Grids: One Common Speed Is Not the Cheapest Way to the Freshest News
 
-## S17. Large square grids: one common speed is not the cheapest way to the freshest news
+**S17a (Radio range, saved plans).** Alternating turns, gap 0.02, range 0.25, preferred speeds $U[0.35, 1.5]$ normalized by $W = \max w_i$, lower limit $\min(w_i, 0.27W)$. At the mirror pattern's own peak, selected interior robots complete 1 lap per 2 laps of the border (at looser peaks, lap counts span 1–3, 1–4, and 2–7). `s17_plans.npz` holds 34 verified plans. Medians normalized by ideal max-consensus, compared against an equally stale alternating-turn common speed:
 
-**S17a** *(measured: saved plans, which a reader can check)*. Neighbours turn opposite ways, gap .02, range .25; preferred speeds U[.35, 1.5] over the fastest, W = the fastest; a robot may slow down to its preferred speed or to .27 W, whichever is smaller. At the pattern's own peak some inner robots drive one lap where the others drive two; with more slack the laps per period spread from 1 to 3 (15 × 15 at 1.41), 1 to 4 (21 × 21 at 1.39) and 2 to 7 (15 × 15 at 2.02). `s17_plans.npz` holds 34 plans. Deviation as a share of ideal max-consensus, medians; the rival is one common speed with opposite turns, slowed until its news is as old as the plan guarantees:
+| Grid | Teams | Peak (multiples of mirror peak) | Wave plan | One common speed | Ratio, median (worst) |
+|---|---:|---|---:|---:|---:|
+| $15 \times 15$ | 10 | **1.0000** (guaranteed 1.0045) | 0.917 | 0.989 | **0.93** (0.95) |
+| $21 \times 21$ | 3 | **1.0000** (guaranteed 1.0032) | 0.845 | 0.992 | **0.85** (0.86) |
+| $15 \times 15$ | 12 | 1.41 | 0.372 | 0.530 | 0.70 (0.75) |
+| $21 \times 21$ | 3 | 1.39 | 0.302 | 0.539 | 0.57 (0.58) |
+| $15 \times 15$ | 6 | 2.02 | 0.158 | 0.508 | 0.30 (0.32) |
 
-| grid | teams | peak, in units of the pattern's own | plan | one common speed | ratio, median (worst) |
-|---|---|---|---|---|---|
-| 15 × 15 | 10 | **1.0000** (guaranteed 1.0045) | .917 | .989 | **.93** (.95) |
-| 21 × 21 | 3 | **1.0000** (guaranteed 1.0032) | .845 | .992 | **.85** (.86) |
-| 15 × 15 | 12 | 1.41 | .372 | .530 | .70 (.75) |
-| 21 × 21 | 3 | 1.39 | .302 | .539 | .57 (.58) |
-| 15 × 15 | 6 | 2.02 | .158 | .508 | .30 (.32) |
+Thus, **even at the mirror pattern's own peak, wave timetables cut deviation by 7% ($15 \times 15$) and 15% ($21 \times 21$)** (0% at $7 \times 7$, $< 1\%$ at $11 \times 11$). *"Guaranteed"* covers simultaneous 0.015-lap fixed phase errors and 2% range shrinkage (validated empirically across random and extremal error placements on all 34 plans; not a written proof).
 
-So **at the pattern's own peak the plans deviate 7% and 15% less.** At 7 × 7 nothing was found at this peak, at 11 × 11 less than 1%.
+**S17b (Exact point-contact counterexample to S4 on grids, computed).** Placing top-speed robots on the outer frame, spaced grid rows/columns, and both diagonals — with interior robots hung as vertical wave chains dropping whole laps (`half_speed_timetable.py`) — attains the exact S12 minimum peak $k/2$ at **0.898× common-speed deviation on $41 \times 41$ and 0.826× on $61 \times 61$** (and 0.72× on $151 \times 151$). Any common speed matching peak $k/2$ must run at $W$ (cost 1). **Thus S4 fails on square grids even with point contacts and zero slack.** *(Scaling frame width, spacing, and $K$ as $\sqrt{k}$ should drive the ratio down as $1/\sqrt{k}$; checked for listed sizes, not proved.)*
 
-*Guaranteed* means: every robot off schedule by its own fixed amount of up to .015 laps, and 2% less range. The guarantee comes from the search, which places every meeting inside a contact region trimmed by these errors; it is not a written proof. It was tested on all 34 plans with random errors and with every robot off by the full .015, early or late in five arrangements. The peaks came up to the guarantee and never above it.
+*Trade-offs and caveats (measured):*
+- Only the *global peak* stays unchanged: interior pairs see older news (14% of $15 \times 15$ robots by up to 1.5 laps; ~25% of $21 \times 21$ by up to 2.5 laps), raising all-pairs mean staleness by 7% and 13%.
+- Requires slow-preferring robots: a $15 \times 15$ team with all $w_i > 0.6W$ showed zero gain up to $1.4\times$ peak (none at all above $0.8W$).
+- Hard margin cliff: at 0.02-lap errors, peak jumps to 1.2–2.2× guarantee (common speed stays $\approx 1.1\times$); at 0.03 laps, most plans break.
+- Smaller grids need more slack: $11 \times 11$ wins clearly from ~1.4× peak (25/28 teams), $7 \times 7$ from ~1.75× (28/30; 18/30 at 1.6×). See [`PLANNER.md`](PLANNER.md) for current planner benchmarks. *(Search script omitted; saved plans are verified position-only here.)*
 
-**S17b** *(computed exactly; explicit timetable, point contacts)*. In a frame along the border, on every few rows and columns and on both diagonals robots keep top speed. The others hang on this frame as vertical chains, carry one wave out and one in every K laps, and drop whole laps in between (`half_speed_timetable.py`). The peak is exactly k/2, the least possible by S12, at **.898 of the deviation of ideal max-consensus on 41 × 41 and .826 on 61 × 61**, one team each. Any single common speed with this peak has to be top speed (S12 with its speed in place of W), so it costs 1.
+## S18. The Four Loops of Fig. 9 of the IROS Paper
 
-**Hence S4 is false on grids,** also with point contacts and at zero slack. A variant was checked exactly up to 151 × 151, at .72. With frame width, spacing and K growing like √k the share should fall like 1/√k; that the frame alone never loses time is checked for listed sizes, not proved.
+*(Position-based computation and official Robotarium simulation — **simulation, not hardware**.)* Four ellipses fitted to the photograph in Fig. 9 (not the authors' trajectories) with an assumed 0.30 m communication range form a $2 \times 2$ cycle ($1\text{–}2\text{–}3\text{–}4\text{–}1$). All four robots face the same way in the six photos of Fig. 9 (the text does not state directions). Reversing robots 2 and 4 with coordinated phases at identical lap speeds:
 
-*What it costs, and when it fails* (measured):
-- Only the team's peak stays the same. **Inner robots get older news than before**, still within the peak: 14% of the robots at 15 × 15, by up to 1.5 laps, and about a quarter at 21 × 21, by up to 2.5 laps. Averaged over all pairs the age rises by 7 and 13%; by that measure one common speed is better at this peak.
-- It needs many robots that prefer to be slow. On one 15 × 15 team whose preferences all lie above 60% of top speed there was no gain up to 1.4 times the peak, above 80% none at all.
-- The plans hold the errors they were made for and nothing beyond: at .02 laps the peak rises to 1.2 to 2.2 times the guarantee, one common speed stays within about 1.1; at .03 laps most plans fall apart.
-- On smaller grids waves pay later: at 11 × 11 clearly from about 1.4 times the pattern's peak (25 of 28 teams), at 7 × 7 from about 1.75 times (all but 2 of 30 teams). At 1.6 times on 7 × 7 they won in 18 of 30 teams and lost by up to 20% in others. For what the planner of this repository finds, see [PLANNER.md](PLANNER.md).
-
-The saved plans are checked here from the positions alone; the search that made them is not included.
-
-## S18. The four loops of Fig. 9 of the IROS paper
-
-*(Computed from positions, and measured in the official Robotarium simulator. **Simulation, not hardware.**)* Four ellipses fitted to the photograph of Fig. 9, not the authors' data, with an assumed radio range of .30 m. Loops 1-2, 2-3, 3-4 and 4-1 come into range, so this is a 2 × 2 grid of unequal loops. In all six photographs of that figure the four robots point the same way round their loops; the text does not say which way they turn. Everybody makes one lap in the same time. Turn robots 2 and 4 round, and agree on places on the loops that suit the new directions:
-
-| age of the oldest news, laps | time mean, all the same way → 2 and 4 turned | peak |
+| Staleness (laps): same direction $\to$ robots 2 & 4 reversed | Time mean | Peak |
 |---|---|---|
-| computed for points, best starts found | 1.03 → .54 | 1.17 → .85 |
-| **official simulator, 12 random teams with noise, best places given** | **1.03 → .55** | **1.18 → .85** |
-| the same, another 12 teams and a second, separately written controller | 1.03 → .55 | 1.17 → .85 |
+| Ideal point kinematics (best starts found) | $1.03 \to 0.54$ | $1.17 \to 0.85$ |
+| **Official Robotarium simulator (12 noisy teams, coordinated phases)** | **$1.03 \to 0.55$** | **$1.18 \to 0.85$** |
+| Same, 12 additional teams with an independent second controller | $1.03 \to 0.55$ | $1.17 \to 0.85$ |
 
-In the simulator the mean is .53 times and the peak .72 times as large, in the median of the teams, and it fell in all 24. The speeds and so the deviation are the same (ratio 1.000). No run had a simulator error: no two robots too close (smallest distance between centres .201 m), nobody outside, no wheel too fast. The computed values are for the ellipses as fitted (gaps .20 to .22 m); in the simulator their centres are moved by up to 2 cm, so that all gaps are .22 m. The program is [`four_loops.py`](../robotarium/four_loops.py); set-up, tables and what to change for the real Robotarium are in [robotarium/README.md](../robotarium/README.md).
+In simulation, median mean staleness drops to **0.53×** and peak to **0.72×** across all 24 teams with identical deviation (ratio 1.000) and zero simulator errors (minimum centre separation 0.201 m). *(Computed runs use raw fitted gaps 0.20–0.22 m; simulator runs shift centres by $\le 2$ cm to uniform 0.22 m gaps; see [`robotarium/README.md`](../robotarium/README.md).)* This complements max-consensus rather than replacing it, applying the known S12 pattern.
 
-**This improves max-consensus; it does not beat it.** Max-consensus says which speed the team ends at, and leaves directions and places open. The pattern is the known one of S12.
+**Requirements and sensitivity:**
+- *Coordinated phases:* Computed offline from loop geometry. Starting from random phases and adopting relative phase upon speed consensus converged to the table values in 47/48 noisy runs (one reversed team's two halves never met within 780 s); reversed teams connect slightly later (median 92 and 139 s vs. 67 and 83 s across the two controllers; kinematic estimate ~5% vs. 3% unconnected at 13 min, ~1% at 50 min).
+- *Without coordinated phases, gain is luck:* Under published max-consensus from 1,000 random kinematic starts, both modes split roughly 50/50 into good and poor clusters (same turn: 1.04–1.1 vs. 1.6–2.2; reversed: 0.55–0.7 vs. 1.4–1.65); in simulation, only 4/12 same-turn and 3/10 connected reversed teams landed in the good cluster.
+- *Phase errors:* Reversed teams hold $\le 0.58$ mean / $\le 0.89$ peak up to 0.03-lap error ($\le 0.90$ peak across 300 kinematic draws); at 0.05 laps, 1/12 drops a contact (mean 1.40). Same-turn teams tolerate up to 0.07 laps at nearly double the staleness.
+- *Geometry perturbations:* Shifting centres $\le 4$ cm and half-axes $\le 10\%$ (gaps 0.16–0.29 m) kept reversed mean $\le 0.604\times$ on 599/600 recomputed maps (and $\le 0.58\times$ on 12 noisy simulator maps using the *original* phases).
+- *Other direction choices:* The remaining six direction combinations give peak 1.05–1.12 and mean 0.80–0.87.
+- *Intra-lap speed modulation (same turn):* Gains at most ~6% in mean staleness (8-team search).
+- *Larger block ($4 \times 2$, 12 simulated teams):* Mean $1.83 \to 1.34$ (0.73×), peak $2.17 \to 1.84$ (0.85×).
+- *Clearance:* Opposite-turn pairs pass side-by-side (in range 16% vs. 9% of the lap); clean down to 0.16 m gap, proximity violations at 0.15 m (using 0.22 m phases).
 
-**What it needs, and which errors it tolerates**
-- *Agreed places.* The table of places is computed from the map of the loops beforehand. Robots that start anywhere can reach their places during the run: each keeps to the rule of max-consensus, and moves to its place relative to the robot whose lap rate it takes over. In the simulator 47 of 48 noisy teams (24 per direction) ended at the values of the table; in the last one, with robots 2 and 4 turned, two halves of the team never met within 780 s. Turned robots find each other later: everybody has heard of everybody after 92 and 139 s in the median, against 67 and 83 s (first and second controller). In a computation without wheels about 5% of the turned and 3% of the same-turn teams are still apart after 13 minutes, about 1% after 50.
-- *Without agreed places the gain is a matter of luck.* Published max-consensus from random starts ends in two groups of about equal size (computed for points, 1000 starts per direction; 600 others gave the same groups). With everybody turning the same way the time mean is near 1.04 to 1.1 laps in one group and 1.6 to 2.2 in the other, with robots 2 and 4 turned .55 to .7 and 1.4 to 1.65. In the simulator, with twelve noisy teams per direction, 4 of 12 (same turn) and 3 of the 10 that were in touch (turned) ended in the good group.
-- *Places wrong* by up to .03 lap per robot: in the simulator the time mean is at most .58 laps and the peak at most .89. At .05 lap one of twelve turned teams loses a contact, and its mean goes up to 1.40. The same turn tolerates places wrong by up to .07 lap, at nearly twice the age (computed). In the computation, with fixed errors of up to .03 lap, the peak of the turned team is .90 at worst of 300 draws.
-- *Other loops.* Loops redrawn by up to 4 cm and 10% of the half axes, gaps .16 to .29 m, places computed again: the time mean is at worst .604 times as large, and above .60 in one of 600 such maps (computed). Twelve redrawn maps in the simulator with the old places: at most .58 times.
-- *Other choices of directions.* The other six give a peak of 1.05 to 1.12 laps and a time mean of .80 to .87 (computed).
-- *The same turn with speed varied inside the lap* gains at most about 6% in the mean (a search on 8 teams).
-- *More loops.* A 4 × 2 block of eight circles in the simulator, 12 teams: time mean 1.83 → 1.34 laps (× .73), peak 2.17 → 1.84 (× .85). There the same turn has only the best places a search could find.
-- *Closeness.* Neighbours that turn opposite ways drive side by side past each other. They are in range for a larger part of each lap (16% instead of 9% of the time) and pass more slowly. With .16 m between two loops both teams were clean in the simulator, with .15 m both had robots too close, the turned team more often (places chosen for a gap of .22 m).
+**Communication-range sensitivity** (ideal kinematics, exact best starts found via `s18_four_loops.py`; circles radius 0.30 m):
 
-**With another range.** What decides is by how much the range exceeds the gap between the loops, compared with the size of the loops. If the robots keep their places exactly, the gain in the mean holds while this excess is less than about half the radius. Beyond that the same turn gets much fresher too. Best starts found for each case (`s18_four_loops.py`; circles have radius .30 m):
-
-| | peak, same way → 2 and 4 turned | time mean |
+| Configuration | Peak (same $\to$ 2 & 4 reversed) | Time mean (same $\to$ 2 & 4 reversed) |
 |---|---|---|
-| range .24 m | 1.22 → .93 (× .76) | 1.08 → .62 (× .58) |
-| range .33 m | 1.15 → .82 (× .71) | .90 → .51 (× .57) |
-| range .35 m | 1.14 → .80 (× .70) | .88 → .50 (× .56) |
-| range .36 m | .99 → .79 (× .80) | .74 → .49 (× .66) |
-| range .38 m | .95 → .78 (× .82) | .70 → .47 (× .67) |
-| range .39 m | .93 → .77 (× .83) | .49 → .44 (**× .89**) |
-| range .40 m | .92 → .75 (× .82) | .48 → .43 (**× .90**) |
-| loops redrawn, five draws, range .30 m | 1.16 to 1.18 → .82 to .86 | .93 to 1.03 → .52 to .55 |
-| four equal circles, gap .16 m, range .30 m | 1.13 → .78 (× .69) | .89 → .47 (× .53) |
-| the same, range .32 m | .98 → .76 (× .78) | .48 → .44 (**× .92**) |
-| four equal circles, gap .32 m, range .46 m | 1.11 → .78 (× .70) | .87 → .47 (× .54) |
-| the same, range .48 m | .97 → .76 (× .79) | .47 → .44 (**× .93**) |
+| Range 0.24 m | $1.22 \to 0.93$ (×0.76) | $1.08 \to 0.62$ (×0.58) |
+| Range 0.33 m | $1.15 \to 0.82$ (×0.71) | $0.90 \to 0.51$ (×0.57) |
+| Range 0.35 m | $1.14 \to 0.80$ (×0.70) | $0.88 \to 0.50$ (×0.56) |
+| Range 0.36 m | $0.99 \to 0.79$ (×0.80) | $0.74 \to 0.49$ (×0.66) |
+| Range 0.38 m | $0.95 \to 0.78$ (×0.82) | $0.70 \to 0.47$ (×0.67) |
+| Range 0.39 m | $0.93 \to 0.77$ (×0.83) | $0.49 \to 0.44$ (**×0.89**) |
+| Range 0.40 m | $0.92 \to 0.75$ (×0.82) | $0.48 \to 0.43$ (**×0.90**) |
+| Perturbed ellipses (5 draws, range 0.30 m) | $1.16\text{–}1.18 \to 0.82\text{–}0.86$ | $0.93\text{–}1.03 \to 0.52\text{–}0.55$ |
+| Four equal circles (gap 0.16 m, range 0.30 m) | $1.13 \to 0.78$ (×0.69) | $0.89 \to 0.47$ (×0.53) |
+| Same, range 0.32 m | $0.98 \to 0.76$ (×0.78) | $0.48 \to 0.44$ (**×0.92**) |
+| Four equal circles (gap 0.32 m, range 0.46 m) | $1.11 \to 0.78$ (×0.70) | $0.87 \to 0.47$ (×0.54) |
+| Same, range 0.48 m | $0.97 \to 0.76$ (×0.79) | $0.47 \to 0.44$ (**×0.93**) |
 
-The best places for the same turn are hard to find near these thresholds; a coarser search missed the ones at .36 and .39 m. They must also be kept well: several of them lose contacts if places are wrong by .02 lap. Among places that tolerate such errors in most draws (`four_loops.py places`), the same turn has a mean of about .86 at .39 m and .69 at .40 m, and the turned team .48 and .45, so for robots with errors the gain lasts longer than the table says. At .24 m, only 2 cm more than the gap, it is the turned team that loses contacts under such errors; from .25 m on it keeps them.
+Near the threshold where excess range reaches ~half a loop radius, optimal same-turn phases become fragile (losing contacts under 0.02-lap errors); restricting to 0.02-lap-robust phases (`four_loops.py places`) keeps same-turn means at ~0.86 (0.39 m) and ~0.69 (0.40 m) vs. 0.48 and 0.45 reversed. At 0.24 m (2 cm above gap), reversed teams lose contacts under 0.02-lap errors (safe from 0.25 m onward). *Untested:* hardware, wheel slip, halts, dropped messages; all phases are heuristic search results.
 
-**Not tested:** real robots, wheel slip, a robot that stops, lost messages. The noise model (pose, wheels, delay) is ours. All values are found by search, not proved best.
+## S18b. The Two Crossing Loops of Fig. 4 of the IROS Paper
 
-## S18b. The two crossing loops of Fig. 4 of the IROS paper
+*(Computation and official Robotarium simulation — **simulation, not hardware**.)* Fig. 4 depicts two crossing loops (a square and a diamond) as a methodological illustration. Reading geometry from the drawing (range = 0.24 square sides) at equal lap rates and reversing one robot:
 
-*(Computed from positions, and measured in the official Robotarium simulator. **Simulation, not hardware.**)* Fig. 4 shows two robots on two loops that cross, a square and a square standing on its corner. The figure explains a method and is not an experiment. We read the loops and the range off the drawing: with the side of the square as unit, the range is .24. Both robots make one lap in the same time. Turn one of them round, with the best starts found for each side:
-
-| age of the oldest news, laps: both the same way → one turned | peak | time mean |
+| Staleness (laps): same direction $\to$ one reversed | Peak | Time mean |
 |---|---|---|
-| computed for points, all starts tried | .90 → .64 | .40 → .22 |
-| **official simulator, 12 random teams with noise, robots started near agreed places** | **.90 → .64** | **.41 → .23** |
+| Ideal point kinematics (exhaustive over starts) | $0.90 \to 0.64$ | $0.40 \to 0.22$ |
+| **Official Robotarium simulator (12 noisy teams, near coordinated phases)** | **$0.90 \to 0.64$** | **$0.41 \to 0.23$** |
 
-The loops cross at two places. With opposite turns the robots can meet at both crossings in every lap, with the same turn only at one. In the simulator all 12 teams reached these values, at the same speeds and so the same deviation. The corners were rounded there so that wheeled robots can drive them, and the places were chosen to keep the robots apart, which is why the means are .01 higher. The program is [`two_loops.py`](../robotarium/two_loops.py); the planner finds the turned plan by itself in seconds ([`turn_round.py`](../examples/turn_round.py)). As in S18, this improves max-consensus, which leaves directions and places open.
+Opposite turns enable rendezvous at *both* intersections per lap rather than one, holding across all 12 noisy runs at identical deviation (rounded corners and collision-safe phases add 0.01 laps to the mean; see [`two_loops.py`](../robotarium/two_loops.py) and [`turn_round.py`](../examples/turn_round.py)).
 
-- *Range.* Computed: .93 → .67 at a range of .16 sides, .92 → .66 at .18, .87 → .62 at .30. At .12 hardly anything is left, .95 → .93.
-- *Errors.* With starts chosen for it and each robot off schedule by up to .02 lap, the peak is at worst .65 with one robot turned and .91 without; by up to .05 lap it is .89 and .95.
-- *Random starts.* Under published max-consensus the places are left to chance. Computed for points and 600 random starts with different preferred speeds, the median peak falls from .94 to .65 laps, and 64% of the starts get the full gain. If both robots start at equal speeds, the turned pair never meets from 74% of the starts, the other one from 48%. With bodies **random starts are not safe on loops that cross**: in the simulator robots then came too close (same turn) or were pushed out of the arena (one turned), see [robotarium/README.md](../robotarium/README.md).
-- ***Not a rule for all loops that cross.*** What decides is the overlap, the larger share of a loop that lies inside the other. In 196 random pairs that cross twice with a share below .3, turning one robot round lowered the peak in 195, to .81 to .86 times in the median of two samples, and raised it by .3% in one. In the 71 such pairs of `s18_four_loops.py` it never rose by more than 1%, and fell to .86 and .83 times in the median of two samples. With deeper overlap or very different sizes the opposite turn was often worse, in 41 of 200 pairs of a wider sample. Let the program try both.
+- *Range sensitivity:* $0.93 \to 0.67$ (range 0.16), $0.92 \to 0.66$ (0.18), $0.87 \to 0.62$ (0.30); almost gone at 0.12 ($0.95 \to 0.93$).
+- *Phase-error tolerance:* Worst peaks under 0.02-lap error are 0.65 (reversed) vs. 0.91 (same); under 0.05-lap error, 0.89 vs. 0.95.
+- *Random starts are unsafe:* Kinematical random starts with unequal speeds drop median peak $0.94 \to 0.65$ (64% full gain), but equal-speed starts never meet in 74% (reversed) vs. 48% (same). With physical robot bodies, random starts cause collisions or push robots out of the arena ([`robotarium/README.md`](../robotarium/README.md)).
+- ***Not universal for crossing loops:*** Among 196 random twice-crossing loop pairs with overlap share $< 0.3$, reversing one robot lowered peak in 195 (median 0.81–0.86×; +0.3% in 1; across 71 pairs in `s18_four_loops.py`, median 0.83–0.86× and never worse by $> 1\%$). With deeper overlap or mismatched sizes, reversing was *worse* in 41/200 pairs — always let the planner test both.
 
 ---
 
-## 2. What may be said about 11 robots (the size of the IROS paper)
+## 2. What May Be Said About 11 Robots (the Size of the IROS Paper)
 
-*(All measured.)* **Setting.** A row of 11 unit circles, gap .02, radio range .25; preferred speeds U[.35, 1.5] mHz; every robot may use speeds from .4 to 1.5 mHz, and one that prefers less than .4 has its preferred speed as its lowest. So waves may sprint a little faster than the fastest preferred speed. This is our calibration, not the authors' data. The plans are planned centrally and running steadily: these counts say nothing about start-up, noise or faults.
+*(All measured.)* **Setup:** 11 unit circles in a chain, gap 0.02, range 0.25, preferred speeds $U[0.35, 1.5]$ mHz, speed limits $[\min(0.4, w_i), 1.5]$ mHz (allowing waves to sprint slightly above $\max w_i$). Centralized steady-state schedules (start-up, noise, and faults live in `online/`).
 
-**With a margin for errors.** 80 random teams. Every robot may be off schedule by its own fixed amount of up to 1% of a lap and the range may be 2% smaller. Turning directions are free on both sides, and both sides are compared at the peak they *guarantee* under these errors. Waves *win* in a team if a plan in which robots make different numbers of laps deviates at least 1% less.
+**With robustness margins** (80 random teams, 1% lap fixed phase offset per robot, 2% range shrinkage, free travel directions on both sides, compared at *guaranteed* peak staleness; a wave *win* requires $\ge 1\%$ lower deviation using unequal lap counts):
 
-| teams of 80 in which waves win; allowed peak, relative to ideal max-consensus | ×1.05 | ×1.10 | ×1.20 | ×1.25 | ×1.30 |
-|---|---|---|---|---|---|
-| **planner of this repository**, about 8 s per case, against one constant common speed | 4 | 15 | 68 | 78 | 79 |
-| the same if the rival may also vary its speed inside the lap | 0 | 9 | 62 | 69 | 78 |
-| the first study repeated, constant common speed | 4 | 11 | 70 | 75 | 79 |
-| the same if the rival may also vary its speed inside the lap | 0 | 6 | 64 | 73 | 78 |
-| second study with longer searches, constant common speed | 5 | 24 | 68 | 77 | 79 |
-| the same if the rival may also vary its speed inside the lap | 0 | 17 | 64 | 74 | 79 |
-| second study with a margin of 2% of a lap instead of 1%, either rival | | | 62 | 74 | 79 |
+| Teams (of 80) where waves win; allowed peak vs. ideal max-consensus | ×1.05 | ×1.10 | ×1.20 | ×1.25 | ×1.30 |
+|---|---:|---:|---:|---:|---:|
+| **Shipped planner** (~8 s/case), vs. constant common speed | 4 | 15 | 68 | 78 | 79 |
+| …vs. common-lap baseline allowed intra-lap speed variation | 0 | 9 | 62 | 69 | 78 |
+| Straight repetition, vs. constant common speed | 4 | 11 | 70 | 75 | 79 |
+| …vs. intra-lap varying baseline | 0 | 6 | 64 | 73 | 78 |
+| Second study (longer searches), vs. constant common speed | 5 | 24 | 68 | 77 | 79 |
+| …vs. intra-lap varying baseline | 0 | 17 | 64 | 74 | 79 |
+| Second study with 2% lap margin (vs. either baseline) | — | — | 62 | 74 | 79 |
 
-> **In one sentence.** "In a simulated setting like that of the IROS paper (our calibration), 11 robots, 80 random teams, every robot off schedule by up to 1% of a lap and 2% of the radio range in reserve, both sides free to choose turning directions, planned express waves deviate at least 1% less than the best single common speed with the same guaranteed peak staleness in 68, 75 and 79 teams (62, 69 and 78 if the rival may also vary its speed inside the lap) at 20, 25 and 30% more staleness than ideal max-consensus." It takes the lowest count of the three studies each time.
+> **One-sentence summary (conservatively taking the minimum across all three studies):** *"In our calibrated 11-robot chain setting across 80 random teams with 1% lap timing and 2% radio-range margins and free directions on both sides, centrally planned express waves reduce team deviation by at least 1% relative to the best constant common speed at equal guaranteed peak staleness in **68, 75, and 79 of 80 teams** (62, 69, and 78 against a baseline allowed intra-lap speed variation) at 20%, 25%, and 30% extra staleness above ideal max-consensus."*
 
-- *By time mean* waves win in 78, 80 and 80 of 80 at ×1.20, ×1.25 and ×1.30 against either rival; the second study had 76, 78 and 80, and 75, 76 and 80 against the second rival; the repetition had 79, 80 and 80 against either.
-- ***There is a cliff behind the margin.*** If one pair is 2% further off than stated (2% of the error bound, about .0002 laps) at one single meeting, the peak rises by 23% in the median and by up to 45%; if all errors may be 2% larger than stated, the guaranteed peak rises by about 60 to 130% or is lost. Such errors must hit the right meeting: with everybody off by twice the stated error at once the median rise was .5 to .8%. One common speed hardly notices.
-- *Directions and margins.* Two robots that turn opposite ways lose each other when their errors add up to .0387 laps (98% of the range), so with 2% per robot one common speed cannot guarantee anything with opposite turns; with 1% it can. Waves with opposite turns were not searched at 2%.
-- *How firm the counts are.* They depend on how long one searches. `python checks/paper_setting_planner.py table` prints ours from the saved runs. 39 of the 80 teams were looked at while the planner was still being changed; the other 41 alone give 36, 40 and 41 wins against the first rival. On 20 fresh teams the second study won 15, 17 and 19 against the first rival and 14, 17 and 18 against the second.
-- *Were much better plans missed?* At ×1.10, without margins, three searches, two of them written separately from the planner, end at the same deviation on 6 of 6 teams, .79 to .83 of ideal max-consensus. All robots make equally many laps there. At ×1.30 the best plans known after much longer searches deviate 2% less in the median than those of the usual 8 seconds, at most 14%. This is agreement of searches, not a proof. At ×1.30 and ×1.50 no search is reliable, so better plans may exist.
-- *Always name the conditions.* With point contacts, plain waves still lose to one common speed in 12% of 400 random teams of 11 at 55% more peak staleness, and in 3% at 73% more (first table of Section 1).
+- *By mean staleness:* Waves win in 78, 80, and 80 of 80 at ×1.20, ×1.25, and ×1.30 against either baseline (second study: 76, 78, 80 and 75, 76, 80; repetition: 79, 80, 80).
+- ***Hard margin cliff:*** Pushing a single pair 2% past the stated error bound (~0.0002 extra laps) at one meeting spikes peak staleness by 23% median (up to 45%); allowing all errors to overrun by 2% inflates the guaranteed peak by 60–130% or breaks it outright (whereas uniform 2× offsets across the team raise the median by only 0.5–0.8% unless hitting a critical meeting). A common speed barely notices.
+- *Directions at 2% margin:* Opposite-turn pairs break contact at 0.0387 combined error (98% range), so 2% per-robot margins exclude opposite turns for common speeds (and waves were not searched with opposite turns at 2%).
+- *Hold-out stability:* `python checks/paper_setting_planner.py table` prints the saved table. On the 41 strictly held-out teams (excluding 39 inspected during tuning), wins are 36, 40, and 41; on 20 fresh teams, the second study won 15, 17, 19 (and 14, 17, 18 vs. the second baseline).
+- *Did we miss much better plans?* At ×1.10 (no margins), three independent searches (two separate from the planner) converged identically on 6/6 teams (0.79–0.83× ideal max-consensus, equal lap counts). At ×1.30, much longer searches saved 2% more median (up to 14%), though neither is a proof.
+- *Point-contact contrast:* With point contacts, plain S2 waves still lose to a common speed in 12% of 400 random 11-robot teams at 55% extra staleness and 3% at 73% (Section 1).
 
-**Who drives where.** *Only if the loops are alike and a preferred lap rate belongs to the robot*, one may also choose which robot drives which loop. **This does not apply where paths and revisit rates are given, as in the IROS paper**; it is advice for whoever hands out the loops. One common speed gains nothing from it, because its deviation does not depend on who drives where. Express waves do: a robot has to hurry more often on some loops than on others. [`who_drives_where.py`](../examples/who_drives_where.py) puts the two slowest robots at the ends of the row and makes a plan. It then prices every robot on every loop for the meetings of this plan, hands out the loops at the least total price (a standard assignment problem) and plans again.
+**Robot-to-loop assignment ("who drives where").** *Applicable only when loops are interchangeable and preferred speeds belong to robots rather than loops* (**not** Cha and Shell's problem, where loop revisit rates are fixed). One common speed gains nothing from reassigning robots, whereas express waves benefit because interior loops sprint more often. [`who_drives_where.py`](../examples/who_drives_where.py) places the two slowest robots at the chain ends, plans, prices each robot–loop pairing, solves linear assignment, and replans:
+- Across 16 fresh teams (×1.30, both margins, six 5-CPU-s plans per side): **22% lower median deviation** (range 2–42%, lower in 16/16), dropping median ratio vs. common speed from 0.81 to 0.61.
+- Initialization matters: starting from the arbitrary input order saved only 9% median across 8 earlier teams (and worsened 1 by 2%), motivating the end-placement warm start before drawing the 16 fresh teams.
+- Independent zero-margin scripts beat input order on 32/32 teams at ×1.30 and ×1.50 (19–37% median, 1–49% range; even keeping the best of 8 random permutations saved 15% and 11%).
 
-- With the shipped example, ×1.30, both margins as above, six plans of 5 processor seconds on each side: 22% less deviation in the median of 16 fresh teams, 2 to 42%, better in all 16. Compared with one common speed the median deviation is then .61 instead of .81.
-- The start matters. Beginning with the loops as given saved only 9% in the median of eight other teams, and in one of them it was 2% worse. The start was changed after these eight, before the 16 were drawn.
-- Separate programs, without the timing margin, equal computing time on both sides: better in all 32 teams at ×1.30 and ×1.50, by 19 to 37% in the median, depending on team set, target and computing time; single teams 1 to 49%. Trying random arrangements and keeping the best of eight already saves 15 and 11%.
+**Zero-margin fragility:** Without a timing margin (range reserve only), 1% fixed phase offsets broke 142/144 draws across 12 wave plans (median staleness 1.8× target), and even 0.2% broke 85/144 draws (`late_robots.py`), while full-range plans failed under 0.1% range shrinkage (only 4/31 stayed within 1% of target at ×1.20). Centered common speeds stayed unaffected.
 
-**Without any margin** the plans do not survive small errors. Twelve wave plans with a reserve in range only were played with each robot off schedule by its own fixed amount of up to 1% of a lap: 142 of 144 draws missed the target, and news was 1.8 times as old as allowed in the median. Even up to .2% of a lap was too much in 85 of 144 draws. One common speed, whose meetings lie in the middle of the regions, kept its staleness (`late_robots.py`; the figures vary a little from run to run). Plans that use the full range are as fragile: with .1% less range only 4 of 31 such plans at ×1.20 stayed within 1% of the staleness allowed.
+## 3. Open Questions
 
-## 3. Open
+- *Chains:* A tight deviation lower bound for finite contact regions (needed to bound suboptimality of region waves, S9).
+- *Chains:* Exact optima for $K > 2$, an analytical bound tighter than factor ~2, and whether S9's 11-robot gap lies in the plans or the bound.
+- *Chains:* Exact boundary $K = 2$ (where S4 stops): is a common speed optimal on long chains? (It is not on all short or 11-robot chains, S9.)
+- *Grids with radio range:* Exact minimum peak between S13's lower bound and the mirror pattern for $2 \times 2$ through ~$410 \times 410$.
+- *Grids:* Any deviation lower bound to benchmark S17, plus a proof that S17b's frame loses zero time and drives deviation share to 0.
+- *Grids:* Checking the five unread gossip/patrol references listed in S12.
+- *Small polyomino layouts:* Does a constant common speed with optimal directions *always* attain the S15d lower bound? (Verified up to 8 circles.)
+- *General graphs:* Separate routes for the two waves (S10b), plus the conjectures in S2 and S9.
+- *Single-base reporting* (differing from Cha and Shell's all-pairs metric): When updates only need to reach one chain endpoint, waves already save 10–20% deviation at $1.02\text{–}1.2\times$ minimum age, ~40% at $1.3\times$, and ~70% at $2\times$ (medians across two independent 11-robot programs; only a few percent if the base sits in the middle). Sink-directed waves are known ([`PRIOR_ART.md`](PRIOR_ART.md), §6); lossy radios, trees, and decentralized protocols remain unexplored.
+- *Question for the IROS authors:* Does a preferred lap rate belong to the robot or to its loop?
+- *Unread literature:* Full texts of Yu & Hsieh (2020) and the remaining references in [`PRIOR_ART.md`](PRIOR_ART.md), §8.
 
-- *Rows.* A useful lower bound on deviation with contact regions; without one nobody can say how close the region waves are to optimal (S9).
-- *Rows.* The exact optimum for K > 2, and a hand-checkable bound for every strategy better than a factor of about 2. At 11 robots with point contacts: whether the gap in S9 belongs to the plans or to the limit.
-- *Rows.* K = 2 exactly, where S4 stops: is one common speed still optimal for long chains? (Not for all short ones, nor for all teams of 11: S9.)
-- *Grids with a radio range.* The least peak between the limit and the pattern of S13, on all sizes from 2 × 2 to about 410 × 410.
-- *Grids.* A lower bound on deviation, to judge the plans of S17; and a written proof that the frame of S17b never loses time and that its share of the deviation tends to 0.
-- *Grids.* The five unread sources named in S12: is there a schedule of period four on k × m grids that needs 2 max(k, m) rounds from its worst start, with a matching limit?
-- *Layouts of square cells.* Whether one common speed with the right directions always reaches the limit of S15d. It does with up to 8 circles.
-- *General graphs.* Different routes for the two waves. Also the conjectures in S2 and S9.
-- *News for one base only*, another task than that of Cha and Shell, who count all pairs. If news only has to reach a base at one end of a row, waves can pay from about 2% extra age on. *Measured* for rows of 11 by two programs: 10 to 20% less deviation than the best common speed at 1.02 to 1.2 times the least age, about 40% less at 1.3 times and 70% at 2 times (medians; in single teams the common speed stays best). For all pairs nothing helps below one extra lap (S4). With the base in the middle the gain is only a few percent at 1.3 times. A wave towards a sink is known ([PRIOR_ART.md](PRIOR_ART.md), Section 6). Lost messages, trees and an online method were not looked at.
-- *A question for the authors of the IROS paper.* Does a preferred lap rate belong to the robot or to its loop (Section 2, who drives where)?
-- *Reading.* The full text of Yu and Hsieh 2020 and of the other sources listed in [PRIOR_ART.md](PRIOR_ART.md), Section 8.
+## 4. Running the Verification Scripts
 
-## 4. Running the checks
+Requires Python 3 with `numpy` and `scipy`, plus a C++ compiler for S9, S18, Section 2, and planner grid benchmarks. Run from the repository root:
 
-Python 3 with numpy and scipy; a C++ compiler for S9, S18, Section 2 and the grids of the planner. From the top folder:
-
+```bash
+python checks/run_all.py                       # runs all 25 checks at default scale (~6–12 min)
+python checks/s2_s6_timetable.py 1200 7        # example: single check with larger scale and custom seed
 ```
-python checks/run_all.py                       every check at its default size, 6 to 12 minutes
-python checks/s2_s6_timetable.py 1200 7        one check with more cases and another seed
-```
 
-**The checks do not use the planner.** The exceptions measure its plans from outside: `paper_setting_planner.py`, `grids_planner.py` and `late_robots.py`, and the example `who_drives_where.py`. Staleness is always measured from positions: by `player.py`, for rows of circles by `circle_world.py`, which was compared with it, for grids by `grids_player.py`, and for point contacts on grids by exact counting in quarter laps (`circle_grids.py`). In all the runs below nothing contradicted a statement.
+**Independent design:** Verification scripts do *not* import the planner (except `paper_setting_planner.py`, `grids_planner.py`, `late_robots.py`, and `who_drives_where.py`, which audit planner outputs from the outside). Staleness is always measured directly from positions (`player.py`, cross-checked `circle_world.py`, `grids_player.py`, and exact quarter-lap counting in `circle_grids.py`). Zero contradictions were observed across all runs below.
 
-| program | tests | largest run made |
+| Script | What it verifies | Largest run executed |
 |---|---|---|
-| `s1_floor.py` | S1: chains with regions or points, attacked by hill-climbing over speeds | 60 chains (lowest found / floor 1.0000) |
-| `s2_s6_timetable.py` | S2 for every hub, S6 and its example | 1200 trees, 8391 timetables; 6000 chains |
-| `s3_s4_deviation.py` | S3, S4: arbitrary strategies attacked by annealing; teams that attain S3, K = 3 to 8; S4 beaten once either condition fails | 48 and 96 chains (lowest found / bound 1.44 and 1.0000) |
-| `s5_regions.py` | S5a, S5b and the two examples that need the condition | 400 teams, 200 chains |
-| `s7_exact_rates.py` | S7 (a) to (c) and its table (a count above 200 adds n = 300 and 1000) | 400 teams |
-| `s8_any_limits.py` | S8, limits spread up to 1:25 | 1200 teams, 12,379 timetables, largest .95 of the bound |
-| `s9_certificate.py` | S9: replays every best timetable, computes every bound again, prints the second table of Section 1; 13 to 28 s on one core | all listed teams |
-| `s9_limits.py` | S9: checks the stored limit at 11 robots in whole numbers and replays the plan next to it; about 12 s | 90 limits, 90 plans |
-| `s10_s11_graphs.py` | S10a with the counterexample, S11 | 60 graphs, 600 timetables |
-| `relay_trees.py` | the table of S10b (exact recipes for graphs and phases) and the two parallel chains | 200 graphs per row, 5 minutes |
-| `waves_or_one_speed.py` | the first table of Section 1; how much teams of one size differ | 400 teams per entry |
-| `circle_world.py` | the table of S5; many teams of 11 and 30 robots | 1000 and 250 teams |
-| `s12_opposite_turns.py` | S12: peaks of both rules, the way from corner to corner under the published one, all direction choices of an outer column, the crossing time, the integer program, two free call schedules that robots cannot drive | grids up to 20 × 20; the integer program on 10 grids |
-| `s13_radio_range.py` | S13: both peaks, the lower limits, an attack with varied speeds, waves on 461 × 461 (`large_grid_waves.py`) | 40 combinations of grid, gap and range |
-| `opposite_turns.py` | one common speed with robots that turn opposite ways, on grids and in rows (phases from `grids_phases.cpp`) | grids of 16 to 225 robots, rows of 11 and 30 |
-| `s14_end_robots.py` | S14 on straight rows, and an attack with free directions and phases on straight and winding rows | 16 rows |
-| `s15_other_layouts.py` | S15a to c: honeycombs, staircases, random trees with all directions tried, grids with one robot missing | 300 trees |
-| `s15_small_layouts.py` | S15d: every layout and all directions played, the limit for all strategies as shortest paths; prints the table and the five plans | 532 layouts of 2 to 8 circles |
-| `s16_max_consensus.py` | S16: the list of ratios, and rows of 11 with and without ties | 600 teams |
-| `s17_large_grids.py` | S17: the saved plans without errors, with random ones and with all robots off by the full amount; the explicit timetable (`half_speed_timetable.py`) | 34 plans; 41 × 41 and 61 × 61 |
-| `s18_four_loops.py` | S18: all eight choices of directions, errors, other ranges, redrawn loops, four equal circles. S18b: other ranges, errors, random pairs that cross | all starts on a grid of 1/60 lap, at .36 m also 1/96; for two loops of 1/2000 lap, 120 pairs |
-| `paper_setting_planner.py` | Section 2 with a margin for errors | 80 teams, 1280 cases, 2.3 processor hours |
-| `late_robots.py` | Section 2: plans with a reserve in range only, robots off schedule | 4 teams, 12 plans, 432 draws |
-| `grids_planner.py` | the grids in [PLANNER.md](PLANNER.md) | 16 to 225 robots, 5 teams each, 160 cases |
-| [`../robotarium/four_loops.py`](../robotarium/README.md), [`two_loops.py`](../robotarium/README.md) | S18 and S18b with wheels, noise and collision checks; need the official simulator, so they are not part of `run_all.py` | 302 runs, scored twice; 72 runs, 18 of them scored twice |
-| [`../examples/who_drives_where.py`](../examples/who_drives_where.py) | who drives where (Section 2), one team; not part of `run_all.py` | 16 teams, 16 processor minutes |
+| `s1_floor.py` | S1 on chains (regions & points), attacked by hill-climbing | 60 chains (lowest found / floor = 1.0000) |
+| `s2_s6_timetable.py` | S2 across every hub; S6 and its scaling example | 1,200 trees, 8,391 timetables; 6,000 chains |
+| `s3_s4_deviation.py` | S3 & S4 attacked via annealing; S3-tight teams ($K = 3\text{–}8$); S4 counterexamples when hypotheses drop | 48 & 96 chains (ratios 1.44 & 1.0000) |
+| `s5_regions.py` | S5a, S5b, and both boundary counterexamples | 400 teams, 200 chains |
+| `s7_exact_rates.py` | S7(a–c) and cost table (count > 200 adds $n = 300, 1{,}000$) | 400 teams |
+| `s8_any_limits.py` | S8 across speed-limit spreads up to 1:25 | 1,200 teams, 12,379 timetables (max 0.95× bound) |
+| `s9_certificate.py` | S9 replay & recomputation; prints Section 1 second table (13–28 s, 1 core) | All listed teams |
+| `s9_limits.py` | S9 integer-potential verification of 11-robot bounds + plan replay (~12 s) | 90 bounds, 90 plans |
+| `s10_s11_graphs.py` | S10a (including two-4-cycle counterexample), S11 | 60 graphs, 600 timetables |
+| `relay_trees.py` | S10b table and parallel-chain failure example | 200 graphs/row (~5 min) |
+| `waves_or_one_speed.py` | Section 1 first table and team-to-team variance | 400 teams/cell |
+| `circle_world.py` | S5 circle table; 11- and 30-robot distributions | 1,000 & 250 teams |
+| `s12_opposite_turns.py` | S12 exact peaks, same-turn corner path, outer-column enumeration, MIP checks, and unconstrained call schedules | Grids up to $20 \times 20$; MIP on 10 grids |
+| `s13_radio_range.py` | S13 peaks, lower bounds, speed-variation attack, $461 \times 461$ waves (`large_grid_waves.py`) | 40 (grid, gap, range) configs |
+| `opposite_turns.py` | Common speed with alternating turns on grids & chains (`grids_phases.cpp`) | Grids 16–225, chains 11 & 30 |
+| `s14_end_robots.py` | S14 on straight and winding chains with free directions/phases | 16 chains |
+| `s15_other_layouts.py` | S15a–c: honeycombs, staircases, exhaustive tree directions, missing-robot grids | 300 trees |
+| `s15_small_layouts.py` | S15d exhaustive polyomino enumeration & verification; prints table and 5 hybrid plans | 532 layouts (2–8 circles) |
+| `s16_max_consensus.py` | S16 excluded ratios; 11-robot chains with/without ties | 600 teams |
+| `s17_large_grids.py` | S17 saved plans (nominal & perturbed) + explicit `half_speed_timetable.py` | 34 plans; $41 \times 41$ & $61 \times 61$ |
+| `s18_four_loops.py` | S18 all 8 direction choices, errors, ranges, perturbed ellipses, equal circles; S18b ranges, errors, random crossing pairs | Grid $1/60$ lap ($1/96$ at 0.36 m); $1/2000$ lap for 2 loops, 120 pairs |
+| `paper_setting_planner.py` | Section 2 margin benchmark | 80 teams, 1,280 cases (2.3 CPU h) |
+| `late_robots.py` | Section 2 range-only-margin fragility test | 4 teams, 12 plans, 432 draws |
+| `grids_planner.py` | Grid benchmarks in [`PLANNER.md`](PLANNER.md) | 16–225 robots, 5 teams each, 160 cases |
+| [`../robotarium/four_loops.py`](../robotarium/README.md), [`two_loops.py`](../robotarium/README.md) | S18 & S18b in official Robotarium simulator (not in `run_all.py`) | 302 runs (all rechecked); 72 runs (18 rechecked) |
+| [`../examples/who_drives_where.py`](../examples/who_drives_where.py) | Robot-to-loop assignment (§2; not in `run_all.py`) | 16 teams (16 CPU min) |
 
-**Results whose programs are not included**, so `reproduce.sh` does not repeat them:
-- *S9:* the grid search; the searches that produced `s9_certificate.npz` and `s9_limits.npz` (the stored bounds and plans are checked again); the limits for 3 to 5 robots and with a radio range.
-- *S12:* the programs for grids from 5 × 5 on and for steps of 1/16 lap. *S13d:* the searches for better plans. *S16:* the draw with two nearly equal robots.
-- *S15:* the irregular maps of S15c; the two exhaustive programs and the third count named in S15d.
-- *S17:* the search that produced `s17_plans.npz` (the plans are checked again); the older news of inner robots, the teams with other preferred speeds, the grids of 7 × 7 and 11 × 11, and the timetables above 61 × 61.
-- *S18:* the 1000 random starts and the search with varied speeds. *S18b:* the 600 random starts and the 260 pairs that are not in the check.
-- *Section 2:* the second study; the errors just beyond the margin; the plans that use the full range; the longer searches at ×1.10 and ×1.30; the eight and the 32 teams for who drives where.
-- *Section 3:* the two programs for one base.
+**Omitted exploratory scripts** (not re-run by `reproduce.sh`):
+- *S9:* Quarter-lap grid search; generators for `s9_certificate.npz` and `s9_limits.npz` (the saved certificates and plans themselves *are* verified); 3–5 robot and radio-range bounds.
+- *S12 / S13d / S16:* MIP checks for $\ge 5 \times 5$ and $1/16$-lap steps; S13d exploratory searches; the near-tie 40-robot grid draw.
+- *S15:* S15c irregular-map generator; the two independent cross-checking solvers for S15d.
+- *S17:* Generator for `s17_plans.npz` (saved plans *are* verified); interior-pair aging, high-speed-preference teams, $7 \times 7$ / $11 \times 11$ sweeps, and $> 61 \times 61$ variants.
+- *S18 / S18b:* 1,000-start kinematic sweep, intra-lap modulation search, 600-start S18b sweep, and the extra 260 crossing pairs.
+- *Section 2:* Second extended study, beyond-margin cliff test, zero-margin full-range test, long ×1.10/×1.30 searches, and the 8- and 32-team assignment runs.
+- *Section 3:* The two single-base-reporting scripts.

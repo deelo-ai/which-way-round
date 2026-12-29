@@ -1,36 +1,36 @@
-# The event-driven simulator and the family calibrated to the IROS paper
+# Event-Driven Simulator and Calibration to IROS 2026
 
-What this is for: to run the consensus rules and role-based accommodation of J. Cha and D. A. Shell (*Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets*, IROS 2026), or your own rule or timetable, on any closed curves with a real radio range, and to see how close our model comes to the IROS paper's figures. How to call it is in [section 8](#8-using-it). The leaderless protocol runs in a second simulator and has its own document, [PROTOCOL.md](PROTOCOL.md).
+This simulator lets you evaluate Cha and Shell's consensus rules and role-based accommodation (*Planning and Execution for Multi-robot Cyclic Rendezvous via Graphs of Convex Sets*, IROS 2026) — or any custom rule or timetable — on arbitrary closed loops with a true geometric communication range, and inspect how closely our model reproduces the IROS paper's figures. See [Section 8](#8-using-the-simulator) for usage. The decentralized express-wave protocol runs in a separate fixed-step simulator documented in [`PROTOCOL.md`](PROTOCOL.md).
 
-We had the IROS paper, not its code or data. Everything called max-consensus, average-consensus or role-based here is **our re-implementation**.
+Because we worked solely from the published paper without access to the authors' code or data, every implementation of max-consensus, average-consensus, and role-based accommodation here is **our own re-implementation**.
 
-*Staleness* = age of the oldest news any robot has of any other. *Deviation* = sum over the robots of |speed - preferred speed|. Units: minutes and laps/min; frequencies and deviations are printed in mHz (1 mHz = .06 laps/min). **[measured]** = counted in runs, **[proved]** = argued in the text, **[inferred]** = our reading of the IROS paper. Most tables are excerpts; all rows are in [ALL_TABLES.md](ALL_TABLES.md).
+**Conventions.** *Staleness* is the age of the oldest update any robot holds about any other; *deviation* is $\sum_i |\text{speed}_i - \text{preferred speed}_i|$. Simulations use minutes and laps/min, while frequencies and deviations are displayed in mHz ($1\text{ mHz} = 0.06\text{ laps/min}$). Tags: **[measured]** = observed in simulation, **[proved]** = established analytically, **[inferred]** = deduced from the published paper. Tables below are excerpts; full tables live in [`ALL_TABLES.md`](ALL_TABLES.md).
 
-## 1. What is simulated
+## 1. What Is Simulated
 
-Each robot drives on its own closed loop (circle, ellipse, figure eight, any Lissajous curve). It exchanges news with another robot exactly while their distance is at most the radio range. Contacts and news come from the positions, never from what a planner intended.
+Each robot patrols a closed curve (circle, ellipse, figure-eight, or arbitrary Lissajous curve) and exchanges all known information instantaneously with another robot whenever their Euclidean distance is at most the radio range. Meetings and updates are computed purely from geometric positions, never assumed from a planner's intentions.
 
-* **Contacts.** Phases are piecewise linear in time. With D the difference of two positions, g = |D| and |D''| <= a, g + g'h - a h^2/2 <= |D(t+h)| <= g + g'h + (a + |D'|^2/g) h^2/2 **[proved]**. Stepping to the root of these bounds cannot jump over a contact or a separation, whatever the shape of the contact region (tolerance 1e-9 of the range).
-* **Staleness** is an exact sawtooth of slope 1. Pairs that have never communicated count from t = 0. Robots linked by live contacts share at once.
-* **Deviation.** The IROS paper measures from the speed at t = 0, which for its robots is the preferred one.
+- **Exact contact detection.** Phases evolve piecewise linearly in time. Writing $D$ for the inter-robot displacement, $g = \|D\|$, and $\|D''\| \le a$, we have $g + g'h - \frac{1}{2}ah^2 \le \|D(t+h)\| \le g + g'h + \frac{1}{2}(a + \|D'\|^2/g)h^2$ **[proved]**. Stepping to the roots of these bounds guarantees no entry into or exit from radio range is ever skipped, regardless of contact-region geometry (tolerance $10^{-9}$ of the range).
+- **Exact staleness.** Staleness follows an exact unit-slope sawtooth; pairs that have never communicated count from $t = 0$. Robots linked simultaneously via active contacts share updates transitively and instantaneously.
+- **Deviation.** Following the IROS paper, deviation is measured from each robot's speed at $t = 0$ (which equals its preferred speed).
 
-Checks in `tests/test_simulator.py`: more than 500 contact instants against root finding; grazing contacts down to 1e-7; 21 runs on 7 kinds of graph against `measure_positions`, separate code that sees sampled positions only; the staleness and deviation of wave timetables against their formulas; agreement with the protocol simulator, which shares no code.
+Verification in `tests/test_simulator.py`: over 500 contact instants checked against root-finding; grazing contacts resolved down to $10^{-7}$; 21 runs across 7 graph topologies cross-checked against `measure_positions` (independent sampled-position code); wave staleness and deviation verified against closed-form formulas; and cross-agreement confirmed against the separate protocol simulator (which shares no code).
 
-## 2. What can be read off the published figures
+## 2. Facts Inferred from the Published Figures
 
-| fact | evidence |
+| Observation | Evidence |
 |---|---|
-| the time axis of Fig. 8 labelled "(s)" is in minutes | the staleness curves rise with slope 1 against an axis in minutes; the lap times of Fig. 7 fit only this [measured] |
-| preferred frequencies lie on a 0.0001 Hz grid | ten times the max-consensus deviation curve is always a whole number of 0.0001 Hz [measured from the vector art] |
-| role-based plans repeat every 10,000 s or a divisor of it | staleness, deviation and fairness repeat every 500 min to the last printed digit [measured] |
-| **pairs that have never communicated are left out of the plotted staleness** | the 10-run mean is 2.2 to 2.7 min at t = 5 min; counting such pairs from t = 0 would give exactly 5 [measured; the cause is inferred] |
-| the loops of Fig. 7 are equal circles that touch; initial phases to about .005 | the raster image; the direction of travel is not visible |
+| Fig. 8's horizontal axis (labelled "(s)") is actually in minutes | Staleness curves rise with unit slope against minutes, and Fig. 7's lap times match only minutes **[measured]** |
+| Preferred frequencies lie on a 0.0001 Hz grid | Ten times the max-consensus deviation curve is always an integer multiple of 0.0001 Hz **[measured from vector art]** |
+| Role-based schedules repeat every 10,000 s (or a divisor) | Staleness, deviation, and fairness repeat identically every 500 min to the last printed digit **[measured]** |
+| **Pairs that have never communicated are excluded from plotted staleness** | The 10-run mean at $t = 5$ min is 2.2–2.7 min; counting uncommunicated pairs from $t = 0$ would force it to be exactly 5 **[measured; cause inferred]** |
+| Fig. 7's loops are tangent unit circles (initial phases within ~0.005) | Measured from raster art (travel directions are not depicted) |
 
-**Fitted, i.e. chosen because they match:** frequencies uniform on {.0004, ..., .0015} Hz, range .25 loop radii, for role-based the weight of squared advances (.3), the neighbour penalty (.3), no sub-sampling, and the speed of the virtual nominal robot. **Assumed:** independent frequencies and phases, all robots turning the same way, limits [.0004, .0015] Hz for everybody. A range between .15 and .4 fits about equally well. This is a statistical match, not their data. `../expresswaves_online/data/fig8_*.csv` holds the published curves as read from the vector art.
+**Fitted parameters** (chosen to match Fig. 8): preferred frequencies uniform on $\{0.0004, \dots, 0.0015\}\text{ Hz}$, radio range $0.25$ loop radii, and for role-based couriers: squared-advance weight 0.3, neighbour penalty 0.3, no sub-sampling, and virtual nominal robot speed. **Assumed:** independent frequencies and initial phases, all robots travelling in the same direction, and uniform speed limits $[0.0004, 0.0015]\text{ Hz}$ (ranges from 0.15 to 0.40 fit comparably well). This is a statistical calibration rather than the authors' exact dataset. Digitized curves from Fig. 8's vector art are stored in `../expresswaves_online/data/fig8_*.csv`.
 
-## 3. How well the family matches Fig. 8
+## 3. Calibration Fit to Figure 8
 
-Staleness, deviation and Jain's index were targets of the fit; the time to the effective state was not. Batches of ten runs, with the IROS paper's rule of leaving out runs whose plotted staleness diverges.
+Staleness, deviation, and Jain's fairness index were calibration targets; time to reach the effective state was not. Results reflect 10-run batches applying the IROS paper's convention of excluding runs whose plotted staleness diverges.
 
 <!-- table fig8
 rows: (runs of 10|staleness as plotted|deviation|Jain|effective)
@@ -58,15 +58,15 @@ rows: (runs of 10|staleness as plotted|deviation|Jain|effective)
 
 <!-- end -->
 
-All published values lie inside the band of our 10-run batches except the fairness of max-consensus, just above it. The runs we keep of ten are somewhat few for the two consensus rules, and our deviations for average and role-based are on the high side. `ew-online figure fig8.png` draws whole curves:
+All published metrics fall within our 10-run batch intervals except max-consensus fairness, which sits just above. Our batches keep slightly fewer runs out of 10 for the consensus rules, and our deviations for average-consensus and role-based accommodation run slightly higher. Run `ew-online figure fig8.png` to plot full trajectories:
 
 ![Fig. 8 of the IROS paper, read from its vector art, and our re-implementation: staleness, deviation and fairness over time](fig8.png)
 
-**Known mismatch.** The IROS paper says that its reported role-based runs used an edge-length limit and per-neighbour sub-sampling. Our match uses neither. An edge-length limit of 40 minutes changes little. With half of the possible meetings left out our staleness as plotted rises from 127 to 174 minutes, against 130 published ([table](ALL_TABLES.md#role-settings)). So either the authors' reduction discards very little, or something else in our courier differs from theirs. In place of the graph of convex sets we use a dynamic programme over the possible meetings with convex refinement. On 20 instances (2 to 170 possible meetings) its cost was at most .06% above a certified lower bound; that solver is not included.
+**Known discrepancy.** The IROS paper notes that its role-based experiments used an edge-length limit and per-neighbour sub-sampling, whereas our calibrated match uses neither. Adding a 40-minute edge-length limit changes little, but sub-sampling away half of the candidate meetings raises plotted staleness from 127 to 174 min (vs. 130 published; [table](ALL_TABLES.md#role-settings)). Thus either the authors' sub-sampling prunes very few meetings, or another detail of our courier implementation differs. In place of GCS, our courier solver uses a dynamic program over candidate meetings with convex refinement; on 20 test instances (2–170 candidate meetings), its cost came within 0.06% of a certified lower bound (solver omitted).
 
-## 4. Teams that never connect, and why
+## 4. Teams That Never Connect, and Why
 
-**With the published rules many teams of our model never connect everybody**, and the plotted metric does not show it: such runs even look fresher. We cannot know what the authors' ten runs did.
+**Under the published consensus rules, many teams in our model never fully connect** — and the plotted metric hides these splits, even making split teams look fresher. We cannot tell whether the authors' ten runs experienced this.
 
 <!-- table ties -->
 
@@ -82,7 +82,7 @@ Ten connected runs out of ten have probability 0.015 in this model; ten normal-l
 
 <!-- end -->
 
-Two robots that tie for the fastest speed end up equally fast and out of phase for ever. Small-integer ratios of frequencies on the grid can also miss the contact region for ever. Taking the frequencies off the grid removes this, also on long chains, at the price of a long wait. The few teams with continuous frequencies that the table counts as not connected after 6000 minutes are late, not separated: without errors and without such ties and ratios the published rule connects every team in the end ([PROTOCOL.md](PROTOCOL.md#when-the-published-rule-is-safe), section 5).
+When two robots tie for the fastest preferred speed, they can stay permanently out of phase and never meet. Small-integer frequency ratios on the discrete grid can likewise miss the contact window forever. Drawing continuous frequencies removes both obstructions even on long chains, though convergence can take longer. The small fraction of continuous-frequency teams marked disconnected at 6,000 min are merely slow to converge rather than permanently split: without noise, ties, or excluded ratios, published max-consensus is guaranteed to connect every team eventually ([`PROTOCOL.md`](PROTOCOL.md#when-published-max-consensus-is-safe), §5).
 
 <!-- table long-chains -->
 
@@ -97,11 +97,11 @@ Two robots that tie for the fastest speed end up equally fast and out of phase f
 
 <!-- end -->
 
-**Our repair** needs four local additions (`../expresswaves_online/cpp/rules.hpp`, standalone in [`../examples/repaired_consensus.py`](../examples/repaired_consensus.py)): a random lowering of the entry speed by 0 to 6%, a phase trim (whoever was ahead at the last meeting drives slower by half its lead per lap), a common cap, and a phase schedule held modulo whole laps. It is the strongest simple rule we could build, and the one the waves are compared with.
+**Our repair** adds four local mechanisms (`../expresswaves_online/cpp/rules.hpp`, standalone Python in [`../examples/repaired_consensus.py`](../examples/repaired_consensus.py)): (1) a random 0–6% initial lowering of entry speed, (2) a pairwise phase trim (the leading robot slows by half its lead per lap after a meeting), (3) a shared speed cap, and (4) phase-schedule memory modulo whole laps. It is the strongest simple baseline we built and serves as the primary benchmark against express waves.
 
-## 5. Steady state on the calibrated family, 200 teams
+## 5. Steady State on the Calibrated Family (200 Teams)
 
-Waves and common speeds are timed centrally here: perfect phases at t = 0, shared clock, known team. The other rows are decentralised rules started from random phases. For a fair online comparison see [PROTOCOL.md](PROTOCOL.md).
+Express waves and common-speed rows below are centrally timed (ideal initial phases at $t = 0$, shared clock, full team knowledge). The remaining rows are decentralized rules initialized from random phases. For an apples-to-apples decentralized comparison, see [`PROTOCOL.md`](PROTOCOL.md).
 
 <!-- table steady
 rows: ^\s*\| .*(consensus|role-based|repaired|K=[2-6]|(1\.50|1\.20|0\.90) mHz).* \| [01]\.\d\d \| 
@@ -147,13 +147,13 @@ Waves against one common speed that is exactly as stale (its staleness goes as 1
 
 <!-- end -->
 
-* **K = 1 is no wave gain.** It is one common speed for everybody, i.e. max-consensus with ideal phases, and max-consensus slowed down once a reserve is kept.
-* **At 11 robots: for a little less deviation slow everybody down; K = 2 is worse than that, K = 3 about a tie, from K = 4 on waves are the better trade in most teams** (at the same mean staleness in 86%, at the same peak in 78%). They cost about 35% more mean and 55% more peak staleness at K = 4 than the freshest timetable.
-* Waves with K >= 2 practically never beat max-consensus on both metrics: max-consensus is fresher. Role-based accommodation they beat on both in 36% of the teams with K = 4 and in 94% with K = 8, counting the teams in which it connects everybody ([table](ALL_TABLES.md#steady)).
+- **$K = 1$ is not a wave gain.** It simply assigns every robot one common speed (ideal max-consensus, or slowed max-consensus once a speed reserve is added).
+- **At 11 robots:** For small deviation reductions, slowing everyone down is best ($K = 2$ loses to slowing down, $K = 3$ roughly ties). From $K = 4$ onward, waves beat an equally stale common speed on most teams (86% by mean staleness, 78% by peak), trading ~35% higher mean and ~55% higher peak staleness at $K = 4$ relative to the freshest schedule.
+- Waves with $K \ge 2$ almost never beat max-consensus on both metrics simultaneously (max-consensus stays fresher). Against role-based accommodation (among teams where it connects), waves dominate on *both* metrics in 36% of teams at $K = 4$ and 94% at $K = 8$ ([table](ALL_TABLES.md#steady)).
 
-## 6. Faults
+## 6. Faults and Disturbances
 
-Every robot of every method holds its own phase schedule modulo whole laps (correction at most 30% of the speed) and never exceeds its limit; couriers re-aim every minute and may drop a lap. Without this the frequency rules would lose for a reason that has nothing to do with the comparison: see the rows "no phase memory". 60 teams, only those connected before the fault are counted. Waves: K = 4, timed centrally, without a speed reserve and with 5%.
+In every method below, each robot tracks its phase schedule modulo whole laps (up to 30% corrective speed adjustment) within its speed limits; couriers re-aim every minute and may drop a lap. Without phase memory, frequency-based consensus rules fail after any halt simply from losing phase alignment (see the `"no phase memory"` rows). Results cover 60 teams (counting only those connected prior to the fault), comparing centrally timed $K = 4$ waves (0% and 5% reserve) against consensus baselines.
 
 <!-- table faults
 rows: (halt, radio on \| 20\.0|no phase memory \| 5\.0|speed noise \| 0\.(02|1)|lost meetings \| 0\.2) \| (max-consensus|max repaired|max repaired, slowed to 0\.7|waves, 5% reserve) \||speed noise \| 0\.02 \| waves, no reserve
@@ -188,14 +188,14 @@ columns: 1 2 3 4 5 6 7 8
 
 <!-- end -->
 
-Halts of 5 minutes and halts with the radio off give the same picture as the halt of 20 minutes above.
+Five-minute halts and halts with radio disabled behave identically to the 20-minute halt above.
 
-* **With all repairs max-consensus is fresher than waves under every fault tested here.** What loses a team after a halt is the missing phase memory of the published rule, not synchronisation as such. Zero failures of 60 teams still allow a true rate of 5%, of 25 teams 11%.
-* **Waves keep their lower deviation under speed noise only with a speed reserve.** Without one, 2% noise raises it from 2.80 to 3.38 mHz, as much as max-consensus slowed to 0.7 of its speed (3.30). A robot that is late cannot catch up, because its timetable already uses the top speed; it gives up a whole lap instead. With 5% reserve the deviation stays at 2.54 to 2.70 mHz up to 10% noise, for 82 instead of 78 minutes of staleness without noise. At 10% noise these waves are staler than the slowed rule (105 against 90 minutes).
-* **Lost meetings hurt waves more**, with or without a reserve. With 5% lost, waves with 5% reserve become 33% staler, the repaired rule 14% and the slowed one 13%; with 20% lost, 118%, 61% and 60%. Here the couriers never drop a neighbour and never come by a second time; the protocol does both ([PROTOCOL.md](PROTOCOL.md), sections 3 and 7).
-* The factor 0.7 is one setting for all teams, and those teams are a little staler than the waves (89 against 82 minutes without noise). Comparisons at equal staleness, team by team, are in [PROTOCOL.md](PROTOCOL.md), section 6.
+- **With phase memory and our repairs, max-consensus stays fresher than waves across every fault tested here.** Post-halt failures of published max-consensus stem from missing phase memory rather than frequency synchronization itself. (Note: 0 failures out of 60 still permits a true failure rate up to ~5%; out of 25, up to ~11%.)
+- **Express waves require a speed reserve under speed noise.** With no reserve, 2% speed noise inflates wave deviation from 2.80 to 3.38 mHz (matching slowed max-consensus at 3.30 mHz), because a delayed robot already at top speed must drop a full lap instead of catching up. With a 5% reserve, deviation stays at 2.54–2.70 mHz up to 10% noise (costing 82 vs. 78 min noiseless staleness), though at 10% noise waves become staler than the slowed baseline (105 vs. 90 min).
+- **Lost meetings penalize waves more heavily** with or without a reserve: at 5% loss, staleness rises by 33% for waves (5% reserve) vs. 14% (repaired) and 13% (slowed); at 20% loss, by 118% vs. 61% and 60%. Here schedules never drop a neighbour or schedule retry encounters — both mechanisms are added in [`PROTOCOL.md`](PROTOCOL.md), §§3 and 7.
+- Note that the fixed 0.7 slowdown factor leaves slowed max-consensus slightly staler than waves in the noiseless baseline (89 vs. 82 min); exact team-by-team equal-staleness comparisons appear in [`PROTOCOL.md`](PROTOCOL.md), §6.
 
-## 7. Other graphs, own speed limits
+## 7. Other Topologies and Heterogeneous Speed Limits
 
 <!-- table graphs
 rows: \| (tree 11 |tree 11,|grid 3x4|random 30)
@@ -221,9 +221,9 @@ columns: 1 2 3 4 5 6 7
 
 <!-- end -->
 
-With own speed limits the consensus rules ask for speeds that some robot cannot drive, max-consensus in all runs, average-consensus in 97%. "Connected" also demands having settled by 6500 min, which average-consensus on 30 robots usually has not.
+When robots have individual speed caps, unconstrained consensus rules request infeasible speeds for at least one robot (100% of runs for max-consensus, 97% for average-consensus). Here *connected* also requires convergence by 6,500 min, which average-consensus rarely completes on 30 robots.
 
-## 8. Using it
+## 8. Using the Simulator
 
 ```python
 from expresswaves_online import instances
@@ -235,19 +235,19 @@ r = team.run(9000, "max", measure_from=6500)
 # r.staleness, r.staleness_peak, r.deviation, r.informed, ...
 r = team.run(9000, Repaired(slow=.9), measure_from=6500, phase_memory=True, noise_dt=1.)
 r = team.run(9000, Plan(knots, period), measure_from=3000, sample_dt=5.)
-# knots[i]: rows (time, unwrapped phase)
+# knots[i]: rows of (time, unwrapped phase)
 regions = contact_region(I["paths"][0], I["paths"][1], I["radius"])
-# what a planner needs to know
+# rendezvous region geometry needed by a planner
 ```
 
-* `r.informed` only says that every pair has communicated once. A later lock-out shows as a peak that grows with the horizon: test `r.staleness_peak` too.
-* `r.heard`, `r.heard_peak`: staleness as the IROS paper seems to plot it.
-* **Plans.** Robots aim at the next knot from where they really are. If a speed limit forbids it they drop or add a whole lap, else they drive at the limit. The first knots fix the phases at t = 0.
-* **Own rules.** Any object with some of `start(team)`, `contact(team, i, j)`, `parting(team, i, j)`, `timer(team, i, tag)`; see `../examples/repaired_consensus_in_simulator.py`. Touch only the robots named in the call: nothing enforces it.
-* **Faults.** `noise, noise_dt, noise_time, saturate, lost_meetings, switch_off, switch_on, slow`. A lost meeting stays lost until the two robots have parted; `r.n_failed` of `r.n_contacts` meetings were lost. Use `phase_memory=True, noise_dt=1., saturate=True` for all methods whenever you compare under faults.
-* **Metres.** Any unit of length and time will do. `path_info(path)["max_speed_per_lap"]` turns a limit in metres per second into laps per second.
-* **Positions only.** `positions` and `measure_positions` check any other planner or simulator.
+- **Connectivity check:** `r.informed` only verifies that every pair communicated *at least once*; a later disconnect appears as a growing peak, so inspect `r.staleness_peak` as well.
+- **Published-style metric:** `r.heard` and `r.heard_peak` compute staleness excluding pairs that have never communicated (matching Fig. 8's apparent convention).
+- **Executing plans:** Robots steer toward their next knot from their actual phase, dropping or adding a whole lap when speed limits prevent hitting it directly (initial knots set $t = 0$ phases).
+- **Custom rules:** Supply any object implementing a subset of `start(team)`, `contact(team, i, j)`, `parting(team, i, j)`, and `timer(team, i, tag)` (see `../examples/repaired_consensus_in_simulator.py`). By convention, inspect and modify only the robots passed to each callback.
+- **Fault injection:** Supported keyword arguments include `noise`, `noise_dt`, `noise_time`, `saturate`, `lost_meetings`, `switch_off`, `switch_on`, and `slow`. A dropped meeting stays dropped until the pair separates (`r.n_failed` out of `r.n_contacts`). Pass `phase_memory=True, noise_dt=1., saturate=True` consistently across all methods when benchmarking faults.
+- **Physical units:** Any consistent length and time units work; `path_info(path)["max_speed_per_lap"]` converts linear speed (m/s) into lap rate (laps/s).
+- **Independent scoring:** `positions` and `measure_positions` verify trajectories from any external planner or simulator using positions alone.
 
-## 9. Limits
+## 9. Limitations
 
-Not the authors' code, seeds or parameters. No message size or delay, no collisions, no dynamics. The news alone takes about 8 n^2 bytes for n robots. The repair of max-consensus is ours and is meant for loops with one contact arc per pair; a better simple rule may exist. Deviation is measured in lap rate, as in the IROS paper, not in metres per second.
+This is our own re-implementation without the authors' code, random seeds, or raw parameters. It omits packet size, transmission delay, collisions, and vehicle dynamics (propagating the full age matrix requires $\sim 8n^2$ bytes for $n$ robots). Our max-consensus repair targets loops with a single contact arc per neighbour pair; stronger local rules may exist. Following the IROS paper, deviation is measured in lap rate rather than linear speed (m/s).

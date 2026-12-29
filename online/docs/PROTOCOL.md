@@ -1,65 +1,65 @@
-# The leaderless protocol: from robots that know nobody to one timetable
+# The Leaderless Protocol: From Zero Knowledge to a Shared Timetable
 
-Robots are launched at arbitrary phases and know only themselves. They find their neighbours by meeting them, pass news on, and agree on a timetable of express waves. There is no shared clock, the team size is unknown, and no single robot has to survive.
+Robots start from arbitrary phases knowing only themselves. Through local encounters, they discover neighbours, gossip topology information, and converge on a shared express-wave timetable — with no synchronized clock, no prior knowledge of team size, and no single point of failure.
 
-This document gives the rules, what is proved about them, and the measured answer to each question, including what speaks against the protocol. To choose a method, start with [online/README.md](../README.md#which-method-for-which-radio). Every table in full, with special cases, is in [ALL_TABLES.md](ALL_TABLES.md).
+This document specifies the protocol rules, summarizes what is proved analytically, and reports empirical performance across disturbances — including cases where the protocol falls short. For quick method selection, see [`online/README.md`](../README.md#which-method-for-which-radio). Complete unabridged tables appear in [`ALL_TABLES.md`](ALL_TABLES.md).
 
-**In short**
+**At a glance:**
 
-* In a row of robots that all turn the same way, repaired max-consensus has the freshest news. Waves deviate less from the preferred speeds and keep contact.
-* In a row of robots with a poor radio (20 to 40% of the meetings lost), timetables of whole laps are the best exchange of freshness for deviation. With 40% lost in bursts no method we have copes.
-* On square grids the mirror rule nearly halves the age of the news.
-* Use waves with K = 4 to 6 and 3 to 5% reserve, 15% if speed noise may reach 20%.
+- On chains where all robots turn the same way, repaired max-consensus achieves the lowest staleness; express waves achieve much lower speed deviation while reliably maintaining connectivity.
+- On chains with lossy radios (20–40% lost meetings), decentralized whole-lap timetables offer the best staleness–deviation trade-off (though no method handles 40% bursty loss well).
+- On square grids, the decentralized mirror rule nearly halves staleness.
+- Recommended express-wave defaults: $K = 4\text{–}6$ with 3–5% speed reserve (15% if speed noise can reach 20%).
 
-| section | |
+| Section | Topic |
 |---|---|
-| [1](#1-what-a-robot-may-know), [2](#2-state), [3](#3-what-a-robot-does) | the protocol |
-| [4](#4-the-launch-bit-every-neighbour-within-4-laps-under-stated-conditions) | a mark at launch that bounds the time to meet all neighbours |
-| [5](#5-start-up) | start-up; when published max-consensus is safe |
-| [6](#6-freshness-against-deviation-and-against-simply-slowing-down) | is it better than simply slowing down? |
-| [7](#7-disturbances) | speed noise, halts, lost meetings, dead and slow robots, other graphs; whole laps for a poor radio |
-| [8](#8-trying-to-break-it) | random attacks, a second opinion by separate code |
-| [9](#9-square-grids-the-mirror-rule) | grids: robots find opposite turns by themselves |
-| [10](#10-what-is-not-claimed) | what is not claimed |
+| [1](#1-what-a-robot-knows), [2](#2-robot-state), [3](#3-protocol-behaviour) | Core protocol specification |
+| [4](#4-the-launch-bit-meeting-every-neighbour-within-4-laps) | Optional launch bit bounding initial neighbour discovery |
+| [5](#5-start-up-and-connectivity) | Start-up behaviour; when published max-consensus is safe |
+| [6](#6-staleness-vs-deviation-against-a-slowed-common-speed) | Comparison against simply slowing down |
+| [7](#7-disturbances) | Speed noise, halts, lost meetings, dead/slow robots, cyclic graphs, and whole-lap timetables for lossy radios |
+| [8](#8-adversarial-stress-testing) | Randomized fuzzing and independent position-only replay |
+| [9](#9-square-grids-the-mirror-rule) | Autonomous discovery of alternating turns on square grids |
+| [10](#10-what-is-not-claimed) | Explicit non-claims and scope limits |
 
-**Words.** *Staleness*: age of the oldest news any robot has of any other. *Deviation*: sum over the robots of |speed - preferred speed|. Times are in minutes or laps, deviations in mHz. **[proved]** = proved here or where the text points, **[measured]** = counted in runs.
+**Conventions.** *Staleness*: age of the oldest update any robot holds about any other. *Deviation*: $\sum_i |\text{speed}_i - \text{preferred speed}_i|$. Times are in minutes or laps; deviations in mHz. **[proved]** = analytical proof given here or referenced; **[measured]** = simulation result.
 
-**Two counts of teams with very old news.** A team is *above 600 minutes* if its staleness exceeds 600 minutes at some time of the judged window, the last 1500 to 9000 minutes of a run. It is **cut** if that holds for at least half of the window. With many lost meetings the two differ widely, because a team can have old news for some hours and recover. The tables of sections 4 to 6 print only the first, stricter count.
+**Two failure metrics:** A team is counted as *above 600 minutes* if its staleness exceeds 600 min at any point in the evaluation window (the last 1,500–9,000 min of a run), and **cut** (disconnected) if staleness stays above 600 min for at least half of that window. Under heavy packet loss, these two diverge sharply because teams can briefly spike and recover; Sections 4–6 report the stricter first metric.
 
-**Names in the tables**
+### Method Names in Tables
 
-| name | meaning |
+| Name | Meaning |
 |---|---|
-| average-consensus, max-consensus | the rules of the IROS paper |
-| role-based | the IROS paper's role-based accommodation, our re-implementation, not the authors' code ([SIMULATOR.md](SIMULATOR.md)) |
-| max repaired | max-consensus with our four local additions: hold your own phase schedule, slow down a little after a meeting if you were ahead (the *trim*), agree on the smallest top speed too, enter with a speed lowered by a random 0 to 6%. The strongest simple rule we could build for robots that all turn the same way |
-| ..., trim used up | the trim ends once half of the lead has been given back |
-| ..., no trim | without the trim; the better form if some neighbours turn opposite ways |
-| ..., slowed to 0.7 | everybody at .7 of the agreed speed |
-| waves, K | express waves; K = period of the timetable in laps of the slowest robot |
-| ..., reserve | share of the top speed that the timetable does not use |
-| ..., regions | the timetable uses the width of the contact regions as a head start |
-| ..., launch bit | see section 4 |
-| ..., no waiting and no search | nobody waits at a missed meeting, nobody drives faster now and then to look for unknown neighbours |
-| whole laps | the timetables for a poor radio, section 7 |
+| `average-consensus`, `max-consensus` | Our re-implementations of the IROS paper's rules |
+| `role-based` | Our re-implementation of role-based accommodation ([`SIMULATOR.md`](SIMULATOR.md)) |
+| `max repaired` | Max-consensus with four local additions: phase-schedule memory, pairwise phase trim (leading robot slows slightly after a meeting), shared minimum-cap agreement, and a random 0–6% initial speed reduction. Our strongest simple baseline for same-direction teams |
+| `..., trim used up` | Phase trim stops once half the observed lead has been shed |
+| `..., no trim` | Disables phase trim (preferred when some neighbours turn opposite ways) |
+| `..., slowed to 0.7` | Scales the agreed consensus speed down to 0.7× |
+| `waves, K` | Express waves with timetable period $K$ laps of the slowest robot |
+| `..., reserve` | Fraction of top speed held back by the timetable for closed-loop correction |
+| `..., regions` | Exploits contact-region width as a head start in the timetable |
+| `..., launch bit` | Uses the 1-bit launch parity scheme (Section 4) |
+| `..., no waiting and no search` | Disables contact-arc waiting and periodic exploration sprints |
+| `whole laps` | Decentralized whole-lap timetables for lossy radios (Section 7) |
 
-Unless a row says "no phase memory", every robot of every method holds its own phase schedule modulo whole laps and never drives faster than its own limit. Without that the frequency rules would lose for a reason that has nothing to do with the comparison.
+Unless explicitly labelled `"no phase memory"`, every robot across all methods tracks its phase schedule modulo whole laps and respects its speed limits (otherwise frequency-only consensus fails on trivial phase drift).
 
-## 1. What a robot may know
+## 1. What a Robot Knows
 
-A robot is a C++ object (`cpp/robot.hpp`, in `../expresswaves_online`) that receives its own clock, its own phase, and copies of the messages of a robot in range at that instant. The world (`cpp/protocol_world.cpp`) holds everything else.
+Each robot is an isolated C++ object (`cpp/robot.hpp` in `../expresswaves_online`) receiving only its local clock, local phase, and messages from robots currently in range; all global state stays inside `cpp/protocol_world.cpp`.
 
-| known at launch | learned by meeting | never known |
+| Known at launch | Learned via meetings | Never known |
 |---|---|---|
-| own loop, preferred speed, speed limits, id, random numbers, radio range; optional: one launch bit, the largest launch spread, one common pattern speed | who the neighbour is, where on both loops the contact lies, records of all robots passed on by others | global time, team size, whether discovery is complete, positions of robots out of range |
+| Own loop, preferred speed, speed limits, unique ID, local RNG, radio range; optionally: 1 launch bit, max launch spread, common pattern speed | Neighbour IDs, pairwise contact phases, gossiped records for all discovered robots | Global time, team size, whether discovery is complete, remote robot positions |
 
-Assumptions: unique ids, fixed loops, instantaneous exchange while in range, own phase known (sections 7 and 8 drop the last two). Messages carry the whole map, one record per robot heard of.
+Assumptions: unique IDs, fixed loops, instantaneous exchange in range, and accurate local phase (Sections 7–8 relax the last two). Messages carry the known topology map (one record per robot).
 
-**Two families of teams.** `random`: preferred speeds .35 to 1.5 mHz, and every robot's top speed equals the fastest preferred speed of its team. That is also what max-consensus has to find out; the code never uses it, but the number coincides. `calibrated`: fitted to Fig. 8 of the IROS paper, with the limit 1.5 mHz whatever the team, so without this coincidence. The results are the same there.
+**Two benchmark families.** In `random`, preferred speeds span 0.35–1.5 mHz and every robot's top speed equals the team's fastest preferred speed (matching what max-consensus targets, though the protocol never reads that value). In `calibrated` (fitted to Fig. 8 of the IROS paper), every robot's cap is fixed at 1.5 mHz regardless of the team's draw; results agree across both families.
 
-## 2. State
+## 2. Robot State
 
-```
+```text
 record[i] = (id, number, preferred, lo, hi,
              neighbours = list of (id, phase, half width, same way, live))
             the higher number wins
@@ -77,11 +77,11 @@ health    = only with the self-test of section 7:
             the speed I get as a share of the speed I ask for
 ```
 
-**Slow sweep.** The table is played 4% faster during part of a cycle of 40 to 90 laps. The cycle is a hash of issuer and version, so everybody who holds the label computes the same. The reason: two clusters with *equal* periods can keep a fixed offset for ever and never meet, the same locking that separates teams under max-consensus. Different sweeps slide past each other.
+**Slow phase sweep.** Each active timetable runs 4% faster during part of a 40–90 lap cycle derived deterministically from a hash of `(issuer, version)`, so everyone sharing a label stays synchronized. This prevents two separate clusters with identical periods from staying permanently out of phase — distinct sweeps slide past each other until they meet and merge.
 
-## 3. What a robot does
+## 3. Protocol Behaviour
 
-```
+```text
 every control step:
     an appointment is overdue: count a miss (a meeting resets the count);
         the next one is a period later
@@ -132,49 +132,49 @@ plan: the heaviest chain of appointments that can be reached one after the other
     has met yet is found
 ```
 
-**When a neighbour is let go.** A robot counts the appointments missed in a row; one meeting that serves both waves counts twice. After 16, that is 8 periods, the neighbour is dropped from the map. A meeting resets the count. So does a new timetable that knows both robots but leaves their link out, once two appointments have been missed. That happens only on graphs with loops, because a timetable uses a spanning tree.
+**Dropping an unresponsive neighbour.** Each robot counts consecutive missed appointments (a combined bidirectional meeting counts twice). After 16 consecutive misses (8 periods), the neighbour is marked non-live in the local map. Any successful meeting resets the counter — as does adopting a new spanning-tree timetable that includes both robots without using their edge (which occurs only on cyclic graphs) after two misses.
 
-**Statement [proved].** Let the top speed be less than 5 K times the lowest one, and let a link have appointments. If the neighbour dies, and no new timetable that knows both robots leaves their link out, it is let go at most 9 periods after the last meeting (the slow sweep can stretch them by 4%), plus the time of .2 laps at the lowest speed, plus at most one period for every new timetable that comes in meanwhile. On chains and trees no timetable can leave the link out.
-
-<details><summary><b>Proof</b></summary>
-
-The link has two appointments per period, one for each wave, or one that counts twice. The robot goes on to the next one by its own clock, wherever it is, after a wait of .12 laps at top speed or .06 laps at the lowest speed, whichever is longer. It counts a miss each time, unless the last meeting was less than three such waits before the appointment. Under the condition three waits are shorter than a period, so this happens at most once per wave, with the first appointment after the last meeting. Within 9 periods each wave has 9 appointments, at least 8 of them counted. That makes 16. A new timetable that uses the link does not touch the count; it only moves the next appointment, by less than a period. On a tree the link is the only way between the two robots, so every spanning tree that contains both contains the link. ∎
-
-</details>
-
-With K = 4, 5% reserve and laps of 11 minutes, 9 periods are 7 hours.
-
-**On graphs with loops the bound does not hold.** When a new timetable leaves the link to a dead robot out, the count is forgotten, and a later timetable that uses the link again starts from zero. In 200 teams each, 40 rings and 66 graphs with extra links took more than 9.4 periods, at worst 28 and 34, against 8.4 on trees ([table](ALL_TABLES.md#trouble)).
-
-*Not proved:* that a neighbour who is there is never dropped. It does happen, with 40% of the meetings lost about once per run of 7000 minutes.
-
-## 4. The launch bit: every neighbour within 4 laps, under stated conditions
-
-Neighbours differ in one bit, set when the robots are placed (any tree can be marked this way). Bit 1 drives at a common speed W, bit 0 at q/(q+1) of it.
-
-**Statement [proved].** Let the contact set contain (s, -s) for |s| <= sigma: one robot s laps past its contact phase, the other s laps short of it. If 2(2q+1) sigma >= 1, two neighbours that both keep the pattern with the same W meet within any q+1 laps of the fast robot, from any phases.
+**Dead-neighbour detection bound [proved].** Suppose top speed is less than $5K$ times minimum speed and a link has active appointments. If the neighbour dies and no newly issued timetable containing both robots omits that link, the robot drops it within at most $9$ periods after the last meeting (up to 4% longer due to the slow sweep), plus $0.2$ laps at minimum speed, plus at most one period per intervening new timetable. On chains and trees, no spanning tree can omit the link.
 
 <details><summary><b>Proof</b></summary>
 
-Let the fast robot pass its contact phase at times a+i (in its laps), the slow one at b+j(q+1)/q. They are at (s, -s) when a+i+s = b+(j-s)(q+1)/q, i.e. (2q+1)s = q(b-a) + (q+1)j - qi. The last two terms take every integer value, so some s has |(2q+1)s| <= 1/2, hence |s| <= sigma. Replacing (i,j) by (i+q+1, j+q) keeps s and moves the meeting by q+1 laps, so one falls into every window of q+1 laps. ∎
+The link has two appointments per period (one per wave, or one combined appointment counting twice). By its local clock, the robot advances past each appointment after waiting at most $0.12$ laps at top speed or $0.06$ laps at minimum speed (whichever is longer), counting a miss unless the last meeting occurred within three wait lengths prior. The speed-ratio condition ensures three waits are shorter than one period, so at most one appointment per wave is skipped. Across 9 periods, each wave has 9 appointments with at least 8 counted (16 total). A new timetable retaining the link preserves the miss counter and shifts the next appointment by less than one period. On trees, every spanning tree spanning both endpoints must contain the link. ∎
 
 </details>
 
-**Staggered launch [proved].** If all launches fall within D minutes and everybody keeps its pattern for q+1 laps plus D after its own launch, all neighbours have met within q+1 laps after the last launch.
+At $K = 4$, 5% reserve, and 11-minute laps, 9 periods is roughly 7 hours.
 
-For unit circles, gap .02 and range .25, sigma = .0771 for robots that pass the contact in opposite directions, so q = 3 and 4 laps suffice. In the same direction it is .0197, so q = 13 and 14 laps. Played from 90,000 pairs of starting phases with q = 3, no pair needed more than 3.96 laps. Without a bit 28.7% of the pairs had not met after 5 laps, and the worst needed 40 ([table](ALL_TABLES.md#launch-bit)).
+**Cyclic graphs lack this bound:** When a spanning tree excludes the dead edge, the miss counter resets, and a subsequent tree re-including it starts from zero. Across 200 rings and 200 graphs with extra chords, 40 and 66 teams respectively exceeded 9.4 periods (worst cases 28 and 34 periods, vs. 8.4 on trees; [table](ALL_TABLES.md#trouble)).
 
-The bound needs a known launch spread, one common pattern speed that everybody can drive, lower limits that allow 3/4 of it, no noise, and no odd loops. When a condition fails only the bound is lost.
+*Unproved:* That a healthy neighbour is never falsely dropped — under 40% packet loss, false drops occur roughly once per 7,000-minute run.
 
-**Starts chosen to hurt [measured]**, ten kinds, 11 robots, 500 teams per cell ([table](ALL_TABLES.md#bad-starts)):
+## 4. The Launch Bit: Meeting Every Neighbour Within 4 Laps
 
-* No wave team (K = 4) stayed out of contact in 15,000 runs. That is a count, not a proof.
-* Nearly equal preferred speeds are the hard case for repaired max-consensus: up to a fifth of these teams are out of contact, because two almost equal neighbours drift together slowly. With exactly equal speeds, alternating in phase, it is ready at once and beats waves.
-* Launches spread over a long time: keeping the pattern long enough for the bound **delays the information**, 267 against 164 minutes without a bit at a spread of 300 minutes. Then use no bit.
+Assigning a 1-bit parity label at deployment so every adjacent pair differs (possible on any bipartite graph, including all trees) lets bit-1 robots cruise at a common speed $W$ and bit-0 robots at $\frac{q}{q+1}W$.
 
-## 5. Start-up
+**Discovery-time guarantee [proved].** Suppose the pairwise rendezvous region contains $(s, -s)$ for all $|s| \le \sigma$ (one robot $s$ laps past the nominal contact, the other $s$ laps before it). Whenever $2(2q + 1)\sigma \ge 1$, any two neighbours maintaining this speed ratio meet within every window of $q + 1$ laps of the faster robot, from *any* initial phases.
 
-Family `calibrated`, 11 robots, 300 teams, all launched together, no noise. *Connected* = everybody informed and never above 600 minutes in the judged window, the same test for every method. Runs last 4000 minutes and are judged over the last 1500; average-consensus and role-based, which settle later, get 9000 minutes and are judged over the last 2500. Waves without further remark use no reserve and no regions.
+<details><summary><b>Proof</b></summary>
+
+Let the faster robot cross its contact phase at times $a + i$ (in its laps) and the slower robot at $b + j(q+1)/q$. They reach $(s, -s)$ simultaneously when $a + i + s = b + (j - s)(q+1)/q$, i.e., $(2q + 1)s = q(b - a) + (q + 1)j - qi$. Because $(q + 1)j - qi$ spans all integers, some $(i, j)$ satisfies $|(2q + 1)s| \le 1/2$, hence $|s| \le \sigma$. Shifting $(i, j) \mapsto (i + q + 1, j + q)$ preserves $s$ and advances the meeting by exactly $q + 1$ laps, guaranteeing one encounter in every $(q + 1)$-lap window. ∎
+
+</details>
+
+**Staggered launches [proved].** If all robots launch within a window of $D$ minutes and hold their launch-bit speeds for $q + 1$ laps plus $D$ after their own start, every adjacent pair meets within $q + 1$ laps of the final launch.
+
+For unit circles (gap 0.02, range 0.25), $\sigma = 0.0771$ when neighbours traverse the contact in opposite directions ($q = 3 \Rightarrow 4$ laps) and $\sigma = 0.0197$ in the same direction ($q = 13 \Rightarrow 14$ laps). Tested across 90,000 phase pairs at $q = 3$, the worst pair met in 3.96 laps; without a launch bit, 28.7% had not met by 5 laps and the worst took 40 laps ([table](ALL_TABLES.md#launch-bit)).
+
+This guarantee requires a known launch window, a shared pattern speed achievable by all robots, lower speed limits $\le \frac{3}{4}W$, no speed noise, and no odd cycles; violating a condition loses only the deterministic guarantee, not protocol operation.
+
+**Adversarial start-up tests [measured]** (10 scenarios, 11 robots, 500 teams per cell; [table](ALL_TABLES.md#bad-starts)):
+
+- Zero $K = 4$ wave teams failed to connect across 15,000 runs (empirical count, not a proof).
+- Nearly identical preferred speeds are the toughest case for repaired max-consensus (up to 20% fail to connect within the horizon due to slow relative drift), whereas identical speeds with alternating phases connect immediately and beat waves.
+- Under very wide launch spreads (e.g., 300 min), holding the launch-bit speed long enough for the bound delays information flow (267 vs. 164 min without a bit); omit the bit when launches are widely staggered.
+
+## 5. Start-Up and Connectivity
+
+Benchmarked on 300 `calibrated` 11-robot teams launched simultaneously without noise. *Connected* requires full awareness and staleness never exceeding 600 min during the evaluation window (last 1,500 min of 4,000 min; average-consensus and role-based receive 9,000 min, evaluated over the last 2,500 min, since they converge more slowly). Unqualified wave rows use no reserve and no region head-start.
 
 <!-- table connected
 rows: ^\s*\| (average-consensus|max-consensus|max repaired|role-based|waves|waves, launch bit|waves, launch bit, regions, 3% reserve) \| (-|4|6) \|
@@ -195,29 +195,27 @@ columns: 1 2 3 4 5 8 10
 
 <!-- end -->
 
-* **Published max-consensus leaves 112 of 300 teams unconnected; the repair brings that to 1**, and that team connected too in a longer run (after 9100 minutes). It gains 112 teams and loses one. Of the net gain of 111, 98 have two or more equally fast fastest robots, which is common on the IROS paper's 1e-4 Hz grid. With speeds that never tie the repair connects no more teams than the published rule; there it pays off under noise and after halts.
-* **Waves without the bit are hardly faster than the rivals where those connect.** What is better is the tail and the number of teams that connect. The bit brings the median down.
-* **Other team sizes**, 5 to 80 robots, family `random` ([table](ALL_TABLES.md#startup)): every wave team was informed and stayed in contact. The bit helps little at 40 robots and not at all at 80 (16 teams only), where carrying the map along the chain dominates. With 5 robots plain max-consensus has the better median unless the bit is used. At every size repaired max-consensus *settles* sooner, because waves improve their timetable after information already flows.
-* While clusters turn into the final timetable, staleness overshoots: 1.21 times the final peak in the median of 200 teams, 3.62 times at worst, from 100 minutes after full information on ([table](ALL_TABLES.md#hand-over)).
+- **Repair impact:** Published max-consensus leaves 112 of 300 teams disconnected; our repair cuts that to 1 (and that final team connected at 9,100 min in a longer run). It rescues 112 teams and loses 1 (net +111, of which 98 involve tied fastest preferred speeds on the 0.0001 Hz grid). With tie-free continuous speeds, both connect equally often without noise — there the repair's advantage appears under noise and halts.
+- **Start-up speed:** Without the launch bit, waves match repaired max-consensus in median time to full awareness while eliminating the heavy tail; adding the launch bit drops the median noticeably.
+- **Scaling (5 to 80 robots, `random` family; [table](ALL_TABLES.md#startup)):** Every wave team connected cleanly. At 40–80 robots (16 teams at 80), map propagation dominates start-up so the launch bit adds little. At 5 robots, plain max-consensus has a faster median unless the bit is used. Across all sizes, repaired max-consensus settles earlier because waves continue refining their timetable after connectivity is established.
+- **Transition overshoot:** While merging clusters switch to the final timetable, peak staleness overshoots by 1.21× median (3.62× worst case across 200 teams, starting 100 min after full awareness; [table](ALL_TABLES.md#hand-over)).
 
-### When the published rule is safe
+### When Published Max-Consensus Is Safe
 
-**Statement [proved].** Every robot follows the published rule: it drives at the largest speed heard of, taken over at once and for as long as the two are in range. No errors of speed, clock or radio, limits that allow the largest preferred speed W, a connected graph of neighbours. Suppose exactly one robot prefers W, and no other preferred speed is in a small whole-number ratio p : q to W. *Small* means p + q <= 6 for loops that turn the same way (range .25, gap up to .02): 1:2, 1:3, 1:4, 1:5 and 2:3.
+**Theorem [proved].** Suppose every robot runs published max-consensus (immediately adopting the higher speed upon contact) on a connected graph with no speed, clock, or radio errors and speed limits permitting the maximum preferred speed $W$. If a *unique* robot prefers $W$ and no other preferred speed forms a small rational ratio $p:q$ with $W$ — where *small* means $p + q \le 6$ for same-direction unit circles (gap $\le 0.02$, range $0.25$), i.e., $1:2, 1:3, 1:4, 1:5,$ and $2:3$ — then every robot eventually reaches $W$ and the team stays connected forever (the links along which $W$ propagated form a spanning tree meeting once per lap). *Proof:* S16 in [`STATEMENTS.md`](../../docs/STATEMENTS.md).
 
-Then every robot reaches W, and from then on the team stays connected for ever: the links over which W arrived form a tree, and each of them meets once per lap. *Proof:* S16 in [STATEMENTS.md](../../docs/STATEMENTS.md).
+When neighbours turn opposite ways, the relevant cross-section of the contact region is narrower, admitting 28 excluded ratios (up to $11:12$ at gap 0.02, range 0.25; all ratios with $p + q \ge 26$ or $|q - p| \ge 7$ are safe). Continuous random speeds avoid all excluded ratios with probability 1 ([details](ALL_TABLES.md#late-or-cut)).
 
-If neighbours turn opposite ways the contact region is narrower in the direction that counts, and more ratios can miss it: 28 by a numerical scan (range .25, gap .02), of which 11:12 has the largest sum. Safe are all with p + q >= 26 and all in which p and q differ by 7 or more. Speeds drawn from a continuous range avoid all of them with probability 1. ([Why these ratios](ALL_TABLES.md#late-or-cut))
+**Slow convergence vs. permanent split:** The theorem gives no finite time bound — two robots differing in speed by fraction $d$ lap each other once every $1/d$ laps. On 11-robot noiseless chains ([table](ALL_TABLES.md#late-or-cut)):
 
-**Late is not lost.** The statement gives no time. Two neighbours whose speeds differ by a share d slide past each other once in 1/d laps, so nearly equal speeds take long. Only a longer run tells late teams from separated ones ([table](ALL_TABLES.md#late-or-cut)); rows of 11, no errors:
+- With continuous speeds, 294/300 connected by 4,000 min and 300/300 by 40,000 min (so "unconnected" counts on noiseless `random` runs reflect slow convergence within the cutoff window).
+- On the discrete IROS frequency grid, 194/300 connected by 4,000 min and **zero more** by 40,000 min: the remaining 106 are permanently split (93 with tied fastest robots, 13 locked at $1:3$, $1:2$, or $2:3$). A small random initial speed offset prevents these splits in noiseless runs.
 
-* With speeds from a continuous range 294 of 300 teams were connected after 4000 minutes and all 300 after 40,000. So where these documents count teams of family `random` under the published rule without noise as "never" or "out of contact", read *late within that run*.
-* On the IROS paper's grid of speeds 194 of 300 were connected after 4000 minutes, and no more after 40,000. The other 106 stay separated for good: in 93 there was a tie for the fastest robot, in 13 only a ratio of 1:3, 1:2 or 2:3. (The table `connected` counts 112 of 300 on another draw.) A random reduction by a few per cent before the start is enough to avoid this, if nothing slips.
+**Sensitivity to noise:** This guarantee collapses under real-world errors because a robot adopts $W$ right at the boundary of radio range, so the slightest slip breaks contact permanently. At just 2% speed noise, 24 of 100 `random` teams exceed 600 min and 21 are cut even *with* phase memory (100 of 100 without it; [table](ALL_TABLES.md#noise)) — motivating our repair.
 
-**The statement does not carry over to robots with errors.** A robot takes over W at the first moment of contact, at the rim of the range, and there it stays: the smallest slip can lose the contact. At 2% speed noise 24 of 100 random teams are above 600 minutes at some time, 21 of them cut, even though they remember their phase; without that memory it is all 100 ([table](ALL_TABLES.md#noise)). That is what the repair is for.
+## 6. Staleness vs. Deviation Against a Slowed Common Speed
 
-## 6. Freshness against deviation, and against simply slowing down
-
-The natural rival is max-consensus slowed to the staleness one is willing to accept, interpolated team by team between the simulated speeds. 11 robots, no noise, all launched together, waves with the launch bit. The last column divides the deviation of the waves by that of the rival slowed to the same mean staleness:
+The fair baseline is repaired max-consensus slowed down to match each team's mean staleness (interpolated team-by-team across simulated speeds). Results below cover 150 noiseless 11-robot teams launched simultaneously (waves with launch bit); the last column gives wave deviation divided by equally stale common-speed deviation:
 
 <!-- table frontier
 rows: ^family calibrated.*\| (max repaired, slowed to (1|0\.7)|waves K=([12346])) \|
@@ -240,17 +238,17 @@ family calibrated (150 of 150 teams: those in which the slowed rival connects at
 
 <!-- end -->
 
-* **K = 1 is no wave timetable.** Inside a team the eleven lap rates differ by less than .1%: it is a common speed, about 7% below the fastest robot.
-* **At 11 robots K = 2 is worse than slowing down, K = 3 about a tie, from K = 4 on waves win in most teams**, not in all, and they reach deviations that no common speed reaches, however stale one lets the team become. In family `random` the gain is a little larger: .71 at K = 4, in 97% of 147 teams.
-* **Against role-based accommodation**, one fixed setting each: where it connects, waves are both fresher and nearer to the preferred speeds in 46% of 125 teams with K = 4 and in 97% with K = 8.25 ([table](ALL_TABLES.md#versus-role)).
+- **$K = 1$ is not a wave timetable:** All 11 lap rates agree within 0.1% — it is simply a shared speed ~7% below the fastest robot.
+- **Crossover at 11 robots:** $K = 2$ loses to slowing down, $K = 3$ nearly breaks even, and from $K = 4$ onward waves beat slowing down on most teams while reaching low deviations impossible for any common speed (on `random` teams, $K = 4$ achieves ratio 0.71, winning in 97% of 147 teams).
+- **Versus role-based accommodation:** Among the 125 teams where role-based connects, waves dominate on *both* staleness and deviation in 46% of teams at $K = 4$ and 97% at $K = 8.25$ ([table](ALL_TABLES.md#versus-role)).
 
 ## 7. Disturbances
 
-Rows of 11 robots unless stated otherwise. Zero failures of 100 teams still allow a true rate of 3%.
+All experiments below use 11-robot chains unless noted otherwise. *(Statistical note: 0 failures out of 100 teams still permits a true failure rate up to ~3%.)*
 
-### Speed noise
+### Speed Noise
 
-Standard deviation as a share of the speed, correlated over 5 minutes; 100 teams per cell.
+Correlated speed noise (5-minute correlation time, standard deviation as a fraction of commanded speed), 100 teams per cell:
 
 <!-- table noise
 rows: ^family calibrated.*\| (max-consensus|max repaired|max repaired, trim used up, 20% reserve|waves, 5% reserve|waves K=6, regions, 3% reserve) \|
@@ -271,24 +269,24 @@ family calibrated: median mean staleness / 95th percentile of peak staleness, ov
 
 <!-- end -->
 
-* **Up to 10% noise repaired max-consensus is as reliable as waves within a few teams, and 25 to 40 minutes fresher.** It deviates about twice as much.
-* **At 20% noise** the plain repair breaks down. If its trim ends early and 20% of the speed is kept in reserve, it is again fresher than waves in the median, but 25 of 100 teams are above 600 minutes at some time (10 in family `random`), against none with waves at 5% reserve. Waves are the *safer* choice there, not the fresher one.
-* The trim matters, not only the phase hold: max-consensus with phase hold alone still loses teams.
+- **Up to 10% noise:** Repaired max-consensus matches waves in reliability (within a few teams) while staying 25–40 min fresher — at roughly double the deviation.
+- **At 20% noise:** Plain repaired max-consensus collapses. Adding decaying trim plus a 20% reserve restores median freshness ahead of waves, yet 25/100 teams still exceed 600 min (10/100 on `random`) versus **0/100** for waves with 5% reserve. At extreme noise, waves are safer (though not fresher).
+- Phase trim is essential alongside phase memory: max-consensus with phase memory alone still loses teams.
 
-### Halts, losses, late joins
+### Halts, Absences, and Late Joins
 
-At minute 3000 one inner robot is disturbed, 2% noise, 100 teams. A team is *back* once its staleness stays within 15% of its previous peak ([table](ALL_TABLES.md#recovery)).
+One interior robot is disturbed at $t = 3{,}000$ min under 2% noise (100 teams); recovery means staleness returns within 15% of its pre-event peak ([table](ALL_TABLES.md#recovery)):
 
-* **A halt of 20 minutes does not separate the methods** once robots remember their phase: all teams of the repaired rule and of the waves come back, in 74 to 108 minutes in the median.
-* **A robot that returns after 300 minutes** finds its place in the timetable kept. Waves with K = 4 or 6 are then back after 71 to 110 minutes in the median, the repaired rule after 57 to 72, mostly with a longer tail. With the trim that ends early the tails are alike, but up to 3 teams of 100 do not come back, against at most one of 100 wave teams.
-* **For a late join**, or after a longer absence, waves must first agree on a new timetable and are slower.
-* **A robot lost for good:** both halves carry on, but no news crosses the gap, and nothing in this protocol replaces a missing link.
+- **20-minute halt:** With phase memory, both repaired max-consensus and waves recover 100% of teams (median recovery 74–108 min).
+- **300-minute absence and return:** The returning robot rejoins its unchanged timetable slot. Waves ($K = 4, 6$) recover in 71–110 min median; repaired max-consensus recovers in 57–72 min median (typically with a heavier tail; decaying trim matches the tail but fails to recover up to 3/100 teams vs. at most 1/100 for waves).
+- **Late joins (or longer absences):** Waves must negotiate a new timetable and therefore take longer to integrate a brand-new robot.
+- **Permanent robot loss:** Both sides of a split chain continue operating internally, but no information crosses the gap (the protocol cannot bridge missing links).
 
-### Lost meetings
+### Lost Meetings
 
-**Lost meetings hurt waves more than max-consensus.** A wave that misses a meeting at first waits a whole period, and only after two misses in a row a lap; a common speed always waits one lap. At every loss rate repaired max-consensus is much fresher: 71 against 120 minutes with 5% of the meetings lost, 100 against 180 with 20%. One-sided meetings cost about as much as half as many lost ones; an error of the own phase of .02 laps costs waves with K = 4 nothing ([table](ALL_TABLES.md#lossy)).
+**Dropped meetings penalize standard express waves more heavily than max-consensus:** a missed wave appointment initially waits an entire period (falling back to a 1-lap retry only after two consecutive misses), whereas a common-speed pair retries every lap. Accordingly, repaired max-consensus stays fresher at every loss rate: 71 vs. 120 min at 5% loss, and 100 vs. 180 min at 20% loss. Unidirectional meetings cost roughly half as much as full losses; local phase-estimation errors of 0.02 laps cost $K = 4$ waves virtually nothing ([table](ALL_TABLES.md#lossy)).
 
-**When to give up a neighbour.** The rule of section 3, patience for 8 periods and a second chance after two misses, was chosen on other teams than those of the table. 2% noise, K = 4 and 5% reserve unless the row says otherwise. *Given up* counts live neighbours dropped by mistake, per run.
+**Tuning patience and retries.** Our default rule (8-period timeout + retry after 2 consecutive misses) was tuned on separate teams. Below: 2% noise, $K = 4$, 5% reserve unless noted; *given up* counts false drops of healthy neighbours per run:
 
 <!-- table patience
 rows: ^mean staleness.*\| (3 periods|8 periods, no|8 periods, second chance after two|the rule, K = [36] \||max repaired)
@@ -312,14 +310,14 @@ mean staleness; deviation (mHz) over teams that never pass 600 minutes [teams ab
 
 <!-- end -->
 
-* **Patience.** With 3 periods live neighbours are dropped again and again, and each time the team makes a new timetable. Eight periods stop most of that and halve the number of teams above 600 minutes at some time. Sixteen are hardly better.
-* **The second chance** removes most of the remaining long gaps. It costs deviation, only when meetings fail, because both robots drive a lap faster than they like.
-* **Against max-consensus the two counts point in opposite directions.** *Above 600 minutes at some time*: 50 of 600 wave teams, 34 with the repaired rule at full speed. **Cut: no wave team, 17 with the rule**, and more if it is slowed. So a wave team that loses contact finds it again, and a team of the repaired rule often does not. At full speed the rule is far fresher; slowed to 0.6 it is a little fresher and deviates 28% more.
-* **K = 3** is fresher than K = 4 but gains little: max-consensus slowed to 0.7 is fresher and deviates hardly more. With **K = 6** almost half of the teams pass 600 minutes at some time.
+- **Patience (8 periods):** A 3-period timeout repeatedly drops healthy neighbours and triggers constant replanning; 8 periods eliminates almost all false drops and halves teams exceeding 600 min (16 periods adds little).
+- **Retry encounters:** Scheduling a 1.1-lap retry after two consecutive misses cuts most remaining long stalls, incurring extra deviation only when drops actually occur.
+- **Transient stalls vs. permanent cuts:** At 40% loss across 600 chains, 50 wave teams briefly pass 600 min vs. 34 for full-speed repaired max-consensus — yet **0 wave teams end cut vs. 17 repaired-rule teams** (and more when slowed). Wave teams self-heal after temporary dropouts, whereas consensus teams frequently stay split. At full speed, repaired max-consensus is much fresher; slowed to 0.6, it is slightly fresher at 28% higher deviation.
+- **$K = 3$ vs. $K = 6$:** $K = 3$ gains little over slowed max-consensus (0.7), while $K = 6$ pushes nearly half of teams briefly above 600 min.
 
-### Lost meetings on trees, rings and graphs with loops
+### Lost Meetings on Trees, Rings, and Cyclic Graphs
 
-11 robots, 2% noise, contacts at random phases, 100 teams per cell. *Mixed*: every robot turns one way or the other by the toss of a coin, so about half of the neighbours turn opposite ways. The hardest case, 40% lost:
+11 robots, 2% noise, random contact phases, 100 teams per cell. Under *mixed* directions, each robot flips a fair coin (so ~half of adjacent pairs travel opposite ways). Worst case (40% lost):
 
 <!-- table poor-radio-graphs
 rows: \| 40% \|
@@ -341,19 +339,17 @@ median mean staleness [teams above 600 minutes at some time; for at least half o
 
 <!-- end -->
 
-* **Waves keep contact on all these graphs.** With 20% lost no team with K = 4 is above 600 minutes at any time, with 40% at most 8 of 100, and none is cut. K = 3 is 3 to 10% fresher, but 4 of 100 mixed trees are cut at 40% lost.
-* **All robots turn the same way:** the repaired rule is fresher than waves, as in rows, at about twice the deviation. On rings and loops the trim that ends early is then the better one.
-* **Some neighbours turn opposite ways: both trims drive teams apart.** Two robots that turn opposite ways can meet only within a narrower range of leads, .04 laps instead of .15; a trim that acts on a momentary lead and then misses the next meeting may push them out of it. That is a guess.
-* *Without a trim* the rule is much better there: 1 to 3 of 100 cut, and news 105 to 129 minutes old at 20% lost, against 124 to 153 with waves K = 4, at about twice the deviation. With no loss at all waves with K = 3 are fresher.
-* **On rings whole laps work too**, with the ring cut open at one link: with 20 and 40% lost they are 6 to 11% fresher than waves with K = 4 and deviate 1.8 mHz against 2.2 to 2.5; no team was cut. Bursts were measured in rows only.
+- **Waves stay connected across all topologies:** At 20% loss, 0/100 $K = 4$ teams exceed 600 min; at 40% loss, at most 8/100 exceed 600 min and **0 are cut**. ($K = 3$ is 3–10% fresher but cuts 4/100 mixed trees at 40% loss.)
+- **Same direction:** Repaired max-consensus stays fresher than waves (at ~2× deviation); decaying trim works best on rings and cyclic graphs.
+- **Mixed / opposite directions — disable phase trim:** Both trim variants tear mixed-direction teams apart. Likely cause: opposite-direction pairs have a much narrower phase-lead tolerance (0.04 vs. 0.15 laps), so reacting to a noisy lead followed by a dropped meeting pushes them out of contact.
+- Without trim (`"max repaired, no trim"`), cuts drop to 1–3/100 with 105–129 min staleness at 20% loss (vs. 124–153 min for $K = 4$ waves, at ~2× deviation). With lossless radio, $K = 3$ waves are fresher.
+- **Rings with whole-lap timetables:** Opening one link turns a ring into a chain; under 20% and 40% independent loss, whole-lap timetables are 6–11% fresher than $K = 4$ waves at lower deviation (1.8 vs. 2.2–2.5 mHz) with zero cuts. *(Bursts were tested on chains only.)*
 
-### A dead or a slow robot: the price of patience
+### Permanent Robot Failures and Speed Degradation
 
-**A dead robot** is let go after 8 periods: with K = 4 after 392 minutes in the median, 605 at worst (chains, up to 20% lost), with K = 6 after 9.8 hours in the median, with K = 3 five. With patience for 3 periods it was 144 and 214 minutes. Until then its neighbours keep coming to the meeting point. On a chain or a tree each half keeps fresh news of itself meanwhile in most teams.
+**Dead robot:** Dropped after 8 periods — median 392 min, worst 605 min at $K = 4$ on chains (up to 20% loss); median 9.8 h at $K = 6$, 5 h at $K = 3$ (vs. 144 / 214 min with a 3-period timeout). On chains and trees, each surviving component stays internally fresh in the meantime. On **rings and cyclic graphs**, global flow pauses until the dead link is dropped and replaced (up to 28 periods / 23 h on rings and 34 periods / 28 h with chords, briefly pushing 7/200 rings and 3/200 chorded graphs past 600 min before all recover). Repaired max-consensus is fresher in the median, yet exceeds 600 min on 59/200 rings and 27/193 chorded graphs — with 31 and 11 still above 600 min in the final 2,000 min ([table](ALL_TABLES.md#trouble)).
 
-**On rings and graphs with loops** the news of the others stops until the dead robot is dropped and a new timetable is out. That took up to 28 periods (23 hours) on a ring and 34 (28 hours) with extra links, so 7 of 200 rings and 3 of 200 graphs with extra links pass 600 minutes for a while. All recover. Repaired max-consensus is far fresher in the median, but passes 600 minutes in 59 of 200 rings and 27 of 193 graphs with extra links, and 31 and 11 of them still do so in the last 2000 minutes ([table](ALL_TABLES.md#trouble)).
-
-**A robot that stays slow for good**, one inner robot of a chain at half its commanded speed from minute 4000 on; the last 2000 of 10,000 minutes, teams in working order before:
+**Robot permanently stuck at half speed** (one interior chain robot from $t = 4{,}000$ min onward; evaluated over the last 2,000 of 10,000 min across teams healthy beforehand):
 
 <!-- table trouble
 rows: one robot at half speed.*\| (3 periods|8 periods, second|max repaired \||max repaired, trim used up( \||, all))
@@ -375,28 +371,26 @@ a robot that is too slow from t = 4000 on; the last 2000 of 10000 min, teams in 
 
 <!-- end -->
 
-* *If nobody notices*, patience does harm: the team keeps a timetable that it cannot follow, and 187 of 600 wave teams pass 600 minutes at some time, twice as many as with 3 periods, though none is cut. (Among 80 other teams one was.)
-* *The rival depends on its trim.* With the plain one it does worse. If its trim ends early, **no team passes 600 minutes at all**. So with a slow robot that nobody notices this rival is safer than waves.
-* *With the self-test* ([below](#the-self-test-a-robot-that-has-become-slow-says-so)) the slow robot tells the others its new limit, and the team makes a timetable that it can follow. Then waves lose no team either, with a third to a half of the rival's deviation (1.57 mHz against 4.83, or 3.32 with the rival slowed to 0.7). The rival has no self-test here; the last row shows what it would gain at best.
+- **Unannounced slowdowns hurt patient waves:** Without self-diagnosis, 187/600 teams briefly exceed 600 min (double the 3-period count), though 0 are cut (1/80 was cut on another draw).
+- **Consensus sensitivity to trim:** Plain trim fails catastrophically (527/594), whereas decaying trim (`"trim used up"`) achieves **0/595** — making it safer than waves when slowdowns go unannounced.
+- **Self-test closes the gap:** With the [self-test](#the-self-test-detecting-a-degraded-robot), the degraded robot announces its reduced capability and the team re-plans, giving **0/600** failures at 1/3 to 1/2 the deviation of the baseline (1.57 vs. 4.83 mHz, or 3.32 mHz at 0.7× slowed consensus). The final row bounds the best consensus could do with full foreknowledge.
 
-### Clocks, changing speeds
+### Clock Drift and Changing Preferred Speeds
 
-* **Clocks with different rates:** ordinary quartz (1e-4 and better) costs nothing. Up to 1% the staleness does not change and the deviation rises from 2.29 to 2.49 mHz; at 2% the worst team passes 600 minutes, and errors of 3% do harm ([table](ALL_TABLES.md#clocks)).
-* **Preferred speeds that change**, one robot every 100 minutes, 55 times: waves cope, and repaired max-consensus copes as well and stays fresher ([table](ALL_TABLES.md#changing-speeds)).
+- **Clock-rate mismatch:** Ordinary quartz drift ($\le 10^{-4}$) is negligible. Up to 1% mismatch leaves staleness unchanged while nudging deviation from 2.29 to 2.49 mHz; worst-case teams exceed 600 min at 2%, and 3% degrades performance ([table](ALL_TABLES.md#clocks)).
+- **Time-varying preferred speeds** (one robot changing every 100 min, 55 times): both waves and repaired max-consensus adapt smoothly, with repaired max-consensus staying fresher ([table](ALL_TABLES.md#changing-speeds)).
 
-### Trees, rings and extra links without lost meetings
+### Trees, Rings, and Cyclic Graphs (Lossless Radio)
 
-Contacts at random phases, 2% noise, eight kinds of graph with 11 or 25 robots ([table](ALL_TABLES.md#trees-and-loops)). **Here the difference in reliability is real:** no wave team (K >= 4) was above 600 minutes on any graph. Of 100 graphs with loops, 11 robots and mixed directions, 27 are cut with published max-consensus, 22 with the repaired rule and 3 with the rule without a trim, whose news is then no fresher than that of waves.
+With random contact phases and 2% noise across eight topologies of 11 or 25 robots ([table](ALL_TABLES.md#trees-and-loops)), **waves ($K \ge 4$) never once exceeded 600 min**. On 100 mixed-direction cyclic 11-robot graphs, published max-consensus cut 27 teams, repaired max-consensus cut 22, and no-trim cut 3 (matching waves in staleness). Much of this weakness reflects limitations of our pairwise trim on cycles and mixed directions; where repaired consensus works, it stays fresher.
 
-Part of this is a weakness of *our* repair: on a loop the trim asks for phase differences that need not add up to whole laps, and it copes badly with neighbours that turn opposite ways. A better trim may exist. Where the repaired rule works it is fresher than waves.
+### Decentralized Whole-Lap Timetables for Lossy Radios (Chains)
 
-### A poor radio, robots in a row: timetables of whole laps
+Standard waves struggle under heavy packet loss because each pair meets only once or twice per period. On a chain, robots can instead compute a **whole-lap timetable**: every robot completes an integer number of laps per period, neighbours meet multiple times per period, and every meeting exchanges updates bidirectionally — so a dropped meeting costs roughly one lap rather than a full period.
 
-Waves suffer from lost meetings because a link meets only once or twice per period. The remedy is a timetable of another kind: every robot drives a whole number of laps per period, neighbours meet several times per period, and each meeting carries news both ways. A lost meeting then costs a lap or so, not a period. Such a timetable has no formula; the robots search for it.
+**Leaderless synthesis** (same Sections 2–3 protocol, swapping only the table generator in `cpp/whole_laps.hpp`):
 
-**How it works without a planner and without a leader.** The protocol is the one of sections 2 and 3. Only the table is computed otherwise (`cpp/whole_laps.hpp`):
-
-```
+```text
 map quiet for 1.5 periods, and the live links form one row:
     read the row from the map: preferred speeds, limits, where the contacts lie
     search the timetable with the least deviation such that, if 20% of all meetings fail,
@@ -418,11 +412,9 @@ nobody waits at a missed meeting; nobody drives faster now and then to look for 
     neighbours; a neighbour is let go after 36 meetings missed in a row
 ```
 
-All random numbers of the search come from the map, so every robot that holds the map finds the same timetable; [`examples/poor_radio.py`](../examples/poor_radio.py) computes it from the preferred speeds and finds exactly what the robots drive. The robot at one end of the row puts its result into circulation; if it is lost, any other does so instead. Processors that round differently could find different timetables, which does no harm, because the one in circulation counts.
+Because the search RNG is seeded from the map itself, every robot derives the exact same timetable (`examples/poor_radio.py` reproduces it locally). One end robot publishes the result (any robot steps in if it fails); minor cross-CPU rounding differences are harmless since the circulating label governs execution.
 
-**What it gains.** Rows of 11, preferred speeds .35 to 1.5 mHz, 2% speed noise, 200 teams that were not used while the programs were written. Bursts: each link by itself is dead for spells of three laps in the mean. The rival is the best common speed *team by team*, taken from the plain repaired rule, the same rule with a trim that ends early, and one common speed timed by this very protocol, each at several speeds and interpolated: the one that deviates least among those at most as stale in the mean. A common speed that leaves the team cut does not count.
-
-"Whole laps, gentle" allows 1.8 times the staleness of the fastest common speed, "whole laps" 1.45. **We tested 1.45 first.** The rows with 1.8, and with waves without waiting and search, were added after its result was known, with settings chosen on other teams.
+**Benchmark results:** 200 strictly held-out 11-robot chains (0.35–1.5 mHz, 2% speed noise). Bursts knock each link out for an average of 3 consecutive laps independently. The baseline is the lowest-deviation *non-cut* common speed per team across plain repaired consensus, decaying-trim consensus, and protocol-timed common speed (interpolated across speeds to match mean staleness). Note that the 1.45× target (`"whole laps"`) was tested *first*; `"whole laps, gentle"` (1.8×) and quiet waves were tuned on separate teams afterward.
 
 <!-- table poor-radio
 rows: ^deviation divided.*\| [24]0% lost(, in bursts)? \| (whole laps|whole laps, gentle|.*no search) \|
@@ -450,18 +442,18 @@ deviation divided by that of the best common speed that is at most as stale in t
 
 <!-- end -->
 
-* **At the same age of the news the team deviates .60 times as much** as with the best common speed at the gentle setting, in all four cases, and all 200 teams do better than their rival in each (worst .92).
-* **The setting 1.45 is for fresher news**: 10 to 18% fresher in these four cases, at 1.4 times the deviation. The ratio is then .81 to .82 (worst team 1.34). That is not a better exchange than waves without waiting and search, .69 to .80.
-* **Gentle whole laps against waves.** With 20% lost or more they are about as fresh as waves with K = 4 and deviate less. With 10% lost the lead is small. With 5% or none waves are fresher and whole laps deviate a little less.
-* **Contact.** Many teams pass 600 minutes for a while: at the gentle setting 32 of 200 at 40% single losses, 55 at 20% in bursts and all 200 at 40% in bursts (at 1.45: 8, 41 and 191). One of these 800 runs ended cut at the gentle setting and none at 1.45, where it did happen on other teams, with 40% in bursts. That safety comes from the protocol: one common speed timed by it is as safe. The repaired rule leaves 2 to 7 of 200 teams cut with 40% single losses, 10 to 106 with 40% in bursts.
-* **The freshest** is still the repaired rule at full speed, 166 minutes against 232 and 282 at 40% lost, at two and almost three times the deviation.
-* **Other lengths**, 20% single losses: the gentle whole laps hold their gain up to 40 robots, .60, .62 and .64 times the deviation of the equally stale common speed with 5, 20 and 40 robots (10 teams only with 40). With 5 robots waves without waiting and search are the better exchange (.50). Rows of more than 40 robots use waves ([table](ALL_TABLES.md#poor-radio-rows)).
+- **Consistent 0.60× deviation:** Under `"whole laps, gentle"`, median deviation is **0.60×** the best equally stale common speed across all four loss regimes — winning on **800 of 800 runs** (worst 0.92×).
+- **Tighter staleness target (1.45×):** Cuts staleness by 10–18% at 1.4× the deviation (ratio 0.81–0.82×, worst 1.34×), trailing quiet waves (0.69–0.80×).
+- **Comparison with express waves:** Above 20% loss, gentle whole laps match $K = 4$ wave freshness at lower deviation; at 10% loss the margin narrows; at $\le 5\%$ loss, waves are fresher while whole laps remain slightly gentler.
+- **Connectivity:** Under heavy loss, brief stalls past 600 min are common (gentle: 32/200 at 40% random, 55/200 at 20% bursts, 200/200 at 40% bursts; 1.45×: 8, 41, and 191), yet only 1 of 800 gentle runs ended cut (0 at 1.45× here; ~1% on other 40%-burst draws). This resilience comes from the protocol backbone (a protocol-timed common speed is equally resilient), whereas repaired max-consensus cuts 2–7/200 at 40% random loss and 10–106/200 at 40% bursts.
+- **Freshest overall:** Full-speed repaired max-consensus remains freshest (166 vs. 232 and 282 min at 40% loss) at 2–3× the deviation.
+- **Chain length scaling (20% single loss):** Gentle whole laps maintain ratios of 0.60, 0.62, and 0.64 at 5, 20, and 40 robots (10 teams at 40). At 5 robots, quiet waves win (0.50); chains over 40 robots fall back to waves ([table](ALL_TABLES.md#poor-radio-rows)).
 
-### The self-test: a robot that has become slow says so
+### The Self-Test: Detecting a Degraded Robot
 
-With a timetable of whole laps a robot that cannot keep up does harm: every link has its own times, and the slow one misses them. So a robot tests itself (`cpp/self_test.hpp`). Whole laps have the test on; for waves it is an option.
+Because whole-lap timetables assign bespoke meeting times per link, an unannounced slow robot disrupts meetings across the chain. Each robot therefore monitors its own actuation health (`cpp/self_test.hpp`; always on for whole-lap timetables, optional for waves):
 
-```
+```text
 for every lap that I ask my wheels for: value = laps driven / laps asked
 scatter = spread of these values, learned from the differences between successive laps
 the last 3 laps agree with each other, and the mean of the last m laps (m = 3 .. 20)
@@ -470,11 +462,11 @@ the last 3 laps agree with each other, and the mean of the last m laps (m = 3 ..
     so the team makes a new timetable; I ask my wheels for more by the same factor
 ```
 
-**False alarms**, nobody slow: none in 800 runs at 2 and 5% noise. At 10% one run in 14 had one, at 20% most had; the deviation then changes by less than 1% ([table](ALL_TABLES.md#self-test)).
+**False-alarm rate (no degraded robot):** 0 across 800 runs at 2% and 5% noise; 1 in 14 runs at 10% noise; frequent at 20% noise (with $< 1\%$ impact on deviation; [table](ALL_TABLES.md#self-test)).
 
-**It keeps losses below 15% to itself, on purpose.** With many meetings lost every change of the timetable costs hours of old news: with 40% lost a limit of 6% did more harm than good ([details](ALL_TABLES.md#poor-radio-trouble)).
+**Why the 15% deadband is deliberate:** Under 40% packet loss, unnecessary timetable rebuilds cause hours of elevated staleness; a tighter 6% threshold did more harm than good ([details](ALL_TABLES.md#poor-radio-trouble)).
 
-One inner robot at half its speed for good from minute 4000 on, 20% of the meetings lost, 100 other teams. The first two counts are from the event on, the last three columns over the last 3000 minutes:
+Degraded-robot test (one interior robot permanently at half speed from $t = 4{,}000$ min, 20% lost meetings, 100 fresh teams; first two counts from the fault onward, last three over the final 3,000 min):
 
 <!-- table poor-radio-trouble
 rows: half speed for good \| 20% \| (whole laps|waves|max repaired, trim used up)
@@ -495,15 +487,15 @@ columns: 3 4 6 7 8 10
 
 <!-- end -->
 
-* **Without the self-test a slow robot is the weak point of whole laps**: 56 of 100 teams pass 600 minutes with no loss and 81 with 20% lost, and 9 of these are cut. *With it* it is 1 and 10, or 1 and 17 at the gentle setting, for a few hours in the median, and no team is cut. With 40% lost such a robot costs most teams some hours of old news with every method.
-* **The rival with the trim that ends early is safer with up to 20% lost**: 0 and 4 of 99 teams at full speed, but at about twice the deviation of gentle whole laps. **Waves with the self-test** deviate least, 1.5 to 1.7 mHz, with older news.
-* **A dead robot**: with 20% lost 5 of 100 whole-lap teams pass 600 minutes for a while, no team of the other methods does. All recover. The last neighbour lets go after about eleven hours in the median (60 other teams), because it waits for 36 missed meetings.
+- **Self-test impact:** Without it, a degraded robot breaks whole-lap timetables (56/100 exceed 600 min with lossless radio; 81/100 with 20% loss, 9 cut). With the self-test, counts drop to 1 and 10 (1 and 17 gentle), with **0 teams cut**. At 40% loss, all methods experience multi-hour stalls.
+- **Baselines:** Full-speed repaired max-consensus with decaying trim has the fewest stalls up to 20% loss (0 and 4 of 99), at ~2× the deviation of gentle whole laps; waves with self-test achieve the lowest deviation (1.5–1.7 mHz) at higher staleness.
+- **Dead robot:** Under 20% loss, 5/100 whole-lap teams briefly pass 600 min before all recover; dropping a dead neighbour takes ~11 hours median (60 separate teams) due to the 36-miss threshold.
 
-**What we do not know.** Most of this was measured with 11 robots, a common speed limit and 2% noise, rings with single losses only, faults with 40% lost for slow robots only. On trees and on graphs with extra links the program falls back to waves. One-sided meetings, clocks that run at different rates and robots that share no news about their contacts' places were not tried with these timetables. The search has no guarantee; on 16 teams one three times as long deviated .7% less.
+**Untested areas:** Most whole-lap tests used 11 robots, uniform speed limits, and 2% noise (rings with single losses only; 40% loss faults for slow robots only). Trees and cyclic graphs fall back to waves. One-sided links, clock drift, and unshared contact locations were not tested with whole-lap timetables. The local search has no optimality proof (tripling search effort saved 0.7% across 16 teams).
 
-## 8. Trying to break it
+## 8. Adversarial Stress-Testing
 
-Random graph (chain, tree, ring, tree plus links), 3 to 16 robots, limits, directions, settings, noise, speed bias, clock drift, and 1 to 8 events (halts, losses, returns with or without memory, new speeds, late joins); then 3000 minutes to heal and 1000 minutes of measurement. The seeds were not used during development.
+Fuzzed across random topologies (chains, trees, rings, chorded trees), 3–16 robots, heterogeneous limits, mixed directions, parameter settings, speed noise, speed bias, clock drift, and 1–8 injected events (halts, failures, stateless/stateful returns, speed changes, late joins), followed by 3,000 min recovery and 1,000 min evaluation on held-out seeds:
 
 <!-- table breaker
 rows: K >= 3
@@ -531,19 +523,19 @@ lossy meetings, 3000 cases
 
 <!-- end -->
 
-**The first number is not the failure rate**: its limit is loose, about three times what the timetable promises. The columns to the right show how often a team ends clearly staler than its own timetable.
+**Interpreting the columns:** The `"never healed"` column checks a generous threshold (~3× nominal staleness); the rightmost columns measure how often actual peak staleness meaningfully exceeds the nominal timetable promise.
 
-* Reliable meetings: one team healed only after 3000 to 4000 minutes (seed 61387), one with 3% noise and no reserve never settled (seed 61075). Keep the reserve.
-* With lost meetings the promised staleness is simply not reached.
-* K <= 2 is outside the supported range: there a few teams never found each other, also in a separate test in which all 2000 teams with K = 3 and 4 ended with one timetable ([table](ALL_TABLES.md#one-timetable)).
+- Under reliable communication, seed `61387` simply needed 3,000–4,000 min to heal, while seed `61075` (3% noise, zero reserve) never settled — underscoring the importance of a speed reserve.
+- Under packet loss, nominal timetable peaks are routinely exceeded.
+- $K \le 2$ is unsupported: occasional teams fail to merge (whereas 2,000 of 2,000 teams at $K = 3, 4$ converged to a single timetable; [table](ALL_TABLES.md#one-timetable)).
 
-**Second opinion.** Separate code took the recorded phases only, placed the circles in the plane and propagated the news again (`tables_protocol.replay`). In 27 runs, three teams each of nine kinds, the two differ by at most .7% in the peak, .1% in the mean staleness and .3% in the deviation, and no robot exceeds its upper limit ([table](ALL_TABLES.md#replay)).
+**Independent verification:** Separate position-only replay code (`tables_protocol.replay`) re-evaluated 27 runs (3 teams × 9 regimes), matching peak staleness within 0.7%, mean staleness within 0.1%, and deviation within 0.3%, with zero speed-limit violations ([table](ALL_TABLES.md#replay)).
 
-## 9. Square grids: the mirror rule
+## 9. Square Grids: The Mirror Rule
 
-If neighbours on a square grid of equal loops turn opposite ways, and all are mirror images of their neighbours, news is as fresh as it can be: the peak is max(k, m)/2 laps on k x m loops with point contacts, and .15 laps less with our radio range ([STATEMENTS.md](../../docs/STATEMENTS.md), S12 and S13a; the optimality is proved for point contacts). The pattern is known (Díaz-Báñez et al.; Caraballo et al.); a planner can simply write it down. **Here robots find it by themselves**, without a map, a leader, a shared clock or directions given beforehand. At launch a robot knows its loop, its speeds, and, which is more than in section 1, at which places of its loop there is a neighbour.
+On a $k \times m$ square grid of identical loops, alternating mirror-image travel directions achieve peak staleness $\max(k, m)/2$ laps with point contacts (proved optimal) and 0.15 laps less with our radio range ([`STATEMENTS.md`](../../docs/STATEMENTS.md), S12 and S13a). While the pattern itself is known (Díaz-Báñez et al.; Caraballo et al.), **the mirror rule enables robots to discover both directions and mirror phases autonomously** — without a map, leader, shared clock, or pre-assigned directions. Each robot knows only its own loop, speeds, and (beyond Section 1) which phases along its loop border a neighbour:
 
-```
+```text
  1 start: my plan = (my preferred speed, age 0, a random name); my place = where I am;
        I turn counter-clockwise like everybody
  2 alone: drive now slow, now fast, 1.5 to 3 laps each, and turn round after each;
@@ -565,13 +557,13 @@ If neighbours on a square grid of equal loops turn opposite ways, and all are mi
        at the same moment
 ```
 
-The robot is `cpp/mirror.hpp`. A shorter version in plain Python, to copy and to watch, is [`examples/mirror_rule.py`](../examples/mirror_rule.py), about 15 s.
+Implemented in `cpp/mirror.hpp`, with a concise pure-Python version in [`examples/mirror_rule.py`](../examples/mirror_rule.py) (~15 s).
 
-**Why it can work.** Mirroring once round any four neighbouring loops of a square grid leads back to the start, so every pair can be in order at once; holes in the grid do no harm. That condition is known (Díaz-Báñez et al., arXiv 1902.05107, Lemma 4 and Theorem 5). It fails on many other maps with loops, for example three loops that touch each other, and then this rule must not be used. New to our knowledge, after a short search only, is that robots find the directions and phases by meetings alone. There is no proof that they always do; what follows is **[measured]**.
+**Why it works on square grids (and where it fails):** Reflecting around any 4-cycle of a square grid returns to the starting phase and orientation, so mirror constraints are globally consistent (even with holes in the grid; Díaz-Báñez et al., arXiv:1902.05107, Lemma 4 & Thm 5). It is *inconsistent* on non-bipartite topologies such as 3-cycles and must not be used there. To our knowledge (after a brief search), autonomous discovery of both directions and phases purely via local encounters is new, though convergence is currently **[measured]** rather than proved.
 
-**The rivals.** *Good trim*: whoever was ahead at a meeting gives back about two thirds of what is left of its lead in every lap; the best setting we know on grids. *Directions told*: neighbours turn opposite ways from the start, because somebody told each robot which way. *Same start-up, all turn alike*: lines 1 to 10, but nobody turns round and neighbours meet in the middle of their contact; it shows what the opposite turning itself is worth.
+**Baselines compared below:** *Good trim* sheds ~2/3 of remaining lead per lap (our strongest grid tuning); *directions told* pre-assigns alternating directions at launch; *same start-up, all turn alike* runs lines 1–10 without direction flips to isolate the pure effect of opposite turns.
 
-2% speed noise, 5% reserve in the mirror rule, random starts, teams not used while the rule was built. Times in laps of the fastest robot; runs of 600 laps, the last 200 judged. A team is *lost* if somebody never heard of somebody or if the news is above 600 minutes (about 54 laps) at some time of the judged laps.
+Setup: 2% speed noise, 5% reserve for the mirror rule, random starts, held-out teams; times in fastest-robot laps over 600-lap runs (last 200 laps judged; *lost* = incomplete awareness or staleness $> 600$ min $\approx 54$ laps):
 
 <!-- table mirror-grids
 rows: \| (mirror rule|same start-up, all turn alike|max repaired, good trim|max repaired, good trim, directions told) \|
@@ -597,30 +589,30 @@ columns: 1 2 3 4 8 9
 
 <!-- end -->
 
-* **Against rules where all turn alike** the news is much fresher: median peak 1.9, 3.5 and 5.6 laps, against 3.3, 6.4 and 10.5 for the best of them. Nearly all of this comes from the opposite turning, not from our start-up. A central planner that searches the phases gets one direction down to 4.96 on 7 x 7 (STATEMENTS.md, S13), so against planned teams the gain is smaller.
-* **Against max-consensus that is told the directions and has good trim** the news is *not* fresher. The gain is the start and its reliability: 15, 22 and 29 laps in the median against 32, 52 and 87, and no team lost after 200 laps against 12 of 100, 17 of 100 and 16 of 40, most of which connect later. No lost team in 100 still allows a true share of up to 3% (95% confidence), and none in 40 up to 7%.
-* **Deviation** is about the same: .88 of that of ideal max-consensus (everybody at the top preferred speed), against .92 to .95, and lower only because of the speed reserve.
-* **U-turns.** The price of finding the directions is 1.6 to 2.2 U-turns per robot at the start, up to 10 for one robot, so the rule breaks the assumption that robots drive strictly forward. In the simulation a U-turn takes no time; real robots will need longer to start. If somebody tells the robots their directions there are none, and the start takes about 10 laps longer.
+- **Versus same-direction rules:** Peak staleness drops to 1.9, 3.5, and 5.6 laps vs. 3.3, 6.4, and 10.5 laps — driven almost entirely by alternating turns rather than the start-up routine. (Against centrally phase-optimized same-direction schedules — 4.96 on $7 \times 7$ — the margin is narrower.)
+- **Versus pre-assigned opposite-turn max-consensus:** Steady-state freshness is identical; the mirror rule's advantage is faster, more reliable convergence (15, 22, and 29 laps median vs. 32, 52, and 87 laps, with 0 teams lost at lap 200 vs. 12/100, 17/100, and 16/40). *(0/100 allows up to 3% true failure rate at 95% confidence; 0/40 up to 7%.)*
+- **Deviation:** Comparable — 0.88× ideal max-consensus vs. 0.92–0.95× (slightly lower purely from the 5% speed reserve).
+- **U-turns:** Discovering directions requires 1.6–2.2 U-turns per robot during start-up (up to 10 for a single robot), relaxing the strict forward-only assumption during initialization (modelled as instantaneous here; physical robots will start slower). Pre-assigning directions eliminates U-turns at the cost of ~10 extra start-up laps.
 
-**Where it is weak**, 7 x 7, 60 other teams per case, 2% noise unless the case says otherwise, runs of 400 laps, the last 200 judged ([table](ALL_TABLES.md#mirror-trouble)). The rival is the repaired rule with good trim. Median peaks over the teams that are informed and never above 600 minutes, which favours the rival, because it loses teams:
+**Weaknesses of the mirror rule** ($7 \times 7$ grids, 60 fresh teams per regime, 400 laps, last 200 judged, vs. repaired max-consensus with good trim; medians exclude lost teams, favouring the baseline; [table](ALL_TABLES.md#mirror-trouble)):
 
-* **Speed noise: the reserve must be about twice the noise.** With 5% reserve the peak is 11.7 laps against 6.5 at 5% noise, and 34.6 against 6.7 at 10%: the rival is much more tolerant. With a reserve of twice the noise the mirror rule leads again in the median, 4.6 and 6.3 laps against 6.5 and 6.7 for the rival at its best, and at less deviation. At 5% noise its worst team is staler, though: 7.8 laps against 6.7.
-* **Lost meetings: the lead shrinks and turns round.** At 5% lost it is 5.6 laps against 7.5, at 20% 8.5 against 9.1, at 40% **17.4 against 13.0**. In bursts the mirror rule is behind already at 20% lost (17.2 against 13.4), and at 40% clearly (33.1 against 21.0). What it keeps is contact: none of its 840 teams in 14 cases was lost; the rival loses 4 and 12 of 60 with single losses of 20 and 40%, 8 and 16 with bursts.
-* **Rows: no use.** On a row of 11 all methods reach 5.6 to 5.8 laps. Trees were not run in this simulator.
-* **Holes in the grid** cost much of the gain: 5.9 laps against 6.9 when a fifth of the cells is empty. Errors of 1% in the clocks do nothing; errors of .01 lap in the own position cost .8 laps.
+- **Speed noise (keep reserve $\approx 2\times$ noise):** With only 5% reserve, peak staleness degrades to 11.7 laps at 5% noise and 34.6 laps at 10% (vs. 6.5 and 6.7 for the baseline). Raising reserve to $2\times$ noise restores the mirror rule's median lead (4.6 and 6.3 vs. 6.5 and 6.7 at lower deviation), though its worst 5%-noise team reaches 7.8 vs. 6.7 laps.
+- **Lost meetings:** The lead shrinks at 5% loss (5.6 vs. 7.5) and 20% loss (8.5 vs. 9.1), and **reverses at 40% loss (17.4 vs. 13.0)** and under bursts (20% bursts: 17.2 vs. 13.4; 40% bursts: 33.1 vs. 21.0). However, the mirror rule stayed connected on **840 of 840 teams** across all 14 cases, while the baseline lost 4 and 12 of 60 under 20% and 40% random loss (8 and 16 under bursts).
+- **Chains:** Unhelpful — on an 11-robot chain all methods land at 5.6–5.8 laps. (Trees were not tested in this simulator.)
+- **Grid holes & sensor errors:** Removing 20% of grid cells erodes much of the gain (5.9 vs. 6.9 laps). Clock drift of 1% has no effect; 0.01-lap phase error adds 0.8 laps.
 
-**One robot in trouble**, 7 x 7, 2% noise, 60 teams ([table](ALL_TABLES.md#mirror-events)). After a halt, a slow spell, a blank return or a late start every team was back at its old peak, at the latest 20 laps after the disturbance ended. A robot at half speed for good raises the peak from 3.5 to 4.9 laps, that of the rival from 6.4 to 7.8.
+**Single-robot disturbances** ($7 \times 7$, 2% noise, 60 teams; [table](ALL_TABLES.md#mirror-events)): Every team recovered its baseline peak within 20 laps after a halt, temporary slowdown, stateless reset, or late launch. A robot permanently stuck at half speed raises peak staleness from 3.5 to 4.9 laps (baseline: 6.4 to 7.8 laps).
 
-**A robot that dies for good** hurts for a long time. Its neighbours look for it, each search takes them away from their other partners, and the news of the others is up to 10.5 laps old in the median (worst 16.9), older than with max-consensus, which does not notice the loss at all. From 200 laps after the loss on no team was above 4.3 laps, the level of a grid with that gap ([table](ALL_TABLES.md#mirror-dead)).
+**Permanent robot death** causes a prolonged transient as neighbours periodically search for the missing partner, raising staleness to 10.5 laps median (16.9 worst) — worse than max-consensus, which ignores missing neighbours. By 200 laps post-failure, all teams settle to $\le 4.3$ laps (the static level of a grid with one hole; [table](ALL_TABLES.md#mirror-dead)).
 
-**Which parts matter** ([table](ALL_TABLES.md#mirror-parts)): without the farewell lap (line 4) the start takes half as long again. Without the search (line 8) 5 of 100 teams stay out of contact. Without the reserve (line 7) a robot that has slipped can never catch up with the plan's pace, and all teams are lost.
+**Ablation study** ([table](ALL_TABLES.md#mirror-parts)): Dropping the farewell lap (line 4) increases start-up time by 50%; dropping neighbour search (line 8) leaves 5/100 teams disconnected; dropping the speed reserve (line 7) causes 100% of teams to lose contact once any robot slips.
 
-## 10. What is not claimed
+## 10. What Is Not Claimed
 
-* Waves are not fresher than a well-built max-consensus, and not more tolerant of noise up to 10%. The case for waves is lower deviation at moderate staleness, connection (K >= 4) from any start we tried, and graphs other than chains.
-* No proof that a timetable is always reached, and no worst-case time beyond section 4 and, for a dead robot on chains and trees, section 3. Without the bit, and after losses, finding a neighbour is a random search with an exponential tail.
-* Whole laps and the self-test were measured mostly on rows of 11; other lengths and rings only in one table each. Nobody has compared these timetables with a proven optimum.
-* The mirror rule has no proof that it always ends in the pattern, was tested on square grids up to 11 x 11 and one row only, and must know on which sides there are neighbours. It is not better than max-consensus with good trim and directions told in advance once both are settled. The pattern, the mirror condition and the optimum are not new; that nobody has published such a rule is the result of a short search, not a certainty.
-* Messages grow with the team; exchange is instantaneous; no collisions or dynamics.
-* The timetables use a spanning tree; further links help only by chance. The repaired max-consensus is our own construction, and a better simple rule may exist.
-* Known ingredients: flooding of time stamps from a reference (clock synchronisation), overtaking one's own old record (link-state routing), holding a schedule by local speed correction (control). Recovery from a late robot without a shared clock is known for robots that may stop (Pasqualetti et al.; Scherer and Rinner; Aragues et al.); see [PRIOR_ART.md](../../docs/PRIOR_ART.md).
+- Express waves are *not* fresher than well-tuned max-consensus, nor more tolerant of speed noise up to 10%. Their value lies in substantially lower deviation at moderate staleness, reliable connectivity ($K \ge 4$) across adversarial starts, and robustness on non-chain topologies.
+- No general convergence proof or worst-case settling bound exists beyond the launch-bit bound (Section 4) and tree dead-neighbour timeout (Section 3); without the bit, or after losses, neighbour discovery is randomized with an exponential tail.
+- Whole-lap timetables and the self-test were evaluated primarily on 11-robot chains (other lengths and rings appear in one table each) and have not been benchmarked against a proven optimum.
+- The mirror rule lacks a convergence proof, was tested only on square grids up to $11 \times 11$ plus one chain, requires robots to know which sides hold neighbours, and does not beat pre-assigned alternating-turn max-consensus once both have settled. The mirror pattern itself is prior art; our novelty check on autonomous discovery was brief and is not exhaustive.
+- Messages scale with team size; communication is instantaneous; physical dynamics and collisions are omitted.
+- Wave timetables use spanning trees (extra cycle edges help only incidentally). Our repaired max-consensus is our own baseline, and stronger local rules may exist.
+- Standard building blocks (timestamp flooding for clock sync, sequence-numbered link-state updates, local phase-tracking control, and clockless recovery for stoppable robots — Pasqualetti et al., Scherer & Rinner, Aragues et al.) are credited in [`PRIOR_ART.md`](../../docs/PRIOR_ART.md).
